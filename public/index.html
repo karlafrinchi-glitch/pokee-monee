@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pokee & Monee</title>
+<meta name="claude:search" content="Appli mobile de budget courses sans calculatrice : chaque euro devient une case, on arrondit chaque prix au supérieur et on coche. Menus de la semaine qui génèrent la liste de courses, défis, noisettes à gagner, niveaux de cabane et série de semaines, dans un style doux couleur miel. Gamifiée comme Duolingo, pour garder son budget alimentaire.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#F7F3EC;--ink:#2B2119;--soft:#7A6C5F;--line:#ECE4D7;--honey:#E9A23B;--hdeep:#B9771A;--hpale:#FBEFD9;--sage:#5E8455;--spale:#EAF0E3;--rose:#C2573B;--rpale:#F8E5DE;--card:#fff;--sh:0 1px 2px rgba(43,33,25,.04),0 10px 28px -14px rgba(43,33,25,.18)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.d{font-family:Fredoka,Nunito,sans-serif;line-height:1.1;margin:0}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.card{background:var(--card);border-radius:22px;box-shadow:var(--sh);border:1px solid #EFE8DC}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:56px;border-radius:16px;background:var(--ink);box-shadow:0 8px 18px -10px rgba(43,33,25,.55);font:600 17px Fredoka,sans-serif;color:#FFF8EE;text-decoration:none;transition:transform .12s ease,box-shadow .12s ease}
+.btn:active{transform:scale(.98);box-shadow:0 3px 8px -6px rgba(43,33,25,.5)}
+.btn.alt{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.alt:active{box-shadow:inset 0 0 0 1.5px #DCD1C0}
+.wrap.enter{animation:enter .32s ease-out}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}}
+.tip{padding:12px 16px;display:grid;gap:4px}.tipH{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#B9771A}.tip p:last-child{font-size:15px}
+.ring{position:relative;width:112px;height:112px;flex:none}.ring svg{display:block}.ring circle{transition:stroke-dashoffset .8s ease}.rin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.rin b{font:700 26px/1 Fredoka,sans-serif;color:#fff}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:10px;font-weight:800;font-size:13px}
+.muted{color:var(--soft)}
+.app{max-width:440px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#splash{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;padding:0 24px calc(48px + env(safe-area-inset-bottom));overflow:hidden;transition:opacity .4s,transform .4s}
+#splash.out{opacity:0;transform:scale(1.04);pointer-events:none}
+#splash .hero{margin-top:14vh;width:min(70vw,280px);aspect-ratio:1;border-radius:50%;background:var(--hpale);display:grid;place-items:center;animation:pop .8s .2s cubic-bezier(.3,.7,.4,1.2) both}
+#splash h1{margin-top:36px;font-weight:700;font-size:clamp(38px,11vw,48px);animation:rise .7s .7s ease-out both}
+#splash h1 span{color:var(--honey)}
+#splash .tag{margin-top:12px;font-size:18px;font-weight:700;color:var(--soft);animation:rise .7s .95s ease-out both}
+#splash .btn{margin-top:auto;max-width:400px;animation:rise .7s 1.3s ease-out both}
+.fall{position:absolute;top:-40px;animation:fall 5s linear infinite}
+@keyframes pop{from{transform:scale(.7);opacity:0}70%{transform:scale(1.04);opacity:1}}
+@keyframes rise{from{transform:translateY(20px);opacity:0}}
+@keyframes fall{0%{transform:translateY(-80px);opacity:0}15%{opacity:1}100%{transform:translateY(110vh);opacity:1}}
+</style>
+<div id="splash">
+ <svg class="fall" style="left:12%" width="22" height="26" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 1.5C10 1.5 2.5 11 2.5 15.8 2.5 20.2 5.9 22.8 10 22.8S17.5 20.2 17.5 15.8C17.5 11 10 1.5 10 1.5Z" fill="#E9A23B" opacity=".3"/></svg>
+ <svg class="fall" style="left:80%;animation-duration:6s;animation-delay:1.6s" width="16" height="19" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 1.5C10 1.5 2.5 11 2.5 15.8 2.5 20.2 5.9 22.8 10 22.8S17.5 20.2 17.5 15.8C17.5 11 10 1.5 10 1.5Z" fill="#E9A23B" opacity=".3"/></svg>
+ <svg class="fall" style="left:48%;animation-duration:5.5s;animation-delay:3s" width="12" height="14" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 1.5C10 1.5 2.5 11 2.5 15.8 2.5 20.2 5.9 22.8 10 22.8S17.5 20.2 17.5 15.8C17.5 11 10 1.5 10 1.5Z" fill="#E9A23B" opacity=".3"/></svg>
+ <div class="hero"><svg width="45%" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 1.5C10 1.5 2.5 11 2.5 15.8 2.5 20.2 5.9 22.8 10 22.8S17.5 20.2 17.5 15.8C17.5 11 10 1.5 10 1.5Z" fill="#E9A631"/><ellipse cx="7.2" cy="15" rx="1.6" ry="2.6" fill="#fff" opacity=".7"/></svg></div>
+ <h1>Pokee <span>&amp;</span> Monee</h1>
+ <p class="tag">Tes courses, sans calculatrice.</p>
+ <button class="btn" id="start">Commencer</button>
+</div>
+
+<style>
+.top{position:sticky;top:0;z-index:8;min-height:64px;padding:max(12px,env(safe-area-inset-top)) 20px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(247,243,236,.86);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}
+.word{font:700 26px/1 Fredoka,sans-serif;color:#7A4E2E}.word span{color:var(--honey)}
+.stats{display:flex;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 12px;border-radius:17px;font-weight:800;font-size:15px}
+.wrap{padding:6px 20px 0;display:flex;flex-direction:column;gap:16px}
+.bar{height:8px;border-radius:4px;background:#F1EBE1;overflow:hidden}.bar i{display:block;height:100%;border-radius:4px;background:var(--honey);transition:width .6s}
+.ph{border-radius:28px;background:#E4EED8;color:#4F6B40;display:grid;place-items:center;font-weight:700;font-size:13px;text-align:center}
+.say{display:flex;align-items:center;gap:10px}
+.av{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;font:600 13px Fredoka,sans-serif}
+.bub{flex:1;background:#fff;border-radius:4px 18px 18px 18px;padding:10px 14px;font-size:14px;box-shadow:0 1px 0 var(--line)}
+.secH{display:flex;justify-content:space-between;align-items:baseline}
+.secH h2{font-weight:600;font-size:20px}
+</style>
+<div class="app">
+<header class="top" id="top"></header>
+
+<section id="cabane" class="wrap">
+ <div class="card" style="background:#2B2119;border:0;padding:18px;display:flex;align-items:center;gap:16px">
+  <div class="ring"><svg viewBox="0 0 120 120" width="112" height="112" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="10"/><circle id="lvlRing" cx="60" cy="60" r="52" fill="none" stroke="#E9A23B" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" transform="rotate(-90 60 60)"/></svg><div class="rin"><span id="ringAcorn"></span><b id="nutBig">0</b></div></div>
+  <div style="flex:1;display:grid;gap:6px;align-content:center"><span class="pill" style="background:rgba(233,162,59,.18);color:#F4C677;justify-self:start" id="lvlN"></span><h2 id="lvlName" style="font-weight:600;font-size:21px;color:#FFF8EE"></h2><p style="font-size:13px;color:#D6C8B5" id="lvlNuts"></p><p style="font-size:13px;font-weight:800;color:#F4C677" id="lvlNext"></p></div>
+ </div>
+ <div class="card" style="padding:16px;display:grid;gap:14px">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px">
+   <div><p class="muted" style="font-size:14px;font-weight:700">Ton pot de la semaine</p>
+   <button id="editBudget" class="d" style="font-weight:600;font-size:28px;padding:0;text-align:left" aria-label="Modifier le budget"><span id="budgetTxt"></span> <span class="muted" style="font-size:16px;font-weight:500" id="budgetEur"></span></button></div>
+   <p style="font-size:13px;font-weight:800" id="menuState"></p>
+  </div>
+  <button class="btn" id="goShop">Partir en courses</button>
+ </div>
+ <div class="secH"><h2>Défis de la semaine</h2><p class="muted" style="font-size:14px;font-weight:700" id="defCount"></p></div>
+ <div id="defis" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:-6px"></div>
+ <div class="secH"><h2>Ton carnet</h2><p class="muted" style="font-size:14px;font-weight:700" id="colTxt"></p></div>
+ <div class="card" style="padding:14px 16px;display:grid;gap:8px;margin-top:-6px"><div class="bar"><i id="colBar" style="background:var(--rose)"></i></div><p class="muted" style="font-size:13px;font-weight:700">Cuisine les plats du menu pour collectionner leurs cartes.</p></div>
+</section>
+
+<style>
+#grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin-top:16px}
+#grid i{aspect-ratio:1;border-radius:7px;background:#F1EBE1;transition:background .3s,transform .3s}
+#grid i.f{background:var(--honey)}#grid i.l{background:#B9771A;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #F2C877}#grid i.o{background:var(--rose)}
+#grid i.pop{animation:cell .45s ease-out}
+@keyframes cell{50%{transform:scale(1.25)}}
+.lg{display:flex;gap:16px;margin-top:12px;font-size:12px;font-weight:700;flex-wrap:wrap}.lg span{display:flex;align-items:center;gap:6px}.lg b{width:12px;height:12px;border-radius:4px}
+.item{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;text-align:left;min-height:56px}
+.item+.item{border-top:1px solid var(--line)}
+.box{flex:none;width:28px;height:28px;border-radius:9px;border:2.5px solid #E6D6BE;display:grid;place-items:center;color:#fff}
+.item.done .box{background:var(--sage);border-color:var(--sage)}
+.item.done .nm{text-decoration:line-through;color:var(--soft)}
+.item .nm{flex:1}.item .cs{font-size:13px;font-weight:800;color:var(--soft);white-space:nowrap}.item.done .cs{color:#B07514}
+.link{font-weight:800;color:#8A5A14;padding:10px 0;font-size:15px}
+</style>
+<section id="courses" class="wrap" hidden>
+ <div class="card" style="padding:16px">
+  <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:8px">
+   <p class="d" style="font-weight:700;font-size:52px;line-height:.95"><span id="left">0</span> <span class="muted" style="font-size:18px;font-weight:500" id="leftLbl">cases restantes</span></p>
+   <span class="pill" style="background:var(--hpale);color:#8A5A14" id="surTxt"></span>
+  </div>
+  <div id="grid" aria-hidden="true"></div>
+  <div class="lg muted"><span><b style="background:var(--honey)"></b>Cochées</span><span><b style="background:#B9771A"></b>Dernier article</span><span><b style="background:#F1EBE1"></b>Libres</span></div>
+ </div>
+ <div id="reward" style="border-radius:20px;background:var(--spale);padding:12px 14px;display:flex;align-items:center;gap:12px">
+  <span style="width:44px;height:44px;border-radius:14px;background:#fff;display:grid;place-items:center;flex:none" class="acorn28"></span>
+  <div><p style="font-weight:800;font-size:15px" id="rw1"></p><p style="font-size:13px;color:#4C6B3D" id="rw2"></p></div>
+ </div>
+ <div class="card tip"><p class="tipH"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/></svg>Le conseil de Pokee</p><p id="bearTip"></p></div>
+ <button class="btn" id="saisir">Saisir un prix</button>
+ <div class="secH"><h2>Ma liste</h2><p class="muted" style="font-size:14px;font-weight:700" id="listCount"></p></div>
+ <div class="card" id="items" style="margin-top:-6px;overflow:hidden"></div>
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><button class="link" id="extra">+ Article hors liste</button><button class="link" id="finish" style="color:var(--rose)">Terminer les courses</button></div>
+</section>
+
+<style>
+.rc{padding:10px;display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+.rc .im{width:60px;height:60px;flex:none;border-radius:16px;display:grid;place-items:center;font:600 22px Fredoka,sans-serif;color:#6B5844}
+.rc.off{opacity:.45}
+.sw{width:44px;height:44px;flex:none;border-radius:14px;background:#FBF4E6;display:grid;place-items:center}
+.new{padding:2px 8px;border-radius:8px;background:var(--rpale);font-size:11px;font-weight:800;color:var(--rose)}
+</style>
+<section id="menus" class="wrap" hidden style="gap:10px">
+ <div><h1 style="font-weight:600;font-size:26px">Menu de la semaine</h1><p class="muted" style="margin-top:4px;font-size:14px;font-weight:700" id="menuSum"></p></div>
+ <div class="card tip"><p class="tipH" style="color:var(--rose)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/></svg>L'astuce de Monee</p><p id="sqTip"></p></div>
+ <div class="card" style="padding:14px 16px;display:grid;gap:10px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><h2 style="font-weight:600;font-size:19px">Mon placard</h2><p class="muted" style="font-size:13px;font-weight:700" id="pantrySum"></p></div><button class="btn alt" id="pantryBtn" style="width:auto;height:44px;padding:0 16px;font-size:16px">Remplir</button></div>
+  <div id="pantryChips" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+ </div>
+ <div id="sugg"></div>
+ <div id="recipes" style="display:grid;gap:10px"></div>
+ <button class="btn alt" id="newR" style="margin-top:4px">+ Créer ma recette</button>
+ <button class="btn" id="gen" style="margin-top:4px"></button>
+ <p class="muted" style="font-size:12px;text-align:center">Les recettes proposées et leurs coûts sont des exemples. Les flèches font défiler les recettes de chaque catégorie, les tiennes comprises.</p>
+</section>
+
+<style>
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(255,255,255,.9);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-top:1px solid var(--line);padding:10px 24px env(safe-area-inset-bottom)}
+nav.tabs div{max-width:400px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:74px}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--soft);font-size:13px;font-weight:600}
+nav.tabs a span{display:grid;place-items:center;width:56px;height:32px;border-radius:16px}
+nav.tabs a.on{color:var(--ink);font-weight:800}nav.tabs a.on span{background:var(--hpale)}
+</style>
+<nav class="tabs"><div>
+ <a href="#cabane" data-t="cabane"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4.5 20 11V20H14.5V14.5H9.5V20H4Z"/></svg></span>Cabane</a>
+ <a href="#courses" data-t="courses"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4H6L8.2 15H18L20 7.5H7"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg></span>Courses</a>
+ <a href="#menus" data-t="menus"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5C7 4.5 10 4.5 12 6.5 14 4.5 17 4.5 20 5.5V19C17 18 14 18 12 20 10 18 7 18 4 19ZM12 6.5V20"/></svg></span>Menus</a>
+</div></nav>
+</div>
+
+<style>
+#sheet{position:fixed;inset:0;z-index:30;background:rgba(58,42,30,.45);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+#sheet .in{width:100%;max-width:440px;max-height:94vh;overflow:auto;background:var(--bg);border-radius:32px 32px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));display:grid;gap:14px;animation:up .28s cubic-bezier(.2,.8,.3,1)}
+.handle{width:44px;height:5px;border-radius:3px;background:#E6D9C4;justify-self:center}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.k{height:56px;border-radius:16px;background:#FBF4E6;font:600 24px Fredoka,sans-serif}.k:active{background:#F6E6C6}
+.st{width:44px;height:44px;border-radius:14px;background:#FBF4E6;font:600 24px Fredoka,sans-serif}
+.fld{width:100%;height:52px;border-radius:16px;border:2px solid var(--line);background:#fff;padding:0 14px;font:700 16px Nunito,sans-serif;color:var(--ink)}
+@keyframes up{from{transform:translateY(100%)}}@keyframes fade{from{opacity:0}}
+#bravo{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto}
+#bravo .in{max-width:440px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;align-items:center;padding:40px 20px calc(28px + env(safe-area-inset-bottom))}
+#bravo .p1{animation:pop .7s .1s cubic-bezier(.3,.7,.4,1.2) both}#bravo .p2{animation:pop .7s .5s cubic-bezier(.3,.7,.4,1.2) both}#bravo .r1{animation:rise .6s .8s ease-out both}#bravo .r2{animation:rise .6s 1s ease-out both}
+.st3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;margin-top:12px}.st3 div{padding:12px 6px;text-align:center}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:60;background:var(--ink);color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;font-size:14px;animation:rise .3s;max-width:90vw}
+</style>
+<div id="sheet" hidden><div class="in" role="dialog" aria-modal="true" id="sheetIn"></div></div>
+<div id="bravo" hidden><div class="in" id="bravoIn"></div></div>
+<div id="toastBox"></div>
+
+<script>
+{
+const CATS=[{id:'vege',n:'Végé',t:'#E7EFE0'},{id:'gratin',n:'Gratiné',t:'#F8EBD3'},{id:'express',n:'Express',t:'#F3E6DA'},{id:'soupe',n:'Soupe',t:'#F7E4D3'},{id:'poisson',n:'Poisson',t:'#E1EBEF'},{id:'viande',n:'Viande',t:'#F3E0DA'}];
+const R={
+ vege:[{id:'v1',n:'Curry de pois chiches coco',i:[['Pois chiches',2],['Lait de coco',2],['Épinards',2],['Oignons',1],['Riz',1]]},{id:'v2',n:'Chili sin carne',i:[['Haricots rouges',2],['Tomates concassées',1],['Maïs',1],['Poivrons',2],['Oignons',1],['Riz',1]]},{id:'v3',n:'Buddha bowl lentilles',i:[['Lentilles',2],['Carottes',1],['Avocat',2],['Feta',2],['Graines',1]]},{id:'v4',n:'Quiche légumes d’été et feta',i:[['Pâte brisée',1],['Courgettes',2],['Poivrons',2],['Tomates cerises',2],['Feta',2],['Œufs',2],['Crème fraîche',2]]}],
+ gratin:[{id:'g1',n:'Gratin dauphinois',i:[['Pommes de terre',2],['Crème fraîche',2],['Fromage râpé',2],['Ail',1]]},{id:'g2',n:'Gratin de pâtes au jambon',i:[['Pâtes',1],['Jambon',3],['Crème fraîche',2],['Fromage râpé',2]]},{id:'g3',n:'Hachis parmentier',i:[['Pommes de terre',2],['Bœuf haché',5],['Oignons',1],['Fromage râpé',2],['Lait',1]]},{id:'g4',n:'Crêpes jambon, fromage, champignons',i:[['Farine',1],['Œufs',2],['Lait',1],['Jambon',3],['Champignons',2],['Fromage râpé',2],['Crème fraîche',2]]}],
+ express:[{id:'e1',n:'Spaghetti carbonara (la vraie)',i:[['Spaghetti',1],['Guanciale',4],['Œufs',2],['Pecorino romano',3],['Poivre noir',1]]},{id:'e2',n:'Wraps poulet crudités',i:[['Tortillas',2],['Poulet',4],['Salade',1],['Tomates',2],['Sauce blanche',1]]},{id:'e3',n:'Omelette pommes de terre',i:[['Œufs',2],['Pommes de terre',2],['Oignons',1],['Salade',1]]},{id:'e4',n:'Pâtes bolognaise',i:[['Pâtes',1],['Bœuf haché',5],['Tomates concassées',1],['Oignons',1],['Carottes',1],['Parmesan',3]]}],
+ soupe:[{id:'s1',n:'Velouté de potiron',i:[['Potiron',3],['Oignons',1],['Crème fraîche',2],['Pain',1]]},{id:'s2',n:'Minestrone',i:[['Courgettes',2],['Carottes',1],['Haricots blancs',2],['Pâtes',1],['Tomates concassées',1]]},{id:'s3',n:'Soupe de lentilles corail',i:[['Lentilles corail',2],['Lait de coco',2],['Carottes',1],['Oignons',1]]}],
+ poisson:[{id:'p1',n:'Saumon, riz et brocolis',i:[['Saumon',7],['Riz',1],['Brocolis',2],['Citron',1]]},{id:'p2',n:'Papillote de cabillaud',i:[['Cabillaud',6],['Courgettes',2],['Citron',1],['Pommes de terre',2]]},{id:'p3',n:'Pâtes thon tomate',i:[['Pâtes',1],['Thon',3],['Tomates concassées',1],['Olives',2]]}],
+ viande:[{id:'m1',n:'Poulet basquaise',i:[['Cuisses de poulet',5],['Poivrons',2],['Tomates concassées',1],['Oignons',1],['Ail',1],['Piment d’Espelette',2],['Riz',1]]},{id:'m2',n:'Blanquette de veau',i:[['Veau',8],['Carottes',1],['Oignons',1],['Champignons',2],['Crème fraîche',2],['Riz',1],['Citron',1]]},{id:'m3',n:'Poulet rôti, pommes de terre et carottes',i:[['Cuisses de poulet',5],['Pommes de terre',2],['Carottes',1],['Oignons',1]]}]};
+const STAPLES=['Sel','Poivre','Huile','Huile d’olive','Vinaigre','Farine','Sucre','Cumin','Curry','Paprika','Herbes de Provence','Moutarde','Bouillon','Beurre','Ketchup','Mayonnaise','Sauce soja','Lait','Œufs','Riz','Pâtes','Ail','Oignons','Café','Thé'];
+const norm=x=>String(x).toLowerCase().replace(/œ/g,'oe').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,' ').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean).map(w=>w.length>3?w.replace(/[sx]$/,''):w).join(' ');
+const STOP=new Set(['j','ai','du','de','des','la','le','les','l','d','un','une','et','aussi','il','y','a','encore','peu','puis','avec','en','mon','ma','mes','dans','placard','frigo','reste','me','je','pa','plu','oui','alors','voila','bon','euh','ben']);
+const list=c=>[...R[c],...(S.custom||[]).filter(x=>x.cat===c)];
+const ALLR=()=>CATS.flatMap(c=>list(c.id));
+const CIP={vege:'<path d="M5 19C5 10 11 5 20 4c0 9-5 15-14 15Z"/><path d="M5 19l8-8"/>',gratin:'<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 2 1 3 3 3 3 0-3-1-5 0-7Z"/>',express:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6"/>',soupe:'<path d="M3 11h18a9 9 0 0 1-18 0Z"/><path d="M8 7c0-1 1-2 1-3M12 7c0-1 1-2 1-3M16 7c0-1 1-2 1-3"/>',poisson:'<path d="M3 12c3-5 9-6 14-2l4-3v10l-4-3c-5 4-11 3-14-2Z"/><circle cx="14.5" cy="11" r=".8"/>',viande:'<path d="M14.5 3.5a5 5 0 0 1 2 9.6L11 15l-3.2 3.2a2 2 0 1 1-2.8-2.8L8.2 12 10 6.5a5 5 0 0 1 4.5-3Z"/>'};
+const CI=(id,s=26)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="#5C4A3A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CIP[id]||''}</svg>`;
+const LV=[0,15,40,80,140,220,320],LN=['Le terrier','La clairière','Cabane du sous-bois','La grande cabane','Le chêne doré','La forêt enchantée','Le royaume du miel'],LR=['','un tapis de mousse','la lanterne','la balançoire','le potager','la cheminée','le pot d’or'];
+const BEAR={calm:["Regarde le prix au kilo, pas celui de la boîte.","Les marques distributeur sortent souvent de la même usine. Regarde en bas des rayons !","Le vrac, c'est parfait pour les lentilles et le riz.","Les têtes de gondole sont là pour te tenter. Reste sur ta liste, je veille.","Fruits et légumes de saison : moins chers et plus de goût."],mid:["Plus de la moitié du pot. Avant un article hors liste, demande-toi si tu en as vraiment besoin.","Ça se remplit, mais on garde le cap."],high:["Il reste peu de miel ! Finis d'abord ta liste.","On approche du fond du pot. Les gâteaux peuvent attendre ?"],over:["Le pot déborde ! Touche un article coché pour le reposer."]};
+const SQ=["Cuisine une double portion de soupe : le lendemain midi, c'est prêt.","Un reste de riz ? Demain, ça fait des galettes croustillantes.","Les légumes surgelés sont aussi bons que les frais, et rien ne se perd.","Les épices font voyager un plat sans faire grimper la note."];
+const K='pokee-monee-v2';
+const def=()=>({budget:100,menu:{vege:0,gratin:0,express:0,soupe:0,poisson:0,viande:0},off:{},list:[],last:-1,nuts:0,paws:[],cooked:[],shopping:false,custom:[],pantry:[]});
+let S,tab='cabane';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const cost=r=>r.i.reduce((s,x)=>s+x[1],0);
+const recipe=c=>{const L=list(c);return L[(S.menu[c]||0)%L.length]};
+const active=()=>CATS.filter(c=>!S.off[c.id]);
+const used=()=>S.list.reduce((s,x)=>s+(x.done?x.c:0),0);
+const cs=n=>n+(Math.abs(n)>1?' cases':' case');
+const ACORN=s=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 10C6.5 16 9 20 12 21.5 15 20 17.5 16 17.5 10Z" fill="#D9A15A"/><path d="M4.5 10.5C4.5 4.5 19.5 4.5 19.5 10.5Z" fill="#7A4E2E"/><path d="M12 4.5V2" stroke="#7A4E2E" stroke-width="2" stroke-linecap="round"/><ellipse cx="10" cy="14" rx="1.2" ry="2.2" fill="#fff" opacity=".5"/></svg>`;
+const PAW=(s,c)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><g fill="${c}"><ellipse cx="12" cy="15.5" rx="5.5" ry="4.6"/><circle cx="5.5" cy="9.5" r="2.3"/><circle cx="9.8" cy="5.8" r="2.3"/><circle cx="14.2" cy="5.8" r="2.3"/><circle cx="18.5" cy="9.5" r="2.3"/></g></svg>`;
+const SWAP='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7D6B5A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8H17L14 5M20 16H7L10 19"/></svg>';
+const CHECK='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12 10 17 19 7"/></svg>';
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}window.claude?.hot?.snapshot(()=>S)}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('toastBox').append(d);setTimeout(()=>d.remove(),2200)}
+function streak(){let n=0;for(let k=S.paws.length-1;k>=0&&!S.paws[k].over;k--)n++;return n}
+function level(){let l=0;while(l<LV.length-1&&S.nuts>=LV[l+1])l++;return l}
+
+function renderTop(){
+ const left=tab==='courses'?`<div style="display:flex;align-items:center;gap:10px"><a href="#cabane" aria-label="Retour" style="width:44px;height:44px;border-radius:14px;background:#fff;box-shadow:0 1px 0 var(--line);display:grid;place-items:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3A2A1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12 15 19"/></svg></a><div><p class="d" style="font-weight:600;font-size:22px;line-height:1">Courses</p><p class="muted" style="font-size:13px;font-weight:700;margin-top:2px">${esc(new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'short'}))}</p></div></div>`:`<p class="word">Pokee <span>&amp;</span> Monee</p>`;
+ $('top').innerHTML=left+`<div class="stats"><span class="chip" style="background:var(--rpale);color:var(--rose)" title="Semaines d'affilée sous le budget">${PAW(18,'#C8573E')}${streak()}</span><span class="chip" style="background:var(--hpale);color:#8A5A14" title="Noisettes">${ACORN(18)}${S.nuts}</span></div>`;
+}
+function defis(){
+ const u=used(),lim=Math.floor(S.budget*.85),hasList=S.list.length>0,ext=S.list.some(x=>x.extra);
+ return [
+  {ic:`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C12 3 5 11.5 5 15.5 5 19.4 8.1 21.5 12 21.5S19 19.4 19 15.5C19 11.5 12 3 12 3Z" fill="#E9A631"/></svg>`,bg:'var(--hpale)',t:`Finir sous ${lim} cases`,p:u?Math.min(100,u/lim*100):0,s:u>lim?'Raté cette fois':u?`Encore ${lim-u} de marge`:'+10 noisettes',c:u>lim?'#C8573E':'#B07514',ok:false},
+  {ic:`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20C5 10 11 4 20 4 20 13 15 20 5 20Z" fill="#5F8A4E"/><path d="M6 19 15 10" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>`,bg:'var(--spale)',t:'Un plat végé',p:S.off.vege?0:100,s:S.off.vege?'À ajouter':'Gagné',c:S.off.vege?'#7D6B5A':'#5F8A4E',ok:!S.off.vege},
+  {ic:`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 14.6 9 21 9.5 16 13.6 17.6 20 12 16.6 6.4 20 8 13.6 3 9.5 9.4 9Z" fill="#C8573E"/></svg>`,bg:'var(--rpale)',t:'Zéro écart',p:ext?100:hasList?Math.round(S.list.filter(x=>x.done).length/S.list.length*100):0,s:ext?'Article hors liste':'+5 noisettes',c:ext?'#7D6B5A':'#C8573E',ok:false}];
+}
+function renderCabane(){
+ const l=level(),nx=Math.min(l+1,LV.length-1),lo=LV[l],hi=LV[nx];
+ $('lvlN').textContent=`Niveau ${l+1}`;$('lvlName').textContent=LN[l];
+ const pr=hi>lo?(S.nuts-lo)/(hi-lo):1;$('lvlRing').setAttribute('stroke-dashoffset',326.7*(1-Math.min(1,pr)));$('nutBig').textContent=S.nuts;$('ringAcorn').innerHTML=ACORN(22);
+ $('lvlNuts').textContent=l<LV.length-1?`Encore ${hi-S.nuts} noisette${hi-S.nuts>1?'s':''} avant le niveau ${l+2}`:'Tu as tout débloqué';$('lvlNext').textContent=l<LV.length-1?`À débloquer : ${LR[nx]}`:'Niveau max !';
+ $('budgetTxt').textContent=cs(S.budget);$('budgetEur').textContent=`· ${S.budget} €`;
+ const ms=$('menuState');if(S.list.length){ms.textContent=S.shopping?'Courses en cours':'Liste prête';ms.style.color='var(--sage)'}else{ms.textContent='Menu à préparer';ms.style.color='var(--rose)'}
+ $('goShop').textContent=S.list.length?(S.shopping?'Reprendre mes courses':'Partir en courses'):'Préparer mon menu';
+ const D=defis();$('defCount').textContent=`${D.filter(d=>d.ok).length} / 3`;
+ $('defis').innerHTML=D.map(d=>`<div class="card" style="padding:14px 12px;display:grid;gap:8px;align-content:start"><span style="width:40px;height:40px;border-radius:14px;background:${d.bg};display:grid;place-items:center">${d.ic}</span><p style="font-weight:800;font-size:14px;line-height:1.25">${d.t}</p><div class="bar" style="height:6px"><i style="width:${d.p}%;background:${d.c}"></i></div><p style="font-size:12px;font-weight:700;color:${d.c}">${d.s}</p></div>`).join('');
+ const A=ALLR(),n=A.filter(r=>S.cooked.includes(r.id)).length;$('colTxt').textContent=`${n} / ${A.length} cartes`;$('colBar').style.width=n/A.length*100+'%';
+}
+let popFrom=-1;
+function renderCourses(){
+ const u=used(),b=S.budget,left=b-u,r=b?u/b:0;
+ $('left').textContent=Math.abs(left);$('leftLbl').textContent=left>=0?(Math.abs(left)>1?'cases restantes':'case restante'):'cases en trop';$('surTxt').textContent=`sur ${b}`;
+ const lastItem=S.list[S.last],lc=lastItem&&lastItem.done?lastItem.c:0,tot=Math.max(b,u);let g='';
+ for(let k=0;k<tot;k++){const cl=k>=b&&k<u?'o':k>=u-lc&&k<u?'l':k<u?'f':'';g+=`<i class="${cl}${popFrom>=0&&k>=popFrom&&k<u?' pop':''}"></i>`}
+ $('grid').innerHTML=g;popFrom=-1;
+ const lim=Math.floor(b*.85);
+ if(left>=0){$('rw1').textContent=`Si tu finis maintenant : +${left} noisette${left>1?'s':''}`;$('rw2').textContent=u<=lim?`Défi « sous ${lim} cases » : encore ${lim-u} de marge`:`Défi « sous ${lim} cases » raté, mais tu restes dans le budget`;$('reward').style.background='var(--spale)'}
+ else{$('rw1').textContent=`Le pot déborde de ${cs(-left)}`;$('rw2').textContent='Touche un article pour le reposer';$('reward').style.background='var(--rpale)'}
+ $('bearTip').textContent=pick(r>1?BEAR.over:r>.85?BEAR.high:r>.55?BEAR.mid:BEAR.calm);
+ const dn=S.list.filter(x=>x.done).length;$('listCount').textContent=S.list.length?`${dn} / ${S.list.length}`:'';
+ $('items').innerHTML=S.list.length?S.list.map((x,k)=>`<button class="item ${x.done?'done':''}" data-it="${k}"><span class="box">${x.done?CHECK:''}</span><span class="nm">${esc(x.n)}${x.extra?' <span class="new" style="background:var(--hpale);color:#8A5A14">Hors liste</span>':''}</span><span class="cs">${x.done?cs(x.c):'~'+cs(x.e)}</span></button>`).join(''):`<div style="padding:20px;text-align:center" class="muted"><p style="font-weight:700">Ta liste est vide.</p><a href="#menus" class="link" style="display:inline-block">Préparer le menu avec Monee</a></div>`;
+ $('saisir').textContent=S.list.some(x=>!x.done&&!x.extra)?'Saisir un prix':'Ajouter un article';
+}
+function sqTip(){
+ const m=new Map();for(const c of active())for(const [n] of recipe(c.id).i){(m.get(n)||m.set(n,[]).get(n)).push(recipe(c.id).n)}
+ const sh=[...m].find(([n,a])=>a.length>1&&!['Oignons','Riz','Pâtes'].includes(n))||[...m].find(([,a])=>a.length>1);
+ return sh?`${sh[1][0]} et ${sh[1][1].charAt(0).toLowerCase()+sh[1][1].slice(1)} partagent : ${sh[0].toLowerCase()}. Zéro gaspi !`:pick(SQ);
+}
+function renderMenus(){
+ const a=active(),tot=a.reduce((s,c)=>s+cost(recipe(c.id)),0),nw=a.filter(c=>!S.cooked.includes(recipe(c.id).id)).length;
+ $('menuSum').textContent=`${a.length} plat${a.length>1?'s':''} · environ ${cs(tot)} · ${nw} carte${nw>1?'s':''} à gagner`;
+ $('sqTip').textContent=sqTip();
+ $('recipes').innerHTML=CATS.map(c=>{const r=recipe(c.id),off=S.off[c.id],nw=!S.cooked.includes(r.id);return `<div class="card rc ${off?'off':''}"><button data-open="${c.id}" style="display:flex;align-items:center;gap:12px;flex:1;text-align:left;padding:0"><span class="im" style="background:${c.t}">${CI(c.id)}</span><span style="flex:1"><span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span style="font-size:12px;font-weight:800" class="muted">${c.n}${off?' · retiré':''}</span>${r.custom?'<span class="new" style="background:var(--spale);color:#4C6B3D">Ma recette</span>':''}${nw?'<span class="new">Nouvelle carte</span>':''}</span><span class="d" style="display:block;font-weight:600;font-size:17px;line-height:1.2;margin-top:2px">${r.n}</span><span style="display:block;font-size:13px;font-weight:800;color:#B07514;margin-top:2px">${cs(cost(r))}</span></span></button><button class="sw" data-swap="${c.id}" aria-label="Changer de recette">${SWAP}</button></div>`}).join('');
+ $('gen').textContent=`Générer ma liste · ${listFrom().size} articles`;
+ const ps=pantrySaved(),pn=(S.pantry||[]).length;
+ $('pantrySum').textContent=pn?`${pn} ingrédient${pn>1?'s':''}${ps?` · ${cs(ps)} libérée${ps>1?'s':''} cette semaine`:''}`:'Dis ce que tu as déjà : on l’enlève de ta liste.';
+ $('pantryChips').innerHTML=(S.pantry||[]).slice(0,10).map(x=>`<span class="pill" style="background:var(--spale);color:#4C6B3D">${esc(x)}</span>`).join('')+(pn>10?`<span class="pill muted">+${pn-10}</span>`:'');
+ const sg=suggestions();
+ $('sugg').innerHTML=sg.length?`<div class="card" style="padding:14px 16px;display:grid;gap:12px;background:#FFFCF6"><div style="display:flex"><div><h2 style="font-weight:600;font-size:18px">Avec ce que tu as déjà…</h2><p class="muted" style="font-size:13px;font-weight:700">Des plats qui réutilisent ton placard et les ingrédients de ton menu. « Au menu » remplace le plat de la même catégorie.</p></div></div>${sg.map((x,k)=>`<div style="display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:12px"><div style="flex:1"><p class="d" style="font-weight:600;font-size:16px">${esc(x.r.n)}</p><p style="font-size:13px;color:#4C6B3D">Déjà prévu ou au placard : ${x.got.map(g=>esc(g[0].toLowerCase())).join(', ')}</p><p style="font-size:13px;font-weight:800;color:#B07514">${x.miss.length?`À ajouter : ${x.miss.map(m=>esc(m[0].toLowerCase())).join(', ')} · +${cs(x.extra)}`:'Rien de plus à acheter !'}</p></div><button class="sw" data-sugg="${k}" aria-label="Mettre ${esc(x.r.n)} au menu" style="width:auto;padding:0 12px;font-weight:800;font-size:13px">Au menu</button></div>`).join('')}</div>`:'';
+ window._sugg=sg;
+}
+const inPantry=n=>(S.pantry||[]).some(x=>norm(x)===norm(n));
+function listFrom(){const m=new Map();for(const c of active())for(const [n,e] of recipe(c.id).i)if(!inPantry(n))m.set(n,(m.get(n)||0)+e);return m}
+function pantrySaved(){let t=0;for(const c of active())for(const [n,e] of recipe(c.id).i)if(inPantry(n))t+=e;return t}
+function vocab(){const v=new Set(STAPLES);for(const r of ALLR())for(const [n] of r.i)v.add(n);return [...v].sort((a,b)=>norm(b).length-norm(a).length)}
+function parsePantry(txt){let t=' '+norm(txt)+' ';const found=[];
+ for(const w of vocab()){const k=' '+norm(w)+' ';if(norm(w)&&t.includes(k)){found.push(w);t=t.split(k).join(' , ')}}
+ for(const part of t.split(/,|;|\bet\b|\n/)){const words=part.trim().split(' ').filter(x=>x&&!STOP.has(x)&&!/\d/.test(x));if(words.length&&words.join('').length>2&&words.length<=3){const nm=words.join(' ');found.push(nm.charAt(0).toUpperCase()+nm.slice(1))}}
+ return found}
+function addPantry(list){let n=0;for(const x of list)if(!inPantry(x)){S.pantry.push(x);n++}return n}
+function suggestions(){
+ const cur=new Set(active().map(c=>recipe(c.id).id));
+ const haveFor=cat=>{const h=new Set((S.pantry||[]).map(norm));for(const c of active())if(c.id!==cat)for(const [n] of recipe(c.id).i)h.add(norm(n));return h};
+ return CATS.flatMap(c=>{const h=haveFor(c.id);return list(c.id).filter(r=>!cur.has(r.id)).map(r=>{const got=r.i.filter(([n])=>h.has(norm(n))),miss=r.i.filter(([n])=>!h.has(norm(n)));return {r,c,got,miss,extra:miss.reduce((a,[,e])=>a+e,0)}})}).filter(x=>x.got.length>=2&&x.miss.length<=2).sort((a,b)=>a.miss.length-b.miss.length||a.extra-b.extra||b.got.length-a.got.length).slice(0,3)}
+function all(){document.querySelector('.acorn28').innerHTML=ACORN(28);renderTop();renderCabane();renderCourses();renderMenus();save()}
+function show(t){if(!['cabane','courses','menus'].includes(t))t='cabane';tab=t;for(const s of ['cabane','courses','menus'])$(s).hidden=s!==t;const el=$(t);el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter');for(const a of document.querySelectorAll('nav.tabs a'))a.classList.toggle('on',a.dataset.t===t);renderTop();if(t==='courses')renderCourses();scrollTo(0,0)}
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+/* sheets */
+let cur=null,val='',qty=1;
+function openSheet(html){$('sheetIn').innerHTML='<div class="handle"></div>'+html;$('sheet').hidden=false}
+function closeSheet(){$('sheet').hidden=true};
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+function priceSheet(k){
+ cur=k;val='';qty=1;const ex=k===null,it=ex?null:S.list[k];
+ openSheet(`<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><p class="muted" style="font-size:13px;font-weight:700">${ex?'Article hors liste':'Article de ta liste'}</p>${ex?'':`<h2 style="font-weight:600;font-size:26px;margin-top:2px">${esc(it.n)}</h2>`}</div>${ex?'':`<span class="pill" style="background:var(--spale);color:#4C6B3D">Prévu : ${cs(it.e)}</span>`}</div>
+ ${ex?'<label style="display:grid;gap:6px;font-size:14px;font-weight:800">Nom de l\'article<input class="fld" id="exName" placeholder="Ex. chocolat"></label>':''}
+ <div class="card" style="padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px"><div><p class="muted" style="font-size:13px;font-weight:700">Prix sur l'étiquette</p><p class="d" style="font-weight:700;font-size:40px;line-height:1.1" id="pv">0 €</p></div><span style="padding:10px 14px;border-radius:16px;background:var(--honey);font:700 22px Fredoka,sans-serif;white-space:nowrap" id="pc">0 case</span></div>
+ <div style="display:flex;align-items:center;justify-content:space-between"><p style="font-weight:800;font-size:15px">Quantité</p><div style="display:flex;align-items:center;gap:14px"><button class="st" id="qm" aria-label="Moins">−</button><span class="d" style="font-weight:600;font-size:22px;min-width:20px;text-align:center" id="qv">1</span><button class="st" id="qp" aria-label="Plus">+</button></div></div>
+ <div class="keys">${['1','2','3','4','5','6','7','8','9',',','0','⌫'].map(x=>`<button class="k" data-k="${x}" aria-label="${x==='⌫'?'Effacer':x}">${x}</button>`).join('')}</div>
+ ${!ex&&it.done?'<button class="btn alt" id="undo">Reposer l\'article</button>':''}
+ ${!ex&&!it.done?'<button class="link" id="have" style="justify-self:center">Je l\'ai déjà au placard</button>':''}
+ <button class="btn" id="ok">Cocher</button>`);
+ upd();
+ $('qm').onclick=()=>{qty=Math.max(1,qty-1);upd()};$('qp').onclick=()=>{qty++;upd()};
+ $('ok').onclick=commit;if($('have'))$('have').onclick=()=>{const x=S.list[cur];addPantry([x.n]);S.list.splice(cur,1);S.last=-1;closeSheet();all();toast(`${x.n} : déjà au placard, ${cs(x.e)} libérée${x.e>1?'s':''}`)};if($('undo'))$('undo').onclick=()=>{const x=S.list[cur];x.done=false;x.c=0;if(x.extra)S.list.splice(cur,1);S.last=-1;closeSheet();all()};
+}
+function cases(){const n=parseFloat((val||'0').replace(',','.'))||0;return Math.ceil(n-1e-9)*qty}
+function upd(){const c=cases();$('pv').textContent=(val||'0')+' €';$('pc').textContent=cs(c);$('qv').textContent=qty;$('ok').textContent=val?`Cocher ${cs(c)}`:'Tape le prix';$('ok').disabled=!val;$('ok').style.opacity=val?1:.5}
+$('sheetIn').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+ if(k==='⌫')val=val.slice(0,-1);else if(k===','){if(!val.includes(','))val=(val||'0')+','}else{if(val.includes(',')&&val.split(',')[1].length>=2)return;if(val.replace(',','').length>=6)return;val=(val==='0'?'':val)+k}upd()});
+addEventListener('keydown',e=>{if($('sheet').hidden||!$('pv')||e.target.tagName==='INPUT')return;if(/^[0-9]$/.test(e.key)||e.key===','||e.key==='.'||e.key==='Backspace'){const k=e.key==='Backspace'?'⌫':e.key==='.'?',':e.key;$('sheetIn').querySelector(`[data-k="${k}"]`)?.click()}else if(e.key==='Enter'&&val)commit()});
+function commit(){if(!val)return;const c=cases(),before=used();
+ if(cur===null){const n=($('exName').value||'').trim()||'Article';S.list.push({n,e:c,done:true,c,extra:true});S.last=S.list.length-1}
+ else{Object.assign(S.list[cur],{done:true,c});S.last=cur}
+ S.shopping=true;popFrom=before;closeSheet();all();
+ const left=S.budget-used();if(left<0)toast(`Oups, le pot déborde de ${cs(-left)}`);else if(!S.list.some(x=>!x.done))toast('Liste complète ! Tu peux terminer tes courses.')}
+function budgetSheet(){openSheet(`<h2 style="font-weight:600;font-size:24px">Ton pot de la semaine</h2><p class="muted" style="font-size:14px">1 € = 1 case de miel. Chaque prix est arrondi à l'euro supérieur, pour te garder une marge.</p><label style="display:grid;gap:6px;font-size:14px;font-weight:800">Budget en euros<input class="fld" id="bIn" inputmode="numeric" value="${S.budget}"></label><button class="btn" id="bOk">Valider</button>`);
+ $('bOk').onclick=()=>{const v=parseInt($('bIn').value,10);if(v>=10&&v<=400){S.budget=v;closeSheet();all()}else{$('bIn').focus();toast('Choisis un budget entre 10 et 400 €')}};setTimeout(()=>$('bIn').focus(),100)}
+function recipeSheet(cid){const c=CATS.find(x=>x.id===cid),r=recipe(cid),ck=S.cooked.includes(r.id),off=S.off[cid];
+ openSheet(`<div style="display:flex;align-items:center;gap:12px"><span class="im" style="width:60px;height:60px;border-radius:16px;background:${c.t};display:grid;place-items:center;font:600 22px Fredoka,sans-serif;color:#6B5844">${CI(c.id)}</span><div><p class="muted" style="font-size:13px;font-weight:800">${c.n} · ${cs(cost(r))}</p><h2 style="font-weight:600;font-size:22px">${r.n}</h2></div></div>
+ <div class="card" style="overflow:hidden">${r.i.map(([n,e])=>`<div style="display:flex;justify-content:space-between;padding:12px 16px;border-top:1px solid var(--line)"><span>${n}</span><span style="font-weight:800;color:#B07514">${cs(e)}</span></div>`).join('')}</div>
+ <button class="btn" id="cook" ${ck?'disabled style="opacity:.55"':''}>${ck?'Déjà dans ton carnet':'Je l\'ai cuisinée · +2 noisettes'}</button>
+ <button class="btn alt" id="tog">${off?'Remettre au menu':'Retirer du menu cette semaine'}</button>
+ ${r.custom?'<div style="display:flex;justify-content:space-between"><button class="link" id="rEdit">Modifier ma recette</button><button class="link" id="rDel" style="color:var(--rose)">Supprimer</button></div>':''}`);
+ if(r.custom){$('rEdit').onclick=()=>recipeForm(r);$('rDel').onclick=()=>{if($('rDel').dataset.sure){S.custom=S.custom.filter(x=>x.id!==r.id);S.cooked=S.cooked.filter(x=>x!==r.id);closeSheet();all();toast('Recette supprimée')}else{$('rDel').dataset.sure=1;$('rDel').textContent='Toucher encore pour confirmer'}}}
+ $('cook').onclick=()=>{if(ck)return;S.cooked.push(r.id);S.nuts+=2;closeSheet();all();toast('Nouvelle carte dans ton carnet ! +2 noisettes')};
+ $('tog').onclick=()=>{S.off[cid]=!off;closeSheet();all()}}
+
+
+/* custom recipes */
+let draft=null;
+function recipeForm(r){draft=r?{id:r.id,cat:r.cat,n:r.n,i:r.i.map(x=>[...x])}:{id:null,cat:'vege',n:'',i:[['',1],['',1],['',1]]};drawForm(true)}
+function drawForm(first){
+ const tot=draft.i.reduce((t,x)=>t+(x[0].trim()?x[1]:0),0);
+ const html=`<div class="handle"></div><h2 style="font-weight:600;font-size:24px">${draft.id?'Modifier ma recette':'Nouvelle recette'}</h2>
+ <label style="display:grid;gap:6px;font-size:14px;font-weight:800">Nom du plat<input class="fld" id="rName" value="${esc(draft.n)}" placeholder="Ex. lasagnes de maman" maxlength="60"></label>
+ <div><p style="font-size:14px;font-weight:800;margin-bottom:8px">Catégorie</p><div style="display:flex;gap:8px;flex-wrap:wrap">${CATS.map(c=>`<button data-cat="${c.id}" aria-pressed="${draft.cat===c.id}" style="height:44px;padding:0 16px;border-radius:14px;font-weight:800;font-size:14px;background:${draft.cat===c.id?'var(--honey)':'#FBF4E6'}">${c.n}</button>`).join('')}</div></div>
+ <div><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px"><p style="font-size:14px;font-weight:800">Ingrédients</p><p class="muted" style="font-size:12px;font-weight:700">coût estimé en cases (1 case = 1 €)</p></div>
+ <div style="display:grid;gap:8px">${draft.i.map(([n,e],k)=>`<div style="display:flex;gap:6px;align-items:center"><input class="fld ingn" data-i="${k}" value="${esc(n)}" placeholder="Ingrédient ${k+1}" style="height:48px;flex:1" aria-label="Ingrédient ${k+1}" maxlength="40"><button class="st" data-dec="${k}" aria-label="Moins cher">−</button><span class="d" style="min-width:22px;text-align:center;font-weight:600;font-size:20px">${e}</span><button class="st" data-inc="${k}" aria-label="Plus cher">+</button><button class="st" data-del="${k}" aria-label="Retirer cet ingrédient" style="font-size:20px;background:transparent">×</button></div>`).join('')}</div>
+ <button class="link" id="addIng">+ Ajouter un ingrédient</button></div>
+ <p class="muted" style="font-size:15px;font-weight:700">Total estimé : <b style="color:var(--ink)" id="rTot">${cs(tot)}</b></p>
+ <button class="btn" id="rSave">${draft.id?'Enregistrer':'Ajouter à mes recettes'}</button>`;
+ $('sheetIn').innerHTML=html;$('sheet').hidden=false;if(first)setTimeout(()=>$('rName')?.focus(),150)}
+$('sheetIn').addEventListener('input',e=>{if(!draft)return;const t=e.target;if(t.id==='rName')draft.n=t.value;else if(t.classList.contains('ingn')){draft.i[+t.dataset.i][0]=t.value;const tot=draft.i.reduce((a,x)=>a+(x[0].trim()?x[1]:0),0);$('rTot').textContent=cs(tot)}});
+$('sheetIn').addEventListener('click',e=>{if(!draft||!$('rSave'))return;const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.cat){draft.cat=d.cat;drawForm()}
+ else if(d.inc!==undefined){draft.i[+d.inc][1]=Math.min(50,draft.i[+d.inc][1]+1);drawForm()}
+ else if(d.dec!==undefined){draft.i[+d.dec][1]=Math.max(1,draft.i[+d.dec][1]-1);drawForm()}
+ else if(d.del!==undefined){draft.i.splice(+d.del,1);if(!draft.i.length)draft.i.push(['',1]);drawForm()}
+ else if(b.id==='addIng'){if(draft.i.length<20){draft.i.push(['',1]);drawForm();const ins=document.querySelectorAll('.ingn');ins[ins.length-1].focus()}}
+ else if(b.id==='rSave'){const n=draft.n.trim(),ing=draft.i.map(([a,c])=>[a.trim(),c]).filter(x=>x[0]);
+  if(!n){toast('Donne un nom à ton plat');$('rName').focus();return}
+  if(!ing.length){toast('Ajoute au moins un ingrédient');return}
+  const r={id:draft.id||'c'+Date.now(),cat:draft.cat,n,i:ing,custom:true};
+  if(draft.id)S.custom=S.custom.map(x=>x.id===r.id?r:x);else S.custom.push(r);
+  S.menu[r.cat]=list(r.cat).findIndex(x=>x.id===r.id);S.off[r.cat]=false;
+  const wasNew=!draft.id;draft=null;closeSheet();all();toast(wasNew?`${n} ajoutée au menu !`:'Recette enregistrée')}});
+const _close=closeSheet;closeSheet=function(){draft=null;_close()};
+$('newR').onclick=()=>recipeForm(null);
+
+
+/* placard */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+function pantrySheet(){
+ openSheet(`<h2 style="font-weight:600;font-size:24px">Mon placard</h2>
+ <p class="muted" style="font-size:14px">Ouvre ton placard et ton frigo, et dis ce que tu vois : « sel, poivre, cumin, farine, carottes… ». Ces ingrédients sortent de ta liste de courses.</p>
+ <div style="display:flex;gap:8px;align-items:stretch"><textarea id="pIn" class="fld" rows="3" style="height:auto;padding:12px 14px;resize:vertical;flex:1" placeholder="Ex. sel, poivre, cumin, farine, 2 courgettes, riz"></textarea>
+ ${SR?'<button class="st" id="pMic" aria-label="Dicter" style="width:56px;height:auto;align-self:stretch;font-size:15px;font-weight:800">Micro</button>':''}</div>
+ ${SR?'':'<p class="muted" style="font-size:13px;margin-top:-6px">Astuce : touche le micro de ton clavier pour dicter.</p>'}
+ <button class="btn" id="pAdd">Ajouter au placard</button>
+ <div style="display:flex;justify-content:space-between;align-items:baseline"><p style="font-weight:800">Dans ton placard (${S.pantry.length})</p>${S.pantry.length?'<button class="link" id="pClear" style="color:var(--rose);padding:0">Tout vider</button>':''}</div>
+ <div style="display:flex;flex-wrap:wrap;gap:8px">${S.pantry.length?S.pantry.map((x,k)=>`<button data-prm="${k}" aria-label="Retirer ${esc(x)}" style="display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:12px;background:var(--spale);color:#4C6B3D;font-weight:800;font-size:14px">${esc(x)} <span aria-hidden="true">×</span></button>`).join(''):'<p class="muted" style="font-size:14px">Rien pour l’instant.</p>'}</div>
+ <button class="btn alt" id="pDone">Terminé</button>`);
+ $('pAdd').onclick=()=>{const v=$('pIn').value;if(!v.trim()){$('pIn').focus();return}const n=addPantry(parsePantry(v));all();pantrySheet();toast(n?`${n} ingrédient${n>1?'s':''} ajouté${n>1?'s':''} au placard`:'Déjà dans ton placard')};
+ $('pDone').onclick=closeSheet;
+ if($('pClear'))$('pClear').onclick=()=>{if($('pClear').dataset.sure){S.pantry=[];all();pantrySheet()}else{$('pClear').dataset.sure=1;$('pClear').textContent='Toucher encore pour confirmer'}};
+ if($('pMic'))$('pMic').onclick=()=>{try{if(rec){rec.stop();return}rec=new SR();rec.lang='fr-FR';rec.interimResults=false;rec.continuous=true;
+  rec.onresult=e=>{let t='';for(let i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript+', ';$('pIn').value=($('pIn').value?$('pIn').value+', ':'')+t.replace(/,\s*$/,'')};
+  rec.onend=()=>{rec=null;if($('pMic')){$('pMic').textContent='Micro';$('pMic').style.background=''}};
+  rec.onerror=()=>{toast('Le micro n’est pas disponible ici. Utilise celui de ton clavier.')};
+  rec.start();$('pMic').textContent='Stop';$('pMic').style.background='var(--rpale)'}catch(err){rec=null;toast('Le micro n’est pas disponible ici. Utilise celui de ton clavier.')}};
+}
+$('sheetIn').addEventListener('click',e=>{const b=e.target.closest('[data-prm]');if(!b)return;S.pantry.splice(+b.dataset.prm,1);all();pantrySheet()});
+$('pantryBtn').onclick=pantrySheet;
+
+/* finish */
+let pending=null;
+function finish(){const u=used();if(!u){toast("Coche au moins un article d'abord");return}
+ const b=S.budget,left=b-u,lim=Math.floor(b*.85),d1=u<=lim,d3=S.list.length>0&&!S.list.some(x=>x.extra),bonus=(d1?10:0)+(d3?5:0),gain=Math.max(0,left)+(left>=0?bonus:0);
+ pending={left,gain,over:left<0};const st=streak()+(left>=0?1:0);
+ const paws=Array.from({length:7},(_,k)=>PAW(24,k<Math.min(st,7)?'#C8573E':'#EAD9CB')).join('');
+ $('bravoIn').innerHTML=`<div class="p1" style="margin-top:28px;width:148px;height:148px;border-radius:50%;background:var(--hpale);display:grid;place-items:center;box-shadow:0 0 0 14px rgba(233,162,59,.08)">${ACORN(76)}</div>
+ <h1 class="d" style="margin-top:20px;font-weight:700;font-size:32px;text-align:center">${left>=0?'Bravo, courses finies !':'Courses finies !'}</h1>
+ <p class="muted" style="margin-top:6px;font-size:16px;text-align:center">${left>=0?`Tu as fini avec ${cs(left)} d'avance.`:`Le pot a débordé de ${cs(-left)}. On fait mieux la semaine prochaine !`}</p>
+ <div class="card p2" style="margin-top:20px;width:100%;padding:18px;display:flex;align-items:center;justify-content:center;gap:12px">${ACORN(48)}<p class="d" style="font-weight:700;font-size:44px;color:#B07514">+${gain}</p><p class="muted" style="font-size:16px;font-weight:800">noisettes<br>pour l'arbre</p></div>
+ <div class="st3 r1"><div class="card"><p class="d" style="font-weight:600;font-size:22px">${u}</p><p class="muted" style="font-size:12px;font-weight:700">cases utilisées</p></div><div class="card"><p class="d" style="font-weight:600;font-size:22px;color:${d1?'#5F8A4E':'#C8573E'}">${d1?'Réussi':'Raté'}</p><p class="muted" style="font-size:12px;font-weight:700">défi sous ${lim} ${d1?'· +10':''}</p></div><div class="card"><p class="d" style="font-weight:600;font-size:22px;color:${d3?'#5F8A4E':'#C8573E'}">${d3?'Réussi':'Raté'}</p><p class="muted" style="font-size:12px;font-weight:700">zéro écart ${d3?'· +5':''}</p></div></div>
+ <div class="r2" style="display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:18px"><div style="display:flex;gap:6px">${paws}</div><p style="font-weight:800;font-size:14px;color:var(--rose)">${left>=0?`${st} semaine${st>1?'s':''} d'affilée sous le budget`:'La série repart à zéro'}</p></div>
+ <button class="btn" id="store" style="margin-top:28px">${left>=0?'Ranger dans l\'arbre':'Retour à la cabane'}</button>
+ <button class="link" id="back" style="margin-top:24px">Revenir aux courses</button>`;
+ $('bravo').hidden=false;
+ $('store').onclick=()=>{const lb=level();S.nuts+=pending.gain;S.paws.push({d:new Date().toLocaleDateString('fr-FR'),over:pending.over});S.list=[];S.last=-1;S.shopping=false;$('bravo').hidden=true;location.hash='cabane';all();show('cabane');const la=level();if(la>lb)setTimeout(()=>toast(`Niveau ${la+1} ! Tu débloques ${LR[la]}.`),400)};
+ $('back').onclick=()=>{$('bravo').hidden=true}}
+
+/* events */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.it!==undefined)priceSheet(+b.dataset.it);
+ else if(b.dataset.swap){S.menu[b.dataset.swap]=(S.menu[b.dataset.swap]||0)+1;all()}
+ else if(b.dataset.open)recipeSheet(b.dataset.open)
+ else if(b.dataset.sugg!==undefined){const x=(window._sugg||[])[+b.dataset.sugg];if(!x)return;const old=recipe(x.c.id).n;S.menu[x.c.id]=list(x.c.id).findIndex(r=>r.id===x.r.id);S.off[x.c.id]=false;all();toast(`${x.r.n} remplace ${old}`)}});
+$('start').onclick=()=>{$('splash').classList.add('out');setTimeout(()=>$('splash').hidden=true,450)};
+$('goShop').onclick=()=>{location.hash=S.list.length?'courses':'menus'};
+$('editBudget').onclick=budgetSheet;
+$('saisir').onclick=()=>{const k=S.list.findIndex(x=>!x.done&&!x.extra);priceSheet(k<0?null:k)};
+$('extra').onclick=()=>priceSheet(null);
+$('finish').onclick=finish;
+$('gen').onclick=()=>{const m=listFrom();const keep=S.list.filter(x=>x.done||x.extra),names=new Set(keep.map(x=>x.n));S.list=[...keep,...[...m].filter(([n])=>!names.has(n)).map(([n,e])=>({n,e,done:false,c:0}))];S.last=-1;all();location.hash='courses';toast(`Liste prête : ${S.list.length} articles`+(pantrySaved()?` · ${cs(pantrySaved())} libérées grâce au placard`:''))};
+
+function start(d){let sv=null;try{sv=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}S={...def(),...(d&&d.budget?d:sv||{})};if(d&&d.budget)$('splash').hidden=true;all();show(location.hash.slice(1))}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
