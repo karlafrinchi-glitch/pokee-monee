@@ -958,14 +958,19 @@ new MutationObserver(()=>{const bv=document.getElementById('bravo');if(bv&&!bv.h
 applySet();
 
 let PIANO_URL=null;
-function pianoWav(){if(PIANO_URL)return PIANO_URL;const sr=44100,dur=2.8,n=Math.floor(sr*dur),f=523.25,d=new Float32Array(n);
- const P=[[1,1,1.9],[2,.42,1.1],[3,.2,.7],[4,.09,.45],[.5,.12,1.3]];
- for(let i=0;i<n;i++){const t=i/sr,att=Math.min(1,t/.006);let v=0;for(const [h,a,dc] of P)v+=a*Math.exp(-t/dc*2.2)*Math.sin(2*Math.PI*f*h*(1+(h-1)*.0007)*t);d[i]=v*att}
- let m=0;for(const v of d)m=Math.max(m,Math.abs(v));const g=.5/m,buf=new ArrayBuffer(44+n*2),dv=new DataView(buf),w=(o,str)=>{for(let k=0;k<str.length;k++)dv.setUint8(o+k,str.charCodeAt(k))};
+function pianoWav(){if(PIANO_URL)return PIANO_URL;const sr=32000,dur=5.4,n=Math.floor(sr*dur),d=new Float32Array(n),F=m=>440*Math.pow(2,(m-69)/12);
+ const notes=[[72,0,.9],[77,.34,.85],[81,.68,.8],[79,1.02,.7],[77,1.36,.75],[74,1.86,.65],[76,2.2,.65],[53,0,.5],[60,1.02,.35],[58,1.86,.35],[53,2.6,.45],[65,2.6,.4],[69,2.6,.4],[72,2.6,.45],[77,2.62,.6]];
+ for(const [m,st,amp] of notes){const f=F(m),s0=Math.floor(st*sr),len=Math.min(n-s0,Math.floor(sr*(st>=2.6?2.8:1.9)));
+  for(let k=0;k<len;k++){const t=k/sr,att=Math.min(1,t/.012),env=att*Math.exp(-t*(st>=2.6?1.3:2.1));
+   const v=Math.sin(2*Math.PI*f*t)+.32*Math.exp(-t*3)*Math.sin(4*Math.PI*f*t)+.1*Math.exp(-t*6)*Math.sin(6*Math.PI*f*t*1.001);
+   d[s0+k]+=amp*env*v}}
+ const dl=Math.floor(.21*sr);for(let k=n-1;k>=dl;k--)d[k]+=d[k-dl]*.18;
+ const fade=Math.floor(.6*sr);for(let k=0;k<fade;k++)d[n-1-k]*=k/fade;
+ let mx=0;for(const v of d)mx=Math.max(mx,Math.abs(v));const g=.42/mx,buf=new ArrayBuffer(44+n*2),dv=new DataView(buf),w=(o,str)=>{for(let k=0;k<str.length;k++)dv.setUint8(o+k,str.charCodeAt(k))};
  w(0,'RIFF');dv.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,n*2,true);
- for(let i=0;i<n;i++)dv.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]*g))*32767,true);
+ for(let k=0;k<n;k++)dv.setInt16(44+k*2,Math.max(-1,Math.min(1,d[k]*g))*32767,true);
  PIANO_URL=URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));return PIANO_URL}
-function playPianoWav(){try{const a=new Audio(pianoWav());a.volume=.8;a.play().catch(()=>{})}catch(e){}}
+function playPianoWav(){try{const a=new Audio(pianoWav());a.volume=.65;a.play().catch(()=>{})}catch(e){}}
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
