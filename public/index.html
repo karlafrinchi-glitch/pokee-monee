@@ -932,6 +932,7 @@ const SFX={
  add(){const c=ac();if(!c)return;const t=c.currentTime;tone(N(72),t,.12,.12,'triangle');tone(N(79),t+.07,.25,.1,'sine')},
  remove(){const c=ac();if(!c)return;const t=c.currentTime;const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(180,t+.18);g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g);g.connect(MASTER||c.destination);o.start(t);o.stop(t+.25)},
  bravo(){const c=ac();if(!c)return;const t=c.currentTime;[72,76,79,84,88].forEach((n,i)=>bell(N(n),t+i*.11,1.1,.11));bell(N(91),t+.62,1.6,.09)},
+ piano(){const c=ac();if(!c)return;const t=c.currentTime+.02,f=N(72);[[1,.11,2.6],[2,.035,1.6],[3,.018,1],[4,.008,.6]].forEach(([h,v,d])=>{tone(f*h*(1+(h-1)*.0008),t,d,v,'sine')});tone(f/2,t,1.8,.025,'sine')},
  card(){const c=ac();if(!c)return;const t=c.currentTime;[79,84,88,91].forEach((n,i)=>bell(N(n),t+i*.07,.8,.07))}
 };
 const sfx=k=>{if(SET.sound&&SFX[k])try{SFX[k]()}catch(e){}};
@@ -951,6 +952,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
  if(b.dataset.set){const k=b.dataset.set;SET[k]=!SET[k];b.setAttribute('aria-checked',SET[k]);saveSet();if(k==='sound'&&SET.sound)sfx('check');if(k==='music'){SET.music?playIntro():stopIntro()};return}
  if(b.id==='setTuto'){closeSheet();const t=document.getElementById('tutoAgain');if(t)t.click();return}
  if(b.id==='musicBtn'){SET.music=!SET.music;saveSet();SET.music?playIntro():stopIntro();return}
+ if(b.id==='start'){sfx('piano');return}
  if(b.id==='ok'||b.id==='have')sfx('check');else if(b.id==='cook')sfx('card');else if(b.dataset.add!==undefined||b.id==='addM')sfx('add');else if(b.dataset.rmit!==undefined||b.dataset.rm!==undefined||b.id==='rmM')sfx('remove');else sfx('tap')},true);
 new MutationObserver(()=>{const bv=document.getElementById('bravo');if(bv&&!bv.hidden)sfx('bravo')}).observe(document.getElementById('bravo'),{attributes:true,attributeFilter:['hidden']});
 applySet();
