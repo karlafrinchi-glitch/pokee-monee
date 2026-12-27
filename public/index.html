@@ -247,6 +247,20 @@ html.noFall #fallFx{display:none}
 html.noAnim .tipart *,html.noAnim img[data-img="sq"],html.noAnim .float,html.noAnim #splash .walkaway,html.noAnim #splash .walkaway *{animation:none!important}
 html.noAnim #splash .leafp,html.noAnim #splash .fall{display:none}
 </style>
+<style id="kidsCss">
+.kidGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.kt{position:relative;aspect-ratio:3/4;border-radius:12px;background:#FFFBF3;box-shadow:inset 0 0 0 1.5px #EADDC6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;text-align:center;overflow:hidden}
+.kt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.kt .nm{position:relative;font:600 13px/1.1 "Cormorant Garamond",serif;color:#5C4636}
+.kt.lock{background:#F4EEE4;box-shadow:inset 0 0 0 1.5px #E6DCCB;color:#B3A38D}
+.kt.lock .nm{color:#B3A38D}
+.kt.open{box-shadow:inset 0 0 0 2px #E9C46A}
+.kt.done .st{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:#E9A23B;color:#fff;display:grid;place-items:center;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.kt .num{position:relative;font:800 11px Nunito,sans-serif;color:#B3A38D}
+.kidBadges{display:flex;flex-wrap:wrap;gap:6px}
+.kb{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:15px;font-size:12px;font-weight:800;background:#F4EEE4;color:#B3A38D}
+.kb.on{background:#FFF0D2;color:#8A5A14}
+</style>
 </head>
 <body>
 
@@ -350,6 +364,14 @@ html.noAnim #splash .leafp,html.noAnim #splash .fall{display:none}
 </style>
 <section id="collection" class="wrap" hidden>
  <div class="banner"><img data-img="sq" class="float" alt="Cozee et Monee avec un pot de miel"><p class="hand">Ma collection</p></div>
+ <div class="card kidsBox" style="padding:14px 16px;display:grid;gap:10px">
+  <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="font-size:22px">Le carnet des p’tits</h2><p class="muted" style="font-size:14px;font-weight:700" id="kidTxt"></p></div>
+  <div class="bar"><i id="kidBar" style="background:var(--honey)"></i></div>
+  <p class="muted" style="font-size:13px;font-weight:700">Chaque fois que vous finissez vos courses dans le budget, un nouveau coloriage se débloque. Imprime-le, colorie-le, puis prends-le en photo pour le ranger ici.</p>
+  <div id="kidGrid" class="kidGrid"></div>
+  <div id="kidBadges" class="kidBadges"></div>
+ </div>
+ <input type="file" id="kidFile" accept="image/*" capture="environment" hidden>
  <div class="card" style="padding:14px 16px;display:grid;gap:8px"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="font-size:22px">Mes cartes</h2><p class="muted" style="font-size:14px;font-weight:700" id="colTxt"></p></div><div class="bar"><i id="colBar" style="background:var(--rose)"></i></div><p class="muted" style="font-size:13px;font-weight:700">Cuisine un plat pour la première fois et appuie sur « J’ai cuisiné ce plat » : sa carte arrive ici. Touche une carte pour la voir ou y mettre la photo de ton plat.</p></div>
  <div id="colChips" style="display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:2px 20px 4px;scrollbar-width:none"></div>
  <div id="carnet" class="carnet"></div>
@@ -666,7 +688,7 @@ function aquarelle(src){const W=src.width,H=src.height,mk=(w,h)=>{const c=docume
 function cardArt(r){const c=catOf(r),ph=(S.photos||{})[r.id];if(ph)return `<img src="${ph}" alt="" class="ph">`;if(IMGS['c_'+c.id])return `<img src="${IMGS['c_'+c.id]}" alt="" class="ca">`;return CI(c.id,44)}
 function cardHTML(r,big){const c=catOf(r),own=S.cooked.includes(r.id),tag=big?'div':'button';return `<${tag} class="tcard ${own?'':'lock'} ${big?'big':''}" ${big?'':`data-card="${r.id}"`} aria-label="${own?esc(r.n):'Carte à gagner : '+esc(r.n)}"><span class="art" style="background:${c.t}">${own?cardArt(r):'<b>?</b>'}</span><span class="cat">${c.n}</span><span class="nm">${own?esc(r.n):'À cuisiner'}</span></${tag}>`}
 let colCat='all';
-function renderCarnet(){const el=$('carnet');if(!el)return;const A=ALLR().filter(r=>colCat==='all'||r.cat===colCat),own=A.filter(r=>S.cooked.includes(r.id)),lk=A.filter(r=>!S.cooked.includes(r.id));el.innerHTML=[...own.slice().reverse(),...lk].map(r=>cardHTML(r)).join('');
+function renderCarnet(){try{renderKids()}catch(e){}const el=$('carnet');if(!el)return;const A=ALLR().filter(r=>colCat==='all'||r.cat===colCat),own=A.filter(r=>S.cooked.includes(r.id)),lk=A.filter(r=>!S.cooked.includes(r.id));el.innerHTML=[...own.slice().reverse(),...lk].map(r=>cardHTML(r)).join('');
  const ch=$('colChips');if(ch)ch.innerHTML=[{id:'all',n:'Toutes'},...CATS].map(c=>{const on=c.id===colCat,k=c.id==='all'?ALLR():ALLR().filter(r=>r.cat===c.id),got=k.filter(r=>S.cooked.includes(r.id)).length;return `<button data-colcat="${c.id}" aria-pressed="${on}" style="flex:none;height:38px;padding:0 12px;border-radius:13px;font-weight:800;font-size:13px;background:${on?'var(--ink)':'#fff'};color:${on?'#FFF8EE':'var(--ink)'};box-shadow:inset 0 0 0 1.5px ${on?'var(--ink)':'var(--line)'}">${c.n} <span style="opacity:.7">${got}/${k.length}</span></button>`}).join('')}
 function carnetSheet(){const A=ALLR(),own=A.filter(r=>S.cooked.includes(r.id)),lk=A.filter(r=>!S.cooked.includes(r.id));openSheet(`<div><h2 style="font-weight:600;font-size:26px">Mon carnet</h2><p class="muted" style="font-size:14px;font-weight:700;margin-top:4px">${own.length} / ${A.length} cartes · touche une carte pour la voir</p></div><div class="carnet">${[...own,...lk].map(r=>cardHTML(r)).join('')}</div>`)}
 function cardSheet(id,fresh){const r=byId(id);if(!r)return;const own=S.cooked.includes(r.id),ph=(S.photos||{})[r.id];
@@ -972,6 +994,30 @@ function pianoWav(){if(PIANO_URL)return PIANO_URL;const sr=32000,dur=5.4,n=Math.
  PIANO_URL=URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));return PIANO_URL}
 function playPianoWav(){try{const a=new Audio(pianoWav());a.volume=.65;a.play().catch(()=>{})}catch(e){}}
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+
+/* carnet des p'tits */
+const KIDS=[{id:'k1',n:'La promenade'},{id:'k2',n:'Les noisettes'},{id:'k3',n:'Les courses'},{id:'k4',n:'En cuisine'},{id:'k5',n:'La sieste'},{id:'k6',n:'Les crêpes'},{id:'k7',n:'La balançoire'},{id:'k8',n:'La cabane'}];
+const KBADGES=[[1,'Petit écureuil'],[3,'Petit chef'],[5,'Champion des courses'],[8,'Ami de la forêt']];
+const kidsOpen=()=>Math.min(KIDS.length,1+(S.paws||[]).filter(p=>!p.over).length);
+const LOCK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const PENCIL='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B07514" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="M13 7l4 4"/></svg>';
+function renderKids(){const g=document.getElementById('kidGrid');if(!g)return;const op=kidsOpen(),art=S.kidsArt||{},done=KIDS.filter(k=>art[k.id]).length;
+ g.innerHTML=KIDS.map((k,i)=>{const o=i<op,ph=art[k.id];return `<button type="button" class="kt ${o?'open':'lock'} ${ph?'done':''}" data-kid="${k.id}" aria-label="${k.n}${o?'':' (verrouillé)'}">${ph?`<img src="${ph}" alt="">`:o?(IMGS['col_'+k.id]?`<img src="${IMGS['col_'+k.id]}" alt="" style="opacity:.9">`:PENCIL):LOCK}${ph?'<span class="st">★</span>':''}${ph?'':`<span class="nm">${k.n}</span>`}${o||ph?'':`<span class="num">${i+1}</span>`}</button>`}).join('');
+ document.getElementById('kidTxt').textContent=`${done} / ${KIDS.length} coloriés`;document.getElementById('kidBar').style.width=(done/KIDS.length*100)+'%';
+ document.getElementById('kidBadges').innerHTML=KBADGES.map(([n,t])=>`<span class="kb ${done>=n?'on':''}">${done>=n?'★':'☆'} ${t}</span>`).join('')}
+let kidCur=null;
+function kidSheet(id){const i=KIDS.findIndex(k=>k.id===id),k=KIDS[i],op=i<kidsOpen(),ph=(S.kidsArt||{})[id],art=IMGS['col_'+id];
+ if(!op){openSheet(`<div style="display:grid;justify-items:center;gap:12px;text-align:center"><img src="${IMGS.pface}" alt="" style="width:72px;height:72px;border-radius:50%;object-fit:cover"><h2 style="font-size:26px">${k.n}</h2><p style="font-size:15px">Ce coloriage se débloque quand vous finissez encore ${i+1-kidsOpen()} fois vos courses dans le budget. Courage, on y est presque !</p><button class="btn" type="button" onclick="closeSheet()">D’accord</button></div>`);return}
+ kidCur=id;openSheet(`<div style="display:grid;justify-items:center;gap:12px;text-align:center"><p class="hand" style="font-size:22px;color:#8A5A14">Coloriage ${i+1} / ${KIDS.length}</p><h2 style="font-size:28px;margin-top:-6px">${k.n}</h2>${ph?`<img src="${ph}" alt="Le coloriage de ton enfant" style="width:100%;max-width:300px;border-radius:16px">`:art?`<img src="${art}" alt="" style="width:100%;max-width:260px;border-radius:12px;box-shadow:0 0 0 1.5px #EADDC6">`:`<p class="muted" style="font-weight:700">Le dessin arrive très bientôt !</p>`}
+ ${art?`<button class="btn alt" type="button" id="kidPrint">Imprimer le coloriage</button>`:''}<button class="btn" type="button" id="kidPhoto">${ph?'Changer la photo':'J’ai fini : prendre en photo'}</button></div>`);
+ const pr=document.getElementById('kidPrint');if(pr)pr.onclick=()=>{const w=window.open('','_blank');if(!w){toast('Autorise les fenêtres pour imprimer');return}w.document.write(`<!doctype html><title>${k.n} · Cozee & Monee</title><style>@page{size:A4;margin:12mm}body{margin:0;font-family:Georgia,serif;text-align:center}img{width:100%;max-height:255mm;object-fit:contain}p{margin:4mm 0 0;font-size:12pt;color:#555}</style><img src="${art}"><p>${k.n} · Cozee &amp; Monee</p><script>onload=()=>setTimeout(()=>print(),300)<\/script>`);w.document.close()};
+ document.getElementById('kidPhoto').onclick=()=>document.getElementById('kidFile').click()}
+document.getElementById('kidFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||!kidCur)return;const u=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{const W=600,H=800,cv=document.createElement('canvas');cv.width=W;cv.height=H;const k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;cv.getContext('2d').drawImage(im,(W-w)/2,(H-h)/2,w,h);URL.revokeObjectURL(u);
+  const before=Object.keys(S.kidsArt||{}).length;S.kidsArt=S.kidsArt||{};const isNew=!S.kidsArt[kidCur];S.kidsArt[kidCur]=cv.toDataURL('image/jpeg',.78);try{save()}catch(x){delete S.kidsArt[kidCur];toast('Plus de place pour les photos');return}
+  renderKids();kidSheet(kidCur);if(isNew){try{sfx('card')}catch(x){}const n=before+1,b=KBADGES.find(([c])=>c===n);toast(b?`Bravo ! Nouveau badge : ${b[1]}`:'Bravo ! Ton coloriage est rangé dans le carnet')}};
+ im.onerror=()=>toast('Photo impossible à lire');im.src=u});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-kid]');if(b)kidSheet(b.dataset.kid)});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 
