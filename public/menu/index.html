@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ton menu de la semaine selon ton budget · Pokee & Monee</title>
+<meta name="claude:search" content="Générateur gratuit de menu de la semaine et de liste de courses selon un budget : on entre le montant, le nombre de personnes et de repas, et on obtient des plats pour la semaine avec une liste de courses chiffrée et rangée par rayon. Style doux couleur miel, avec une invitation à essayer l'appli Pokee & Monee pour faire ses courses sans calculatrice.">
+<meta name="description" content="Entre ton budget, obtiens tes repas de la semaine et ta liste de courses chiffrée. Gratuit, sans inscription.">
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#FFFBF3;--ink:#3A2A1E;--soft:#7D6B5A;--line:#F0E6D6;--honey:#F2B544;--hdeep:#C98418;--hpale:#FDF0D2;--sage:#5F8A4E;--spale:#EAF1E1;--rose:#C8573E;--rpale:#FBE6DF;--sh:0 1px 0 #F0E6D6,0 14px 30px -20px rgba(122,78,46,.45)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.d{font-family:Fredoka,Nunito,sans-serif;line-height:1.1;margin:0}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.card{background:#fff;border-radius:24px;box-shadow:var(--sh)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;padding:0 20px;border-radius:18px;background:var(--honey);box-shadow:0 4px 0 var(--hdeep);font:600 18px Fredoka,sans-serif;color:var(--ink);text-decoration:none;transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--hdeep)}
+.btn.alt{background:#fff;box-shadow:0 4px 0 #E6D6BE}
+.muted{color:var(--soft)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.top{padding:18px 0}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.word{font:700 24px/1 Fredoka,sans-serif;color:#7A4E2E;text-decoration:none}.word span{color:var(--honey)}
+.hero{background:#F4C15C;border-radius:0 0 40px 40px;padding:28px 0 36px}
+.hero h1{font-weight:700;font-size:clamp(32px,6vw,52px);max-width:16ch}
+.hero p{margin-top:12px;font-size:18px;font-weight:700;color:#5E4019;max-width:46ch}
+.form{margin-top:24px;padding:20px;display:grid;gap:18px}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
+label.lb{display:grid;gap:8px;font-weight:800;font-size:15px}
+.num{display:flex;align-items:center;gap:10px}
+.num input{width:100%;height:56px;border-radius:16px;border:2px solid var(--line);background:#FFFBF3;padding:0 14px;font:700 24px Fredoka,sans-serif}
+.num span{font:600 22px Fredoka,sans-serif}
+.step{display:flex;align-items:center;justify-content:space-between;height:56px;border-radius:16px;background:#FFFBF3;border:2px solid var(--line);padding:0 6px}
+.step button{width:44px;height:44px;border-radius:12px;background:#fff;font:600 24px Fredoka,sans-serif;box-shadow:0 1px 0 var(--line)}
+.step b{font:600 22px Fredoka,sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{height:44px;padding:0 16px;border-radius:14px;background:#FBF4E6;font-weight:800;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--honey)}
+</style>
+<header class="top"><div class="wrap"><a class="word" href="../">Pokee <span>&amp;</span> Monee</a><span class="muted" style="font-size:14px;font-weight:700">Gratuit · sans inscription</span></div></header>
+<section class="hero"><div class="wrap">
+ <h1>Ton menu de la semaine, selon ton budget</h1>
+ <p>Indique combien tu veux dépenser. Monee te propose les repas et la liste de courses qui rentrent dedans.</p>
+ <form class="card form" id="f">
+  <div class="f2">
+   <label class="lb" for="budget">Budget courses pour la semaine<div class="num"><input id="budget" inputmode="numeric" value="60" aria-describedby="bh"><span>€</span></div></label>
+   <div class="lb">Personnes<div class="step"><button type="button" id="pm" aria-label="Une personne de moins">−</button><b id="pv">2</b><button type="button" id="pp" aria-label="Une personne de plus">+</button></div></div>
+   <div class="lb">Repas par semaine<div class="step"><button type="button" id="rm" aria-label="Un repas de moins">−</button><b id="rv">14</b><button type="button" id="rp" aria-label="Un repas de plus">+</button></div></div>
+  </div>
+  <p class="muted" id="bh" style="font-size:13px;margin-top:-8px">On garde environ un quart du budget pour le petit-déjeuner, les fruits et les produits du quotidien.</p>
+  <div class="lb">Tes envies<div class="chips" id="prefs">
+   <button type="button" data-p="vege" aria-pressed="false">Végétarien</button>
+   <button type="button" data-p="porc" aria-pressed="false">Sans porc</button>
+   <button type="button" data-p="poisson" aria-pressed="false">Sans poisson</button>
+   <button type="button" data-p="rapide" aria-pressed="false">Plutôt rapide</button>
+   <button type="button" data-p="double" aria-pressed="false">Cuisiner en double (restes le midi)</button>
+  </div></div>
+  <button class="btn" type="submit">Générer mon menu</button>
+ </form>
+</div></section>
+
+<style>
+#res{padding:28px 0 40px}
+.sum{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:18px 20px}
+.bar{height:12px;border-radius:6px;background:#F4EADA;overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#F6CE73,#E9A631);transition:width .6s}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px;margin-top:20px;align-items:start}
+.sec{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.sec h2{font-weight:600;font-size:22px}
+.day{display:flex;align-items:center;gap:12px;padding:12px}
+.day+.day{border-top:1px solid var(--line)}
+.dl{flex:none;width:56px;height:56px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 15px/1.1 Fredoka,sans-serif}.dl small{font:700 11px Nunito,sans-serif;color:#6B5844}.dn i{display:block;font-style:normal;font-size:13px;font-weight:800;color:var(--sage)}
+.dn{flex:1}.dn b{display:block;font:600 17px/1.2 Fredoka,sans-serif}.dn span{font-size:13px;font-weight:700;color:var(--soft)}
+.dc{font-weight:800;color:#B07514;white-space:nowrap}
+.sw{flex:none;width:44px;height:44px;border-radius:14px;background:#FBF4E6;display:grid;place-items:center}
+.ray{padding:6px 0}.ray+.ray{border-top:1px solid var(--line)}
+.ray h3{font:700 13px Nunito,sans-serif;color:var(--soft);padding:10px 16px 2px}
+.li{display:flex;align-items:center;gap:12px;padding:8px 16px;cursor:pointer}
+.li input{width:22px;height:22px;accent-color:var(--sage);flex:none}
+.li span{flex:1}.li em{font-style:normal;font-weight:800;font-size:14px;color:var(--soft)}
+.li input:checked~span{text-decoration:line-through;color:var(--soft)}
+.cta{margin-top:28px;background:#3A2A1E;color:#FFF6E6;border-radius:32px;padding:28px 22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px;align-items:center}
+.cta h2{font-weight:700;font-size:clamp(26px,4vw,34px);color:#fff}
+.cta p{color:#EADBC4;margin-top:10px}
+.mini{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;background:#4A372A;border-radius:20px;padding:14px}
+.mini i{aspect-ratio:1;border-radius:6px;background:#5C4636}.mini i.f{background:var(--honey)}
+.warn{margin-top:14px;padding:12px 16px;border-radius:16px;background:var(--rpale);color:#8E3A27;font-weight:700;font-size:14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;font-size:14px;z-index:9}
+</style>
+<section id="res" hidden><div class="wrap">
+ <div class="card sum">
+  <div><p class="muted" style="font-size:14px;font-weight:800" id="sumLbl"></p><p class="d" style="font-weight:700;font-size:44px" id="sumTot"></p></div>
+  <div style="text-align:right"><p style="font-weight:800" id="sumLeft"></p><p class="muted" style="font-size:13px;font-weight:700" id="sumShare"></p></div>
+  <div style="flex-basis:100%"><div class="bar"><i id="sumBar"></i></div></div>
+ </div>
+ <div id="warn"></div>
+ <div class="cols">
+  <div><div class="sec"><h2>Tes repas</h2><button class="muted" style="font-weight:800;font-size:15px;padding:8px 0" id="again">Tout changer</button></div><div class="card" id="days" style="overflow:hidden"></div>
+   <p class="muted" style="font-size:13px;margin-top:10px">Les flèches remplacent un plat par un autre qui rentre dans ton budget.</p></div>
+  <div><div class="sec"><h2>Ta liste de courses</h2><button class="muted" style="font-weight:800;font-size:15px;padding:8px 0" id="copy">Copier la liste</button></div><div class="card" id="list"></div>
+   <p class="muted" style="font-size:13px;margin-top:10px">Prix moyens estimés en supermarché, à titre indicatif.</p></div>
+ </div>
+ <div class="cta">
+  <div>
+   <h2>Fais ces courses sans calculatrice</h2>
+   <p id="ctaTxt"></p>
+   <a class="btn" style="margin-top:20px;max-width:360px" id="ctaBtn" href="../">Essayer Pokee &amp; Monee</a>
+  </div>
+  <div class="mini" id="mini" aria-hidden="true"></div>
+ </div>
+</div></section>
+
+<div id="toastBox"></div>
+<script>
+{
+const APP_URL='../';
+const D=[['Lun','#E4EED8'],['Mar','#FBEBCB'],['Mer','#F8E3D2'],['Jeu','#FBE0C4'],['Ven','#DFEAF0'],['Sam','#F5DCD6'],['Dim','#EDE4F3']];
+// coûts en € pour 2 personnes ; t : v = végé, porc, poisson, r = rapide
+const RC=[
+ ['Curry de pois chiches coco','v r',[['Pois chiches',2],['Lait de coco',2],['Épinards',2],['Oignons',1],['Riz',1]]],
+ ['Chili sin carne','v',[['Haricots rouges',2],['Tomates concassées',1],['Maïs',1],['Poivrons',2],['Oignons',1],['Riz',1]]],
+ ['Buddha bowl lentilles','v',[['Lentilles',2],['Carottes',1],['Avocat',2],['Feta',2]]],
+ ['Quiche légumes d’été et feta','v',[['Pâte brisée',1],['Courgettes',2],['Poivrons',2],['Tomates cerises',2],['Feta',2],['Œufs',2],['Crème fraîche',2]]],
+ ['Gratin dauphinois et salade','v',[['Pommes de terre',2],['Crème fraîche',2],['Fromage râpé',2],['Ail',1],['Salade',1]]],
+ ['Gratin de pâtes au jambon','porc',[['Pâtes',1],['Jambon',3],['Crème fraîche',2],['Fromage râpé',2]]],
+ ['Hachis parmentier','',[['Pommes de terre',2],['Bœuf haché',5],['Oignons',1],['Fromage râpé',2],['Lait',1]]],
+ ['Crêpes jambon, fromage, champignons','porc',[['Farine',1],['Œufs',2],['Lait',1],['Jambon',3],['Champignons',2],['Fromage râpé',2]]],
+ ['Spaghetti carbonara (la vraie)','porc r',[['Spaghetti',1],['Guanciale',4],['Œufs',2],['Pecorino romano',3]]],
+ ['Wraps poulet crudités','r',[['Tortillas',2],['Poulet',4],['Salade',1],['Tomates',2]]],
+ ['Omelette pommes de terre','v r',[['Œufs',2],['Pommes de terre',2],['Oignons',1],['Salade',1]]],
+ ['Pâtes bolognaise','',[['Pâtes',1],['Bœuf haché',5],['Tomates concassées',1],['Oignons',1],['Carottes',1]]],
+ ['Velouté de potiron','v',[['Potiron',3],['Oignons',1],['Crème fraîche',2],['Pain',1]]],
+ ['Minestrone','v',[['Courgettes',2],['Carottes',1],['Haricots blancs',2],['Pâtes',1],['Tomates concassées',1]]],
+ ['Soupe de lentilles corail','v',[['Lentilles corail',2],['Lait de coco',2],['Carottes',1],['Oignons',1]]],
+ ['Saumon, riz et brocolis','poisson r',[['Saumon',7],['Riz',1],['Brocolis',2],['Citron',1]]],
+ ['Papillote de cabillaud','poisson',[['Cabillaud',6],['Courgettes',2],['Citron',1],['Pommes de terre',2]]],
+ ['Pâtes thon tomate','poisson r',[['Pâtes',1],['Thon',3],['Tomates concassées',1]]],
+ ['Poulet basquaise','',[['Cuisses de poulet',5],['Poivrons',2],['Tomates concassées',1],['Oignons',1],['Riz',1]]],
+ ['Dahl de lentilles corail','v',[['Lentilles corail',2],['Lait de coco',2],['Oignons',1],['Riz',1]]],
+ ['Pâtes au pesto et parmesan','v r',[['Pâtes',1],['Pesto',2],['Parmesan',3]]],
+ ['Gnocchis tomate mozzarella','v r',[['Gnocchis',2],['Tomates concassées',1],['Mozzarella',2]]],
+ ['Chakchouka','v r',[['Œufs',2],['Poivrons',2],['Tomates concassées',1],['Oignons',1],['Pain',1]]],
+ ['Riz cantonais','porc r',[['Riz',1],['Œufs',2],['Petits pois',1],['Jambon',3]]],
+ ['Croque-monsieur et salade','porc r',[['Pain de mie',2],['Jambon',3],['Fromage râpé',2],['Salade',1]]],
+ ['Poulet au curry et riz','',[['Poulet',4],['Lait de coco',2],['Riz',1],['Oignons',1]]],
+ ['Tartines de chèvre et soupe de légumes','v',[['Pain',1],['Chèvre',3],['Carottes',1],['Pommes de terre',2],['Poireaux',2]]],
+ ['Pâtes aux légumes du soleil','v r',[['Pâtes',1],['Courgettes',2],['Poivrons',2],['Tomates cerises',2]]]
+].map(([n,t,i])=>({n,t:t.split(' ').filter(Boolean),i}));
+const RAY={'Fruits et légumes':['Épinards','Oignons','Poivrons','Carottes','Avocat','Courgettes','Tomates cerises','Ail','Salade','Champignons','Tomates','Potiron','Brocolis','Citron','Pommes de terre','Poireaux'],'Crèmerie et œufs':['Feta','Œufs','Crème fraîche','Fromage râpé','Lait','Pecorino romano','Mozzarella','Parmesan','Chèvre'],'Boucherie, charcuterie, poisson':['Jambon','Bœuf haché','Guanciale','Poulet','Cuisses de poulet','Saumon','Cabillaud'],'Boulangerie':['Pain','Pain de mie','Tortillas','Pâte brisée']};
+const rayOf=n=>Object.keys(RAY).find(k=>RAY[k].includes(n))||'Épicerie';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=v=>(Math.round(v*100)/100).toLocaleString('fr-FR',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2})+' €';
+let P=2,N=14,pref=new Set(),chosen=[],budget=60,M=[];
+const SL=[];for(const d of ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'])for(const m of ['midi','soir'])SL.push([d,m]);
+const DI=d=>['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].indexOf(d);
+const scale=e=>Math.ceil(e*P/2*2)/2;
+const rcost=(r,k)=>r.i.reduce((s,[,e])=>s+scale(e)*(M[k]||1),0);
+function pool(){return RC.filter(r=>(!pref.has('vege')||r.t.includes('v'))&&(!pref.has('porc')||!r.t.includes('porc'))&&(!pref.has('poisson')||!r.t.includes('poisson')))}
+function totalOf(rs){const m=new Map();rs.forEach((r,k)=>{for(const [n,e] of r.i)m.set(n,(m.get(n)||0)+scale(e)*(M[k]||1))});let t=0;for(const v of m.values())t+=v;return {m,t}}
+function generate(){
+ const pl=pool(),cap=budget*.75,dbl=pref.has('double'),nd=dbl?Math.ceil(N/2):N;M=Array.from({length:nd},(_,j)=>dbl&&2*j+1<N?2:1);let best=null,bs=-1e9;
+ for(let k=0;k<900;k++){
+  const a=[...pl].sort(()=>Math.random()-.5).slice(0,Math.min(nd,pl.length));while(a.length<nd)a.push(a[a.length%Math.max(1,Math.min(nd,pl.length))]);const {m,t}=totalOf(a);
+  let s=-m.size*0.9-Math.abs(cap*.92-t)*0.06+(pref.has('rapide')?a.filter(r=>r.t.includes('r')).length*1.2:0)+Math.random()*.6;
+  if(t>cap)s-=100+(t-cap)*5;
+  if(s>bs){bs=s;best=a}}
+ chosen=best;render()}
+function swap(i){const pl=pool().filter(r=>!chosen.includes(r)),cap=budget*.75,trial=r=>{const c=[...chosen];c[i]=r;return totalOf(c).t};
+ const ok=pl.filter(r=>trial(r)<=cap);const src=ok.length?ok:pl;if(!src.length)return;
+ chosen[i]=src[Math.floor(Math.random()*src.length)];render()}
+function slot(k){if(pref.has('double'))return SL.slice(1)[2*k]||SL[13];return N<=7?SL[2*k+1]:SL[k]}
+function restOf(k){return pref.has('double')&&M[k]===2?(SL.slice(1)[2*k+1]||SL[0]):null}
+function render(){
+ const {m,t}=totalOf(chosen),left=budget-t,pct=Math.min(100,t/budget*100);
+ $('res').hidden=false;
+ $('sumLbl').textContent=`${N} repas pour ${P} personne${P>1?'s':''}`+(pref.has('double')?` · ${chosen.length} plats à cuisiner`:'');
+ $('sumTot').textContent=`${eur(t)} sur ${budget} €`;
+ $('sumLeft').textContent=left>=0?`Il te reste ${eur(left)}`:`${eur(-left)} au-dessus`;
+ $('sumLeft').style.color=left>=0?'var(--sage)':'var(--rose)';
+ $('sumShare').textContent=left>=0?'pour le petit-déj, les fruits et le quotidien':'essaie un plus gros budget ou moins de repas';
+ $('sumBar').style.width=pct+'%';
+ $('warn').innerHTML=t>budget?`<p class="warn">Même avec les plats les moins chers, ${N} repas à ${P} dépassent ${budget} €. Retire un ou deux repas, ou augmente un peu le budget.</p>`:t>budget*.75?`<p class="warn">Ton budget est serré pour ${N} repas à ${P}. Monee a choisi les plats les moins chers, mais il restera peu pour le reste. Tu peux retirer un repas ou augmenter un peu le budget.</p>`:'';
+ const sw='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7D6B5A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8H17L14 5M20 16H7L10 19"/></svg>';
+ $('days').innerHTML=chosen.map((r,k)=>{const [d,m]=slot(k),rest=restOf(k);return `<div class="day"><span class="dl" style="background:${D[DI(d)][1]}">${d}<small>${m}</small></span><div class="dn"><b>${esc(r.n)}</b>${rest?`<i>+ restes ${rest[0].toLowerCase()}. ${rest[1]}</i>`:''}<span>${r.i.map(x=>x[0]).join(', ')}</span></div><span class="dc">${eur(rcost(r,k))}</span><button class="sw" data-sw="${k}" aria-label="Changer ce plat">${sw}</button></div>`}).join('');
+ const groups={};for(const [n,v] of [...m].sort((a,b)=>a[0].localeCompare(b[0],'fr'))){(groups[rayOf(n)]??=[]).push([n,v])}
+ const order=['Fruits et légumes','Crèmerie et œufs','Boucherie, charcuterie, poisson','Boulangerie','Épicerie'];
+ let id=0;$('list').innerHTML=order.filter(g=>groups[g]).map(g=>`<div class="ray"><h3>${g}</h3>${groups[g].map(([n,v])=>`<label class="li" for="c${++id}"><input type="checkbox" id="c${id}"><span>${esc(n)}</span><em>${eur(v)}</em></label>`).join('')}</div>`).join('');
+ const cases=Math.ceil(budget);
+ $('ctaTxt').textContent=`Dans l'appli, tes ${budget} € deviennent ${cases} cases de miel. À chaque article, tu arrondis le prix et tu coches : tu sais toujours ce qu'il te reste, sans compter. Et chaque euro gardé fait pousser l'arbre de Monee.`;
+ const used=Math.min(100,Math.round(t/budget*100));$('mini').innerHTML=Array.from({length:100},(_,k)=>`<i class="${k<used?'f':''}"></i>`).join('');
+ $('ctaBtn').href=APP_URL;
+ try{localStorage.setItem('pm-gen2',JSON.stringify({budget,P,N,pref:[...pref]}))}catch(e){}
+}
+function toast(x){const d=document.createElement('div');d.className='toast';d.textContent=x;$('toastBox').append(d);setTimeout(()=>d.remove(),2200)}
+$('pm').onclick=()=>{P=Math.max(1,P-1);$('pv').textContent=P};$('pp').onclick=()=>{P=Math.min(6,P+1);$('pv').textContent=P};
+$('rm').onclick=()=>{N=Math.max(2,N-1);$('rv').textContent=N};$('rp').onclick=()=>{N=Math.min(14,N+1);$('rv').textContent=N};
+$('prefs').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=b.dataset.p;pref.has(p)?pref.delete(p):pref.add(p);b.setAttribute('aria-pressed',pref.has(p))};
+$('f').onsubmit=e=>{e.preventDefault();const v=parseInt($('budget').value,10);if(!(v>=15&&v<=500)){toast('Indique un budget entre 15 et 500 €');$('budget').focus();return}budget=v;generate();setTimeout(()=>$('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}),50)};
+$('again').onclick=generate;
+$('days').onclick=e=>{const b=e.target.closest('[data-sw]');if(b)swap(+b.dataset.sw)};
+$('copy').onclick=async()=>{const {m,t}=totalOf(chosen);const txt=`Mes courses de la semaine (${eur(t)}) · Pokee & Monee\n\n`+chosen.map((r,k)=>{const [d,m]=slot(k),re=restOf(k);return `${d} ${m} : ${r.n}${re?` (+ restes ${re[0].toLowerCase()}. ${re[1]})`:''}`}).join('\n')+'\n\n'+[...m].map(([n,v])=>`☐ ${n} (${eur(v)})`).join('\n');try{await navigator.clipboard.writeText(txt);toast('Liste copiée !')}catch(e){toast('La copie n’est pas disponible ici')}};
+try{const s=JSON.parse(localStorage.getItem('pm-gen2')||'null');if(s){budget=s.budget;P=s.P;N=s.N;pref=new Set(s.pref);$('budget').value=budget;$('pv').textContent=P;$('rv').textContent=N;for(const b of document.querySelectorAll('[data-p]'))b.setAttribute('aria-pressed',pref.has(b.dataset.p))}}catch(e){}
+}
+</script>
+</body>
+</html>
