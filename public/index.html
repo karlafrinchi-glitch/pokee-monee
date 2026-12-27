@@ -295,7 +295,6 @@ html.noAnim #splash .leafp,html.noAnim #splash .fall{display:none}
  <h1 style="margin-top:6px">Cozee <span>&amp;</span> Monee</h1>
  <p class="tag hand" style="color:#8A5A14;font-size:24px!important;margin-top:10px">Tes courses, sans calculatrice.</p>
  <button class="btn" id="start">Commencer</button>
- <button type="button" id="musicBtn" class="link" style="margin-top:14px;color:#8A5A14;font-weight:800;align-self:center"></button>
 </div>
 
 <style>
@@ -923,22 +922,22 @@ function start(d){let sv=null;try{sv=JSON.parse(localStorage.getItem(K)||'null')
 const SET=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('cm-settings')||'{}')}catch(e){}return Object.assign({fall:true,anim:true,sound:true,music:true},o)})();
 const saveSet=()=>{try{localStorage.setItem('cm-settings',JSON.stringify(SET))}catch(e){}applySet()};
 function applySet(){const h=document.documentElement;h.classList.toggle('noFall',!SET.fall);h.classList.toggle('noAnim',!SET.anim);const m=document.getElementById('musicBtn');if(m)m.textContent=SET.music?'♪ Musique activée':'♪ Musique coupée'}
-let AC=null;const ac=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC};
-function tone(f,t,d,v=.18,type='sine',dest){const c=ac();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(dest||c.destination);o.start(t);o.stop(t+d+.05)}
+let AC=null,MASTER=null;const ac=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();MASTER=AC.createGain();MASTER.gain.value=.45;MASTER.connect(AC.destination)}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC};
+function tone(f,t,d,v=.18,type='sine',dest){const c=ac();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(dest||MASTER||c.destination);o.start(t);o.stop(t+d+.05)}
 function bell(f,t,d=1.2,v=.14,dest){tone(f,t,d,v,'sine',dest);tone(f*2,t,d*.5,v*.28,'sine',dest);tone(f*3.01,t,d*.25,v*.1,'triangle',dest)}
 const N=n=>440*Math.pow(2,(n-69)/12);
 const SFX={
  tap(){const c=ac();if(!c)return;tone(900,c.currentTime,.05,.04,'triangle')},
  check(){const c=ac();if(!c)return;const t=c.currentTime;bell(N(84),t,.35,.09);bell(N(88),t+.06,.4,.07)},
  add(){const c=ac();if(!c)return;const t=c.currentTime;tone(N(72),t,.12,.12,'triangle');tone(N(79),t+.07,.25,.1,'sine')},
- remove(){const c=ac();if(!c)return;const t=c.currentTime;const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(180,t+.18);g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.25)},
+ remove(){const c=ac();if(!c)return;const t=c.currentTime;const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(180,t+.18);g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g);g.connect(MASTER||c.destination);o.start(t);o.stop(t+.25)},
  bravo(){const c=ac();if(!c)return;const t=c.currentTime;[72,76,79,84,88].forEach((n,i)=>bell(N(n),t+i*.11,1.1,.11));bell(N(91),t+.62,1.6,.09)},
  card(){const c=ac();if(!c)return;const t=c.currentTime;[79,84,88,91].forEach((n,i)=>bell(N(n),t+i*.07,.8,.07))}
 };
 const sfx=k=>{if(SET.sound&&SFX[k])try{SFX[k]()}catch(e){}};
 /* musique d'accueil : petite boîte à musique (mélodie originale) */
 let musicBus=null;
-function playIntro(){if(!SET.music)return;const c=ac();if(!c)return;if(musicBus){try{musicBus.disconnect()}catch(e){}}
+function playIntro(){return;const c=ac();if(!c)return;if(musicBus){try{musicBus.disconnect()}catch(e){}}
  const bus=c.createGain();bus.gain.value=.9;bus.connect(c.destination);musicBus=bus;const t0=c.currentTime+.05,b=.36;
  const mel=[[76,0],[79,1],[84,2],[83,3],[79,4],[76,5],[77,6],[81,7],[86,8],[84,9],[81,10],[77,11],[76,12],[79,13],[84,14],[86,15],[83,16],[79,17],[84,18],[79,19.5],[76,20],[72,21,2.4]];
  const bass=[[48,0],[55,1.5],[52,3],[55,4.5],[53,6],[57,7.5],[50,9],[53,10.5],[48,12],[55,13.5],[55,15],[50,16.5],[48,18],[43,19.5],[48,21]];
@@ -946,13 +945,12 @@ function playIntro(){if(!SET.music)return;const c=ac();if(!c)return;if(musicBus)
  const end=t0+22*b+2.6;bus.gain.setValueAtTime(.9,end-1.2);bus.gain.linearRampToValueAtTime(0,end)}
 function stopIntro(){if(musicBus&&AC){const t=AC.currentTime;musicBus.gain.cancelScheduledValues(t);musicBus.gain.setValueAtTime(musicBus.gain.value,t);musicBus.gain.linearRampToValueAtTime(0,t+.8)}}
 function settingsSheet(){const row=(k,t,d)=>`<div class="setrow"><div><b>${t}</b><small>${d}</small></div><button class="tg" type="button" role="switch" aria-checked="${SET[k]}" data-set="${k}" aria-label="${t}"></button></div>`;
- openSheet(`<h2 style="font-size:28px">Réglages</h2><div>${row('fall','Feuilles et noisettes','Elles tombent doucement sur l’écran')}${row('anim','Animations','Cozee et Monee bougent sur les images')}${row('sound','Sons','Petits bruits quand tu coches ou ajoutes')}${row('music','Musique d’accueil','La boîte à musique à l’ouverture')}</div><button class="btn alt" type="button" id="setTuto">Revoir le tuto</button><button class="btn" type="button" onclick="closeSheet()">Fermer</button>`)}
+ openSheet(`<h2 style="font-size:28px">Réglages</h2><div>${row('fall','Feuilles et noisettes','Elles tombent doucement sur l’écran')}${row('anim','Animations','Cozee et Monee bougent sur les images')}${row('sound','Sons','Petits bruits quand tu coches ou ajoutes')}</div><button class="btn alt" type="button" id="setTuto">Revoir le tuto</button><button class="btn" type="button" onclick="closeSheet()">Fermer</button>`)}
 document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;
  if(b.id==='openSet'||b.id==='openSet2'){settingsSheet();return}
  if(b.dataset.set){const k=b.dataset.set;SET[k]=!SET[k];b.setAttribute('aria-checked',SET[k]);saveSet();if(k==='sound'&&SET.sound)sfx('check');if(k==='music'){SET.music?playIntro():stopIntro()};return}
  if(b.id==='setTuto'){closeSheet();const t=document.getElementById('tutoAgain');if(t)t.click();return}
  if(b.id==='musicBtn'){SET.music=!SET.music;saveSet();SET.music?playIntro():stopIntro();return}
- if(b.id==='start'){playIntro();setTimeout(stopIntro,9000);return}
  if(b.id==='ok'||b.id==='have')sfx('check');else if(b.id==='cook')sfx('card');else if(b.dataset.add!==undefined||b.id==='addM')sfx('add');else if(b.dataset.rmit!==undefined||b.dataset.rm!==undefined||b.id==='rmM')sfx('remove');else sfx('tap')},true);
 new MutationObserver(()=>{const bv=document.getElementById('bravo');if(bv&&!bv.hidden)sfx('bravo')}).observe(document.getElementById('bravo'),{attributes:true,attributeFilter:['hidden']});
 applySet();
