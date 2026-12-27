@@ -163,6 +163,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .rc .im{width:60px;height:60px;flex:none;border-radius:16px;display:grid;place-items:center;font:600 22px Fredoka,sans-serif;color:#6B5844}
 .rc.off{opacity:.45}
 .sw{width:44px;height:44px;flex:none;border-radius:14px;background:#FBF4E6;display:grid;place-items:center}
+.sw.chg{width:auto;padding:0 12px;display:flex;align-items:center;gap:5px;font-size:13px;font-weight:800;color:var(--soft)}
+.rc,.rc *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.rc.press{transform:scale(.98);transition:transform .2s}
 .new{padding:2px 8px;border-radius:8px;background:var(--rpale);font-size:11px;font-weight:800;color:var(--rose)}
 </style>
 <section id="menus" class="wrap" hidden style="gap:10px">
@@ -176,7 +179,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
  <div id="recipes" style="display:grid;gap:10px"></div>
  <button class="btn alt" id="newR" style="margin-top:4px">+ Créer ma recette</button>
  <button class="btn" id="gen" style="margin-top:4px"></button>
- <p class="muted" style="font-size:12px;text-align:center">Les recettes proposées et leurs coûts sont des exemples. Les flèches font défiler les recettes de chaque catégorie, les tiennes comprises.</p>
+ <p class="muted" style="font-size:12px;text-align:center">Touche un plat pour voir sa recette, « Changer » pour en proposer un autre, et garde le doigt appuyé dessus pour le retirer du menu ou supprimer tes recettes. Les recettes proposées et leurs coûts sont des exemples.</p>
 </section>
 
 <style>
@@ -301,7 +304,7 @@ function renderMenus(){
  const a=active(),tot=a.reduce((s,c)=>s+cost(recipe(c.id)),0),nw=a.filter(c=>!S.cooked.includes(recipe(c.id).id)).length;
  $('menuSum').textContent=`${a.length} plat${a.length>1?'s':''} · environ ${cs(tot)} · ${nw} carte${nw>1?'s':''} à gagner`;
  $('sqTip').textContent=sqTip();
- $('recipes').innerHTML=CATS.map(c=>{const r=recipe(c.id),off=S.off[c.id],nw=!S.cooked.includes(r.id);return `<div class="card rc ${off?'off':''}"><button data-open="${c.id}" style="display:flex;align-items:center;gap:12px;flex:1;text-align:left;padding:0"><span class="im" style="background:${c.t}">${CI(c.id)}</span><span style="flex:1"><span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span style="font-size:12px;font-weight:800" class="muted">${c.n}${off?' · retiré':''}</span>${r.custom?'<span class="new" style="background:var(--spale);color:#4C6B3D">Ma recette</span>':''}${nw?'<span class="new">Nouvelle carte</span>':''}</span><span class="d" style="display:block;font-weight:600;font-size:17px;line-height:1.2;margin-top:2px">${r.n}</span><span style="display:block;font-size:13px;font-weight:800;color:#B07514;margin-top:2px">${cs(cost(r))}</span></span></button><button class="sw" data-swap="${c.id}" aria-label="Changer de recette">${SWAP}</button></div>`}).join('');
+ $('recipes').innerHTML=CATS.map(c=>{const r=recipe(c.id),off=S.off[c.id],nw=!S.cooked.includes(r.id);return `<div class="card rc ${off?'off':''}"><button data-open="${c.id}" style="display:flex;align-items:center;gap:12px;flex:1;text-align:left;padding:0"><span class="im" style="background:${c.t}">${CI(c.id)}</span><span style="flex:1"><span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span style="font-size:12px;font-weight:800" class="muted">${c.n}${off?' · retiré':''}</span>${r.custom?'<span class="new" style="background:var(--spale);color:#4C6B3D">Ma recette</span>':''}${nw?'<span class="new">Nouvelle carte</span>':''}</span><span class="d" style="display:block;font-weight:600;font-size:17px;line-height:1.2;margin-top:2px">${r.n}</span><span style="display:block;font-size:13px;font-weight:800;color:#B07514;margin-top:2px">${cs(cost(r))}</span></span></button><button class="sw chg" data-swap="${c.id}" aria-label="Changer de recette">${SWAP}<span>Changer</span></button></div>`}).join('');
  $('gen').textContent=`Générer ma liste · ${listFrom().size} articles`;
  const ps=pantrySaved(),pn=(S.pantry||[]).length;
  $('pantrySum').textContent=pn?`${pn} ingrédient${pn>1?'s':''}${ps?` · ${cs(ps)} libérée${ps>1?'s':''} cette semaine`:''}`:'Dis ce que tu as déjà : on l’enlève de ta liste.';
@@ -425,6 +428,28 @@ function pantrySheet(){
 }
 $('sheetIn').addEventListener('click',e=>{const b=e.target.closest('[data-prm]');if(!b)return;S.pantry.splice(+b.dataset.prm,1);all();pantrySheet()});
 $('pantryBtn').onclick=pantrySheet;
+
+
+/* appui long sur une recette */
+function actionSheet(cid){const c=CATS.find(x=>x.id===cid),r=recipe(cid),off=S.off[cid];
+ openSheet(`<div style="display:flex;align-items:center;gap:12px"><span style="width:52px;height:52px;border-radius:16px;background:${c.t};display:grid;place-items:center;flex:none">${CI(c.id)}</span><div><p class="muted" style="font-size:13px;font-weight:800">${c.n}${r.custom?' · ma recette':''}</p><h2 style="font-weight:600;font-size:21px">${esc(r.n)}</h2></div></div>
+ <button class="btn alt" id="asSee">Voir la recette</button>
+ <button class="btn alt" id="asSwap">Changer de recette</button>
+ <button class="btn alt" id="asTog">${off?'Remettre au menu':'Retirer du menu cette semaine'}</button>
+ ${r.custom?'<button class="btn alt" id="asDel" style="color:var(--rose)">Supprimer ma recette</button>':'<p class="muted" style="font-size:13px;text-align:center">Les recettes proposées ne se suppriment pas, mais tu peux les retirer du menu.</p>'}
+ <button class="link" id="asNo" style="justify-self:center">Annuler</button>`);
+ $('asSee').onclick=()=>recipeSheet(cid);
+ $('asSwap').onclick=()=>{S.menu[cid]=(S.menu[cid]||0)+1;closeSheet();all();toast(`${recipe(cid).n} au menu`)};
+ $('asTog').onclick=()=>{S.off[cid]=!off;closeSheet();all();toast(off?'Remis au menu':'Retiré du menu cette semaine')};
+ $('asNo').onclick=closeSheet;
+ if($('asDel'))$('asDel').onclick=()=>{const d=$('asDel');if(d.dataset.sure){S.custom=S.custom.filter(x=>x.id!==r.id);S.cooked=S.cooked.filter(x=>x!==r.id);closeSheet();all();toast('Recette supprimée')}else{d.dataset.sure=1;d.textContent='Toucher encore pour supprimer définitivement'}}}
+let lpT=null,lpFired=false,lpX=0,lpY=0,lpCard=null;
+const lpStop=()=>{clearTimeout(lpT);lpCard?.classList.remove('press')};
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-open]');if(!b)return;lpFired=false;lpX=e.clientX;lpY=e.clientY;lpCard=b.closest('.rc');lpCard?.classList.add('press');clearTimeout(lpT);lpT=setTimeout(()=>{lpFired=true;lpCard?.classList.remove('press');try{navigator.vibrate?.(15)}catch(x){}actionSheet(b.dataset.open)},550)});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev,lpStop));
+document.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-lpX,e.clientY-lpY)>10)lpStop()});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.rc'))e.preventDefault()});
+document.addEventListener('click',e=>{if(lpFired&&e.target.closest('[data-open]')){e.stopImmediatePropagation();e.preventDefault();lpFired=false}},true);
 
 /* finish */
 let pending=null;
