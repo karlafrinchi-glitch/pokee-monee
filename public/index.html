@@ -172,6 +172,14 @@ h1,h2,h3,.d,.btn,.rin b,.tcard .nm,#tuto h2{font-variant-numeric:lining-nums}
 .hand,.tipH{line-height:1.15!important}
 </style>
 <style id="leaves">#splash .fall{display:none!important}#splash .leafp{position:absolute;top:0;z-index:1;pointer-events:none;transform-origin:50% 50%;will-change:transform}#splash .btn,#splash h1,#splash .tag,#splash .hand{position:relative;z-index:2}</style>
+<style id="lists2">
+.hl{display:grid;gap:6px;width:100%;text-align:left;padding:12px 14px;border-radius:16px;background:#FFFBF3;box-shadow:inset 0 0 0 1px #F1E6D3}
+.hl:active{transform:scale(.99)}
+.hl1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.hl1 b{font-size:22px!important;font-weight:600}
+.hlc{font-weight:800;font-size:14px;color:#8A5A14;white-space:nowrap}.hlc.over{color:var(--rose)}
+.hls{font-size:12.5px;font-weight:700;color:#7A6C5F}
+</style>
 </head>
 <body>
 
@@ -216,9 +224,9 @@ h1,h2,h3,.d,.btn,.rin b,.tcard .nm,#tuto h2{font-variant-numeric:lining-nums}
  <svg class="fall" style="left:24%;animation-delay:5s;animation-duration:9s" width="14" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c4 3 6.5 7 6.5 11.5S15.5 21 12 22c-3.5-1-6.5-4-6.5-8.5S8 5 12 2Z" fill="#E9A23B"/><path d="M12 6v15" stroke="rgba(0,0,0,.18)" stroke-width="1"/></svg>
  <svg class="fall" style="left:64%;animation-delay:2.6s;animation-duration:8.5s" width="20" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c4 3 6.5 7 6.5 11.5S15.5 21 12 22c-3.5-1-6.5-4-6.5-8.5S8 5 12 2Z" fill="#B7793C"/><path d="M12 6v15" stroke="rgba(0,0,0,.18)" stroke-width="1"/></svg>
  <div class="hero"><span class="shadow" aria-hidden="true"></span><div class="sqw walkaway" role="img" aria-label="Cozee et Monee s’en vont côte à côte vers la cabane"><span class="road" aria-hidden="true"></span><div class="cz"><img data-img="czL" class="leg l" alt=""><img data-img="czR" class="leg r" alt=""><img data-img="czAL" class="arm al" alt=""><img data-img="czAR" class="arm ar" alt=""><img data-img="czB" class="bd" alt=""></div><div class="mn"><img data-img="mnL" class="leg l" alt=""><img data-img="mnR" class="leg r" alt=""><img data-img="mnAL" class="arm al" alt=""><img data-img="mnB" class="bd" alt=""></div></div></div>
- <p class="hand" style="text-align:center;margin-top:28px;color:#8A5A14;animation:rise .7s .5s ease-out both">Bienvenue dans le royaume de la cabane</p>
+ <p class="hand" style="text-align:center;margin-top:28px;color:#8A5A14;animation:rise .7s .5s ease-out both">Bienvenue au royaume de</p>
  <h1 style="margin-top:6px">Cozee <span>&amp;</span> Monee</h1>
- <p class="tag">Tes courses, sans calculatrice.</p>
+ <p class="tag hand" style="color:#8A5A14;font-size:24px!important;margin-top:10px">Tes courses, sans calculatrice.</p>
  <button class="btn" id="start">Commencer</button>
 </div>
 
@@ -247,11 +255,13 @@ h1,h2,h3,.d,.btn,.rin b,.tcard .nm,#tuto h2{font-variant-numeric:lining-nums}
   <div style="flex:1;display:grid;gap:6px;align-content:center"><span class="pill" style="background:rgba(233,162,59,.18);color:#F4C677;justify-self:start" id="lvlN"></span><h2 id="lvlName" style="font-weight:600;font-size:21px;color:#FFF8EE"></h2><p style="font-size:13px;color:#D6C8B5" id="lvlNuts"></p><p style="font-size:13px;font-weight:800;color:#F4C677" id="lvlNext"></p></div>
  </div>
  <div class="card" style="padding:16px;display:grid;gap:14px">
-  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px">
-   <div><p class="muted" style="font-size:14px;font-weight:700">Ton pot de la semaine <button class="link" id="editBudget2" style="padding:0 0 0 6px;font-size:14px">Modifier</button></p>
-   <button id="editBudget" class="d" style="font-weight:600;font-size:28px;padding:0;text-align:left" aria-label="Modifier le budget"><span id="budgetTxt"></span> <span class="muted" style="font-size:16px;font-weight:500" id="budgetEur"></span></button></div>
-   <p style="font-size:13px;font-weight:800" id="menuState"></p>
+  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+   <h2 style="font-size:24px">Mes listes</h2>
+   <button class="link" id="editBudget2" style="padding:6px 0;font-size:14px;flex:none">Modifier</button>
   </div>
+  <div id="homeLists" style="display:grid;gap:8px"></div>
+  <p id="homeTotal" class="muted" style="font-size:13px;font-weight:700"></p>
+  <span hidden><button id="editBudget" type="button"></button><span id="budgetTxt"></span><span id="budgetEur"></span><span id="menuState"></span></span>
   <button class="btn" id="goShop">Partir en courses</button>
  </div>
  <div class="secH"><h2>Défis de la semaine</h2><p class="muted" style="font-size:14px;font-weight:700" id="defCount"></p></div>
@@ -280,10 +290,11 @@ h1,h2,h3,.d,.btn,.rin b,.tcard .nm,#tuto h2{font-variant-numeric:lining-nums}
  <div class="banner"><img data-img="cart" class="walk" alt="Cozee pousse son panier de légumes"><p class="hand">En route avec Cozee !</p></div>
  <div id="listTabs" style="display:flex;gap:8px;overflow-x:auto;margin:-6px -20px -4px;padding:2px 20px 4px;scrollbar-width:none"></div>
  <div class="card" style="padding:16px">
-  <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:8px">
-   <p class="d" style="font-weight:700;font-size:52px;line-height:.95"><span id="left">0</span> <span class="muted" style="font-size:18px;font-weight:500" id="leftLbl">cases restantes</span></p>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+   <p class="muted" style="font-size:14px;font-weight:800" id="budLine"></p>
    <button class="pill" id="surTxt" style="background:var(--hpale);color:#8A5A14;min-height:36px;padding:6px 12px;flex:none;white-space:nowrap" aria-label="Modifier le nombre de cases de cette liste"></button>
   </div>
+  <p class="d" style="font-weight:600;font-size:52px;line-height:1;margin:2px 0 4px"><span id="left">0</span> <span class="muted" style="font-size:22px;font-weight:500" id="leftLbl">cases restantes</span></p>
   <div id="grid" aria-hidden="true"></div>
   <div class="lg muted"><span><b style="background:var(--honey)"></b>Cochées</span><span><b style="background:#B9771A"></b>Dernier article</span><span><b style="background:#F1EBE1"></b>Libres</span></div>
  </div>
@@ -453,7 +464,10 @@ function renderCabane(){
  $('lvlN').textContent=`Niveau ${l+1}`;{const tk=l<2?'t1':l<4?'t2':'t3',ti=$('treeImg');if(ti&&ti.dataset.img!==tk){ti.dataset.img=tk;ti.src=IMGS[tk];}renderNuts(tk);}$('lvlName').textContent=LN[l];
  const pr=hi>lo?(S.nuts-lo)/(hi-lo):1;$('lvlRing').setAttribute('stroke-dashoffset',326.7*(1-Math.min(1,pr)));$('nutBig').textContent=S.nuts;$('ringAcorn').innerHTML=ACORN(22);
  $('lvlNuts').textContent=l<LV.length-1?`Encore ${hi-S.nuts} noisette${hi-S.nuts>1?'s':''} avant le niveau ${l+2}`:'Tu as tout débloqué';$('lvlNext').innerHTML=l<LV.length-1?`<span style="display:flex;align-items:center;gap:10px"><img src="${IMGS['r'+nx]}" alt="" style="flex:none;width:44px;height:44px;border-radius:12px"><span>À débloquer : ${LR[nx]}</span></span>`:'Niveau max !';
- $('budgetTxt').textContent=cs(totalBudget());$('budgetEur').textContent=S.lists.length>1?'· '+S.lists.map(l=>`${l.name} ${l.budget}`).join(' · '):'';
+ $('budgetTxt').textContent=cs(totalBudget());syncCur();
+ $('homeLists').innerHTML=S.lists.map(l=>{const L=l.id===S.cur?S.list:(l.list||[]),bud=l.id===S.cur?S.budget:l.budget,u=L.reduce((a,x)=>a+(x.done?x.c:0),0),n=L.length,dn=L.filter(x=>x.done).length,st=!n?'À préparer':dn===0?`${n} article${n>1?'s':''} à acheter`:dn===n?'Terminée':`${dn} / ${n} articles cochés`,pc=bud?Math.min(100,u/bud*100):0,over=u>bud;
+  return `<button class="hl" data-golist="${l.id}" aria-label="Ouvrir la liste ${esc(l.name)}"><span class="hl1"><b class="d">${esc(l.name)}</b><span class="hlc${over?' over':''}">${over?`${u-bud} en trop`:`${bud-u} restantes`} <span class="muted">/ ${bud}</span></span></span><span class="bar" style="height:6px"><i style="width:${pc}%;${over?'background:var(--rose)':''}"></i></span><span class="hls">${st}</span></button>`}).join('');
+ $('homeTotal').textContent=S.lists.length>1?`Total de la semaine : ${cs(totalBudget())} (1 case = 1 €)`:'1 case = 1 € de ton budget';$('budgetEur').textContent=S.lists.length>1?'· '+S.lists.map(l=>`${l.name} ${l.budget}`).join(' · '):'';
  const ms=$('menuState');if(S.list.length){ms.textContent=S.shopping?'Courses en cours':'Liste prête';ms.style.color='var(--sage)'}else{ms.textContent='Menu à préparer';ms.style.color='var(--rose)'}
  $('goShop').textContent=S.list.length?(S.shopping?'Reprendre mes courses':'Partir en courses'):'Préparer mon menu';
  const D=defis();$('defCount').textContent=`${D.filter(d=>d.ok).length} / 3`;
@@ -463,13 +477,13 @@ function renderCabane(){
 let popFrom=-1;
 function renderCourses(){
  const u=used(),b=S.budget,left=b-u,r=b?u/b:0;
- $('left').textContent=Math.abs(left);$('leftLbl').textContent=left>=0?(Math.abs(left)>1?'cases restantes':'case restante'):'cases en trop';$('surTxt').innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16Z"/></svg> Modifier';$('leftLbl').textContent+=` sur ${b}`;
+ $('left').textContent=Math.abs(left);$('leftLbl').textContent=left>=0?(Math.abs(left)>1?'cases restantes':'case restante'):'cases en trop';$('surTxt').innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16Z"/></svg> Modifier';$('budLine').textContent=`${curL().name} · budget ${cs(b)}`;
  $('listTabs').innerHTML=S.lists.map(l=>{const on=l.id===S.cur,bb=on?S.budget:l.budget;return `<button data-list="${l.id}" aria-pressed="${on}" style="flex:none;height:42px;padding:0 14px;border-radius:14px;font-weight:800;font-size:14px;background:${on?'var(--ink)':'#fff'};color:${on?'#FFF8EE':'var(--ink)'};box-shadow:inset 0 0 0 1.5px ${on?'var(--ink)':'var(--line)'}">${esc(l.name)} <span style="opacity:.7;font-weight:700">· ${bb}</span></button>`}).join('')+`<button id="newList" style="flex:none;height:42px;padding:0 14px;border-radius:14px;font-weight:800;font-size:14px;background:var(--hpale);color:#8A5A14">+ Nouvelle liste</button>`;
  const lastItem=S.list[S.last],lc=lastItem&&lastItem.done?lastItem.c:0,tot=Math.max(b,u);let g='';
  for(let k=0;k<tot;k++){const cl=k>=b&&k<u?'o':k>=u-lc&&k<u?'l':k<u?'f':'';g+=`<i class="${cl}${popFrom>=0&&k>=popFrom&&k<u?' pop':''}"></i>`}
  $('grid').innerHTML=g;popFrom=-1;
  const lim=Math.floor(b*.85);
- if(left>=0){$('rw1').textContent=`Si tu finis maintenant : +${left} noisette${left>1?'s':''}`;$('rw2').textContent=u<=lim?`Défi « sous ${lim} cases » : encore ${lim-u} de marge`:`Défi « sous ${lim} cases » raté, mais tu restes dans le budget`;$('reward').style.background='var(--spale)'}
+ if(left>=0){$('rw1').textContent=left>0?`${left} noisette${left>1?'s':''} à gagner pour ton arbre`:'Budget pile atteint';$('rw2').textContent=(left>0?'Chaque case que tu ne dépenses pas devient une noisette quand tu termines tes courses.':'Tu termines pile dans ton budget, bravo.')+(u<=lim?` Bonus : +10 si tu restes sous ${lim} cases.`:'');$('reward').style.background='var(--spale)'}
  else{$('rw1').textContent=`Le pot déborde de ${cs(-left)}`;$('rw2').textContent='Touche un article pour le reposer';$('reward').style.background='var(--rpale)'}
  $('bearTip').textContent=pick(r>1?BEAR.over:r>.85?BEAR.high:r>.55?BEAR.mid:BEAR.calm);
  const dn=S.list.filter(x=>x.done).length;$('listCount').textContent=S.list.length?`${dn} / ${S.list.length}`:'';
@@ -740,7 +754,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.dataset.add){S.sel.push(b.dataset.add);all();toast(`${byId(b.dataset.add).n} ajouté à ta semaine`)}
  else if(b.dataset.bcat){bcat=b.dataset.bcat;renderMenus()}
  else if(b.dataset.open)recipeSheet(b.dataset.open)
- else if(b.dataset.sugg!==undefined){const x=(window._sugg||[])[+b.dataset.sugg];if(!x)return;S.sel.push(x.r.id);const buy=x.cm.add.filter(a=>!a.free);for(const a of buy)if(!S.list.some(i=>norm(i.n)===norm(a.n)))S.list.push({n:a.n,e:a.c,q:'',done:false,c:0,manual:true});all();toast(`${x.r.n} ajouté à ta semaine`+(buy.length?` · ${buy.map(a=>a.n.toLowerCase()).join(', ')} ajouté${buy.length>1?'s':''} à ta liste`:''))}});
+ else if(b.dataset.golist){if(b.dataset.golist!==S.cur)switchList(b.dataset.golist);location.hash='courses'}
+  else if(b.dataset.sugg!==undefined){const x=(window._sugg||[])[+b.dataset.sugg];if(!x)return;S.sel.push(x.r.id);const buy=x.cm.add.filter(a=>!a.free);for(const a of buy)if(!S.list.some(i=>norm(i.n)===norm(a.n)))S.list.push({n:a.n,e:a.c,q:'',done:false,c:0,manual:true});all();toast(`${x.r.n} ajouté à ta semaine`+(buy.length?` · ${buy.map(a=>a.n.toLowerCase()).join(', ')} ajouté${buy.length>1?'s':''} à ta liste`:''))}});
 
 const TUTO=[
  {img:'duo',k:'Bienvenue dans la cabane !',h:'Cozee & Monee',p:'Ils vont t’aider à faire tes courses sans calculatrice, à mieux manger et à mettre des sous de côté.'},
