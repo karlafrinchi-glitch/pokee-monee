@@ -84,7 +84,8 @@ h1,h2,h3,.d,.word,#splash h1{font-family:Fraunces,Georgia,serif;font-variation-s
 button.tcard:active{transform:scale(.96) rotate(-1deg)}
 .tcard .art{aspect-ratio:1/0.85;border-radius:10px;overflow:hidden;display:grid;place-items:center;border:1px solid rgba(120,80,40,.15)}
 .tcard .art img{width:100%;height:100%;object-fit:cover;display:block}
-.tcard .art .ph{filter:saturate(.82) sepia(.18) contrast(.95) brightness(1.03)}
+.tcard .art .ph{mix-blend-mode:multiply}
+.tcard .art:has(.ph){-webkit-mask-image:none;mask-image:none}
 .tcard .art .ca{mix-blend-mode:multiply}
 .tcard .cat{font:700 17px/1 Caveat,cursive;color:#8A5A14;margin-top:2px}
 .tcard .nm{font:600 12.5px/1.15 Fraunces,Georgia,serif;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.3em}
@@ -497,6 +498,22 @@ function commit(){if(!val)return;const c=cases(),before=used();
 function budgetSheet(){openSheet(`<h2 style="font-weight:600;font-size:24px">Ton pot de la semaine</h2><p class="muted" style="font-size:14px">Chaque case vaut un euro de ton budget. À chaque article, le prix est arrondi au-dessus pour te garder une marge.</p><label style="display:grid;gap:6px;font-size:14px;font-weight:800">Nombre de cases<input class="fld" id="bIn" inputmode="numeric" value="${S.budget}"></label><button class="btn" id="bOk">Valider</button>`);
  $('bOk').onclick=()=>{const v=parseInt($('bIn').value,10);if(v>=10&&v<=400){S.budget=v;closeSheet();all()}else{$('bIn').focus();toast('Choisis entre 10 et 400 cases')}};setTimeout(()=>$('bIn').focus(),100)}
 
+
+function aquarelle(src){const W=src.width,H=src.height,mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,w|0);c.height=Math.max(1,h|0);return c},gd=c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+ const up=(c,w,h)=>{const o=mk(w,h),x=o.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(c,0,0,w,h);return o};
+ const wash=up(up(src,W/10,H/10),W,H),mid=up(up(src,W/4,H/4),W,H),fin=up(up(src,W/2,H/2),W,H),A=gd(wash),M=gd(mid),F=gd(fin);
+ const L=new Float32Array(W*H);for(let i=0,k=0;i<W*H;i++,k+=4)L[i]=.3*F[k]+.59*F[k+1]+.11*F[k+2];
+ const grid=(gw,gh)=>{const g=new Float32Array((gw+1)*(gh+1));for(let i=0;i<g.length;i++)g[i]=Math.random();return (x,y)=>{const fx=x/W*gw,fy=y/H*gh,ix=Math.min(gw-1,fx|0),iy=Math.min(gh-1,fy|0),tx=fx-ix,ty=fy-iy,a=g[iy*(gw+1)+ix],b=g[iy*(gw+1)+ix+1],c=g[(iy+1)*(gw+1)+ix],d=g[(iy+1)*(gw+1)+ix+1];return (a*(1-tx)+b*tx)*(1-ty)+(c*(1-tx)+d*tx)*ty}};
+ const blot=grid(7,6),gran=grid(60,52),rag=grid(12,10),out=src.getContext('2d').createImageData(W,H),D=out.data,mn=Math.min(W,H),lift=v=>255*Math.pow(Math.max(0,v)/255,.78);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,k=i*4;
+  let r=lift(M[k]*.5+A[k]*.3+F[k]*.2),g=lift(M[k+1]*.5+A[k+1]*.3+F[k+1]*.2),b=lift(M[k+2]*.5+A[k+2]*.3+F[k+2]*.2);
+  const l=.3*r+.59*g+.11*b;r=l+(r-l)*1.3;g=l+(g-l)*1.3;b=l+(b-l)*1.3;r=r*1.02+3;b=b*.96;
+  const pig=.72+.24*blot(x,y)+.16*(gran(x,y)-.5)+(Math.random()-.5)*.06;r=255-(255-r)*pig;g=255-(255-g)*pig;b=255-(255-b)*pig;
+  let e=0;if(x>0&&y>0&&x<W-1&&y<H-1){const gx=L[i-W+1]+2*L[i+1]+L[i+W+1]-L[i-W-1]-2*L[i-1]-L[i+W-1],gy=L[i+W-1]+2*L[i+W]+L[i+W+1]-L[i-W-1]-2*L[i-W]-L[i-W+1];e=Math.sqrt(gx*gx+gy*gy)}
+  const ink=Math.min(1,Math.max(0,(e-55)/150))*.6;r=r*(1-ink)+112*ink;g=g*(1-ink)+82*ink;b=b*(1-ink)+58*ink;
+  const t=Math.min(x,W-1-x,y,H-1-y)/(mn*.16)+(rag(x,y)-.5)*.5,f=Math.min(1,Math.max(0,t));r=255-(255-r)*f;g=255-(255-g)*f;b=255-(255-b)*f;
+  const pn=(Math.random()-.5)*5;D[k]=r+pn;D[k+1]=g+pn;D[k+2]=b+pn;D[k+3]=255}
+ const o=mk(W,H);o.getContext('2d').putImageData(out,0,0);return o}
 function cardArt(r){const c=catOf(r),ph=(S.photos||{})[r.id];if(ph)return `<img src="${ph}" alt="" class="ph">`;if(IMGS['c_'+c.id])return `<img src="${IMGS['c_'+c.id]}" alt="" class="ca">`;return CI(c.id,44)}
 function cardHTML(r,big){const c=catOf(r),own=S.cooked.includes(r.id),tag=big?'div':'button';return `<${tag} class="tcard ${own?'':'lock'} ${big?'big':''}" ${big?'':`data-card="${r.id}"`} aria-label="${own?esc(r.n):'Carte à gagner : '+esc(r.n)}"><span class="art" style="background:${c.t}">${own?cardArt(r):'<b>?</b>'}</span><span class="cat">${c.n}</span><span class="nm">${own?esc(r.n):'À cuisiner'}</span></${tag}>`}
 function renderCarnet(){const el=$('carnet');if(!el)return;const A=ALLR(),own=A.filter(r=>S.cooked.includes(r.id)),lk=A.filter(r=>!S.cooked.includes(r.id));el.innerHTML=[...own.slice().reverse(),...lk].slice(0,6).map(r=>cardHTML(r)).join('')}
@@ -508,7 +525,7 @@ function cardSheet(id,fresh){const r=byId(id);if(!r)return;const own=S.cooked.in
  <button class="btn" id="toRec">${fresh?'Super !':'Voir la recette'}</button></div>`);
  $('toRec').onclick=()=>{if(fresh)closeSheet();else recipeSheet(r.id)};
  if($('phDel'))$('phDel').onclick=()=>{delete S.photos[r.id];save();renderCarnet();cardSheet(r.id)};
- if($('phIn'))$('phIn').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const W=480,H=408,cv=document.createElement('canvas');cv.width=W;cv.height=H;const k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;cv.getContext('2d').drawImage(im,(W-w)/2,(H-h)/2,w,h);URL.revokeObjectURL(u);let d;try{d=cv.toDataURL('image/jpeg',.72)}catch(x){toast('Photo impossible à lire');return}S.photos=S.photos||{};S.photos[r.id]=d;try{save()}catch(x){}renderCarnet();cardSheet(r.id);toast('Ta photo est sur la carte !')};im.onerror=()=>toast('Photo impossible à lire');im.src=u}}
+ if($('phIn'))$('phIn').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const W=480,H=408,cv=document.createElement('canvas');cv.width=W;cv.height=H;const k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;cv.getContext('2d').drawImage(im,(W-w)/2,(H-h)/2,w,h);URL.revokeObjectURL(u);let d;try{d=aquarelle(cv).toDataURL('image/jpeg',.82)}catch(x){toast('Photo impossible à lire');return}S.photos=S.photos||{};S.photos[r.id]=d;try{save()}catch(x){}renderCarnet();cardSheet(r.id);toast('Ta photo est sur la carte !')};im.onerror=()=>toast('Photo impossible à lire');im.src=u}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-card]');if(b){cardSheet(b.dataset.card)}else if(e.target.closest&&e.target.closest('#carnetAll'))carnetSheet()});
 function recipeSheet(id){const r=byId(id);if(!r)return;const c=catOf(r),ck=S.cooked.includes(r.id),cnt=(S.sel||[]).filter(x=>x===id).length,P=S.people||2;
  openSheet(`<div style="display:flex;align-items:center;gap:12px"><span class="im" style="width:60px;height:60px;border-radius:16px;background:${c.t};display:grid;place-items:center">${CIMG(c.id)}</span><div><p class="muted" style="font-size:13px;font-weight:800">${c.n} · pour ${P} personne${P>1?'s':''} · ${cs(cost(r))}</p><h2 style="font-weight:600;font-size:22px">${esc(r.n)}</h2></div></div>
