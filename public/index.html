@@ -78,6 +78,29 @@ h1,h2,h3,.d,.word,#splash h1{font-family:Fraunces,Georgia,serif;font-variation-s
 @keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(244,198,119,.0)}50%{box-shadow:0 0 0 5px rgba(244,198,119,.35)}}
 @media (prefers-reduced-motion:reduce){.hero2 .lf{display:none}}
 </style>
+<style id="cartes">
+.carnet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tcard{display:flex;flex-direction:column;gap:3px;background:#FFFBF3;border:2px solid #E2C9AA;border-radius:14px;padding:5px 5px 8px;text-align:center;box-shadow:0 2px 0 #E2C9AA,0 8px 16px -12px rgba(90,60,30,.5);position:relative;overflow:hidden;transition:transform .2s}
+button.tcard:active{transform:scale(.96) rotate(-1deg)}
+.tcard .art{aspect-ratio:1/0.85;border-radius:10px;overflow:hidden;display:grid;place-items:center;border:1px solid rgba(120,80,40,.15)}
+.tcard .art img{width:100%;height:100%;object-fit:cover;display:block}
+.tcard .art .ph{filter:saturate(.82) sepia(.18) contrast(.95) brightness(1.03)}
+.tcard .art .ca{mix-blend-mode:multiply}
+.tcard .cat{font:700 17px/1 Caveat,cursive;color:#8A5A14;margin-top:2px}
+.tcard .nm{font:600 12.5px/1.15 Fraunces,Georgia,serif;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.3em}
+.tcard.lock{border-style:dashed;background:#FBF5EA;box-shadow:none}
+.tcard.lock .art{background:repeating-linear-gradient(45deg,#F3E8D6 0 8px,#EFE2CC 8px 16px)!important}
+.tcard.lock .art b{font:700 30px Fraunces,Georgia,serif;color:#C9B394}
+.tcard.lock .nm{color:#A89580;font-weight:500}
+.tcard.big{width:min(68vw,250px);padding:8px 8px 12px;border-width:3px;border-radius:18px}
+.tcard.big .cat{font-size:24px}.tcard.big .nm{font-size:19px;min-height:0}
+.tcard.big::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.65) 50%,transparent 65%);transform:translateX(-120%);animation:shine 2.6s 1s ease-in-out}
+@keyframes shine{to{transform:translateX(120%)}}
+.reveal{animation:reveal 1.1s cubic-bezier(.2,.9,.3,1.15) both}
+@keyframes reveal{0%{transform:perspective(700px) rotateY(180deg) scale(.5);opacity:0}45%{opacity:1}100%{transform:none}}
+.phbtn{position:relative;display:grid;place-items:center;cursor:pointer}
+.phbtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+</style>
 </head>
 <body>
 
@@ -162,7 +185,7 @@ h1,h2,h3,.d,.word,#splash h1{font-family:Fraunces,Georgia,serif;font-variation-s
  <div class="secH"><h2>Défis de la semaine</h2><p class="muted" style="font-size:14px;font-weight:700" id="defCount"></p></div>
  <div id="defis" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:-6px"></div>
  <div class="secH"><h2>Ton carnet</h2><p class="muted" style="font-size:14px;font-weight:700" id="colTxt"></p></div>
- <div class="card" style="padding:14px 16px;display:grid;gap:8px;margin-top:-6px"><div class="bar"><i id="colBar" style="background:var(--rose)"></i></div><p class="muted" style="font-size:13px;font-weight:700">Cuisine les plats du menu pour collectionner leurs cartes.</p></div>
+ <div class="card" style="padding:14px;display:grid;gap:12px;margin-top:-6px"><div class="bar"><i id="colBar" style="background:var(--rose)"></i></div><div id="carnet" class="carnet"></div><button class="btn alt" id="carnetAll">Ouvrir mon carnet</button></div>
 </section>
 
 <style>
@@ -361,7 +384,7 @@ function renderCabane(){
  $('goShop').textContent=S.list.length?(S.shopping?'Reprendre mes courses':'Partir en courses'):'Préparer mon menu';
  const D=defis();$('defCount').textContent=`${D.filter(d=>d.ok).length} / 3`;
  $('defis').innerHTML=D.map(d=>`<div class="card" style="padding:14px 12px;display:grid;gap:8px;align-content:start"><span style="width:40px;height:40px;border-radius:14px;background:${d.bg};display:grid;place-items:center">${d.ic}</span><p style="font-weight:800;font-size:14px;line-height:1.25">${d.t}</p><div class="bar" style="height:6px"><i style="width:${d.p}%;background:${d.c}"></i></div><p style="font-size:12px;font-weight:700;color:${d.c}">${d.s}</p></div>`).join('');
- const A=ALLR(),n=A.filter(r=>S.cooked.includes(r.id)).length;$('colTxt').textContent=`${n} / ${A.length} cartes`;$('colBar').style.width=n/A.length*100+'%';
+ const A=ALLR(),n=A.filter(r=>S.cooked.includes(r.id)).length;$('colTxt').textContent=`${n} / ${A.length} cartes`;$('colBar').style.width=n/A.length*100+'%';renderCarnet();
 }
 let popFrom=-1;
 function renderCourses(){
@@ -451,6 +474,20 @@ function commit(){if(!val)return;const c=cases(),before=used();
  const left=S.budget-used();if(left<0)toast(`Oups, le pot déborde de ${cs(-left)}`);else if(!S.list.some(x=>!x.done))toast('Liste complète ! Tu peux terminer tes courses.')}
 function budgetSheet(){openSheet(`<h2 style="font-weight:600;font-size:24px">Ton pot de la semaine</h2><p class="muted" style="font-size:14px">Chaque case vaut un euro de ton budget. À chaque article, le prix est arrondi au-dessus pour te garder une marge.</p><label style="display:grid;gap:6px;font-size:14px;font-weight:800">Nombre de cases<input class="fld" id="bIn" inputmode="numeric" value="${S.budget}"></label><button class="btn" id="bOk">Valider</button>`);
  $('bOk').onclick=()=>{const v=parseInt($('bIn').value,10);if(v>=10&&v<=400){S.budget=v;closeSheet();all()}else{$('bIn').focus();toast('Choisis entre 10 et 400 cases')}};setTimeout(()=>$('bIn').focus(),100)}
+
+function cardArt(r){const c=catOf(r),ph=(S.photos||{})[r.id];if(ph)return `<img src="${ph}" alt="" class="ph">`;if(IMGS['c_'+c.id])return `<img src="${IMGS['c_'+c.id]}" alt="" class="ca">`;return CI(c.id,44)}
+function cardHTML(r,big){const c=catOf(r),own=S.cooked.includes(r.id),tag=big?'div':'button';return `<${tag} class="tcard ${own?'':'lock'} ${big?'big':''}" ${big?'':`data-card="${r.id}"`} aria-label="${own?esc(r.n):'Carte à gagner : '+esc(r.n)}"><span class="art" style="background:${c.t}">${own?cardArt(r):'<b>?</b>'}</span><span class="cat">${c.n}</span><span class="nm">${own?esc(r.n):'À cuisiner'}</span></${tag}>`}
+function renderCarnet(){const el=$('carnet');if(!el)return;const A=ALLR(),own=A.filter(r=>S.cooked.includes(r.id)),lk=A.filter(r=>!S.cooked.includes(r.id));el.innerHTML=[...own.slice().reverse(),...lk].slice(0,6).map(r=>cardHTML(r)).join('')}
+function carnetSheet(){const A=ALLR(),own=A.filter(r=>S.cooked.includes(r.id)),lk=A.filter(r=>!S.cooked.includes(r.id));openSheet(`<div><h2 style="font-weight:600;font-size:26px">Mon carnet</h2><p class="muted" style="font-size:14px;font-weight:700;margin-top:4px">${own.length} / ${A.length} cartes · touche une carte pour la voir</p></div><div class="carnet">${[...own,...lk].map(r=>cardHTML(r)).join('')}</div>`)}
+function cardSheet(id,fresh){const r=byId(id);if(!r)return;const own=S.cooked.includes(r.id),ph=(S.photos||{})[r.id];
+ openSheet(`<div style="display:grid;justify-items:center;gap:14px;text-align:center">${fresh?`<div style="display:flex;align-items:center;gap:10px"><img src="${IMGS.face}" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover"><p class="hand" style="color:#8A5A14">Nouvelle carte dans ton carnet !</p></div>`:''}<div class="${fresh?'reveal':''}">${cardHTML(r,true)}</div>
+ ${fresh?'<p class="muted" style="font-size:14px;font-weight:700">+2 noisettes pour ton arbre</p>':''}
+ ${own?`<label class="btn alt phbtn">${ph?'Changer la photo':'Mettre la photo de mon plat'}<input type="file" accept="image/*" id="phIn"></label>${ph?'<button class="link" id="phDel">Remettre l’illustration</button>':''}`:'<p class="muted" style="font-weight:700">Cuisine ce plat pour gagner sa carte.</p>'}
+ <button class="btn" id="toRec">${fresh?'Super !':'Voir la recette'}</button></div>`);
+ $('toRec').onclick=()=>{if(fresh)closeSheet();else recipeSheet(r.id)};
+ if($('phDel'))$('phDel').onclick=()=>{delete S.photos[r.id];save();renderCarnet();cardSheet(r.id)};
+ if($('phIn'))$('phIn').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const W=480,H=408,cv=document.createElement('canvas');cv.width=W;cv.height=H;const k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;cv.getContext('2d').drawImage(im,(W-w)/2,(H-h)/2,w,h);URL.revokeObjectURL(u);let d;try{d=cv.toDataURL('image/jpeg',.72)}catch(x){toast('Photo impossible à lire');return}S.photos=S.photos||{};S.photos[r.id]=d;try{save()}catch(x){}renderCarnet();cardSheet(r.id);toast('Ta photo est sur la carte !')};im.onerror=()=>toast('Photo impossible à lire');im.src=u}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-card]');if(b){cardSheet(b.dataset.card)}else if(e.target.closest&&e.target.closest('#carnetAll'))carnetSheet()});
 function recipeSheet(id){const r=byId(id);if(!r)return;const c=catOf(r),ck=S.cooked.includes(r.id),cnt=(S.sel||[]).filter(x=>x===id).length,P=S.people||2;
  openSheet(`<div style="display:flex;align-items:center;gap:12px"><span class="im" style="width:60px;height:60px;border-radius:16px;background:${c.t};display:grid;place-items:center">${CI(c.id)}</span><div><p class="muted" style="font-size:13px;font-weight:800">${c.n} · pour ${P} personne${P>1?'s':''} · ${cs(cost(r))}</p><h2 style="font-weight:600;font-size:22px">${esc(r.n)}</h2></div></div>
  <div class="card" style="overflow:hidden">${ING(r).map(x=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:12px 16px;border-top:1px solid var(--line)"><span>${esc(x.n)}${x.t?` <span class="muted" style="font-weight:700">· ${esc(x.t)}</span>`:''}</span><span style="font-weight:800;color:#B07514;white-space:nowrap">${cTxt(x.c)}</span></div>`).join('')}</div>
@@ -461,7 +498,7 @@ function recipeSheet(id){const r=byId(id);if(!r)return;const c=catOf(r),ck=S.coo
  if(r.custom){$('rEdit').onclick=()=>recipeForm(r);$('rDel').onclick=()=>{if($('rDel').dataset.sure){delRecipe(r)}else{$('rDel').dataset.sure=1;$('rDel').textContent='Toucher encore pour confirmer'}}}
  $('addM').onclick=()=>{S.sel.push(r.id);closeSheet();all();toast(`${r.n} ajouté à ta semaine`)};
  if($('rmM'))$('rmM').onclick=()=>{const k=S.sel.lastIndexOf(r.id);if(k>=0)S.sel.splice(k,1);closeSheet();all()};
- $('cook').onclick=()=>{if(ck)return;S.cooked.push(r.id);S.nuts+=2;closeSheet();all();toast('Nouvelle carte dans ton carnet ! +2 noisettes')}}
+ $('cook').onclick=()=>{if(ck)return;S.cooked.push(r.id);S.nuts+=2;all();cardSheet(r.id,true)}}
 function delRecipe(r){S.custom=S.custom.filter(x=>x.id!==r.id);S.cooked=S.cooked.filter(x=>x!==r.id);S.sel=(S.sel||[]).filter(x=>x!==r.id);closeSheet();all();toast('Recette supprimée')}
 
 
