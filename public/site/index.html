@@ -84,6 +84,13 @@ section{padding:56px 0}
 .feat img{width:64px;height:64px;object-fit:contain;flex:none;mix-blend-mode:multiply}
 .feat h3{font-size:24px}.feat p{margin:2px 0 0;color:var(--soft);font-size:15px}
 @media (max-width:820px){.app{grid-template-columns:1fr}.app .art{max-width:380px;margin:0 auto}}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:30px}
+.plan{background:var(--card);border-radius:26px;padding:24px;box-shadow:inset 0 0 0 1.5px var(--line);display:flex;flex-direction:column;gap:10px}
+.plan.pro{background:#FFF7E8;box-shadow:inset 0 0 0 2px #EBCB86}
+.plan h3{font-size:30px}.plan ul{margin:0;padding:0;list-style:none;display:grid;gap:7px;font-size:15px;color:var(--soft)}
+.plan li:before{content:"✓";color:var(--sage);font-weight:800;margin-right:8px}
+.plan .btn{margin-top:auto}
+@media (max-width:820px){.plans{grid-template-columns:1fr}}
 /* coloring */
 .color{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .ct{aspect-ratio:3/4;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:10px;color:#B3A38D}
@@ -110,7 +117,7 @@ header{z-index:20}footer{position:relative}
 <div id="leaves" aria-hidden="true"></div>
 <header><div class="wrap bar">
  <a class="logo" href="#top">Cozee <em>&amp;</em> Monee</a>
- <nav aria-label="Menu"><a href="#boutique">Boutique</a><a href="#appli">L’appli</a><a href="#coloriages">Coloriages</a><a class="cta" href="#boutique">Les défis</a></nav>
+ <nav aria-label="Menu"><a href="#boutique">Boutique</a><a href="#appli">L’appli</a><a href="#tarifs">Tarifs</a><a href="#coloriages">Coloriages</a><a class="cta" href="#boutique">Les défis</a></nav>
 </div></header>
 
 <main id="top">
@@ -166,7 +173,13 @@ header{z-index:20}footer{position:relative}
    <div class="feat"><img src="img/tip_placard.webp" alt=""><div><h3>Les menus de Monee</h3><p>Des recettes pour toute la famille, du bébé aux grands, et la liste de courses qui se fait toute seule.</p></div></div>
    <div class="feat"><img src="img/tree.webp" alt=""><div><h3>Un arbre qui grandit</h3><p>Chaque euro économisé devient une noisette. Ton arbre pousse, la cabane se construit.</p></div></div>
   </div>
-  <a class="btn dark" href="../">Essayer l’appli</a>
+  <a class="btn dark" href="#tarifs">Voir les formules</a>
+ </div>
+</div>
+<div class="wrap">
+ <div class="plans" id="tarifs">
+  <div class="plan"><h3>Gratuit</h3><div class="price"><b>0 €</b></div><ul><li>Ton budget en cases, 1 case = 1 €</li><li>Tes listes de courses, plusieurs magasins</li><li>L’arbre et les noisettes</li></ul><a class="btn light" href="../">Commencer gratuitement</a></div>
+  <div class="plan pro"><span class="tag" style="align-self:flex-start;font-size:13px;font-weight:800;color:#fff;background:var(--rose);padding:6px 12px;border-radius:999px">Premium</span><h3>Cozee &amp; Monee Premium</h3><div class="price"><b>4,99 €</b><small>/ mois</small></div><ul><li>Toutes les recettes de Monee et la liste qui se fait toute seule</li><li>Les repas complets avec ce qu’il y a dans ton placard</li><li>Les recettes bébé, pitchoun et enfants</li><li>Le carnet de cartes à collectionner</li><li>Le carnet des p’tits et ses coloriages</li></ul><a class="btn dark soon" href="#" aria-disabled="true">Bientôt disponible</a></div>
  </div>
 </div></section>
 
