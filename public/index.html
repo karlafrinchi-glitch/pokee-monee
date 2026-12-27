@@ -171,6 +171,7 @@ h1,h2,h3,.d,.rin b,#tuto h2{font-weight:600!important;letter-spacing:0!important
 h1,h2,h3,.d,.btn,.rin b,.tcard .nm,#tuto h2{font-variant-numeric:lining-nums}
 .hand,.tipH{line-height:1.15!important}
 </style>
+<style id="leaves">#splash .fall{display:none!important}#splash .leafp{position:absolute;top:0;z-index:1;pointer-events:none;transform-origin:50% 50%;will-change:transform}#splash .btn,#splash h1,#splash .tag,#splash .hand{position:relative;z-index:2}</style>
 </head>
 <body>
 
@@ -757,6 +758,21 @@ function tutoOpen(){tutoI=0;tutoShow();$('tuto').hidden=false;$('tNext').focus()
 function tutoClose(){$('tuto').hidden=true;S.tutoSeen=true;save();scrollTo(0,0)}
 $('tNext').onclick=()=>{if(tutoI<TUTO.length-1){tutoI++;tutoShow()}else tutoClose()};
 $('tSkip').onclick=tutoClose;$('tutoAgain').onclick=tutoOpen;
+
+function leafFall(){const sp=$('splash');if(!sp||sp.hidden)return;const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const C=['#D98A4E','#C2573B','#8FA86B','#E9A23B','#B7793C','#A9B86B','#CF7A3C'],W=sp.clientWidth,hero=sp.querySelector('.hero');let n=0;const MAX=80;
+ const ground=()=>{const r=hero.getBoundingClientRect();return r.bottom-r.height*.15};
+ function one(instant){if(sp.hidden||n>=MAX)return;n++;const s=11+Math.random()*13,x=8+Math.random()*(W-30),gy=ground(),ly=gy-14+Math.random()*24-(n/MAX)*10,rot=Math.random()*360,c=C[(Math.random()*C.length)|0];
+  const el=document.createElementNS('http://www.w3.org/2000/svg','svg');el.setAttribute('viewBox','0 0 24 24');el.setAttribute('width',s);el.setAttribute('height',s*1.15);el.setAttribute('aria-hidden','true');el.classList.add('leafp');
+  el.innerHTML=`<path d="M12 2c4 3 6.5 7 6.5 11.5S15.5 21 12 22c-3.5-1-6.5-4-6.5-8.5S8 5 12 2Z" fill="${c}"/><path d="M12 6v15" stroke="rgba(0,0,0,.18)" stroke-width="1"/>`;
+  el.style.left=x+'px';sp.appendChild(el);const end=`translate(0px,${ly}px) rotate(${rot}deg) scale(1,.6)`;
+  if(instant){el.style.transform=end;return}
+  const dx=(Math.random()-.5)*90,d=4200+Math.random()*3600;
+  el.animate([{transform:'translate(0px,-40px) rotate(0deg)',opacity:0},{transform:`translate(${dx}px,${ly*.3}px) rotate(${rot*.35}deg)`,opacity:1,offset:.28},{transform:`translate(${-dx*.7}px,${ly*.62}px) rotate(${rot*.7}deg)`,offset:.62},{transform:`translate(${dx*.25}px,${ly*.92}px) rotate(${rot*.95}deg) scale(1,.85)`,offset:.9},{transform:end,opacity:1}],{duration:d,easing:'ease-in-out',fill:'forwards'})}
+ if(rm){for(let i=0;i<28;i++)one(true);return}
+ for(let i=0;i<8;i++)setTimeout(()=>one(),i*250);
+ const iv=setInterval(()=>{if(sp.hidden||n>=MAX){clearInterval(iv);return}one()},380)}
+leafFall();
 $('start').onclick=()=>{const sp=$('splash');if(sp.classList.contains('go'))return;const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;sp.classList.add('go');setTimeout(()=>sp.classList.add('out'),rm?0:380);setTimeout(()=>{sp.hidden=true;scrollTo(0,0);if(!S.tutoSeen)tutoOpen()},rm?50:850)};
 $('goShop').onclick=()=>{location.hash=S.list.length?'courses':'menus'};
 $('editBudget').onclick=()=>listSheet(S.cur);$('editBudget2').onclick=()=>listSheet(S.cur);$('surTxt').onclick=()=>listSheet(S.cur);$('plan').onclick=planSheet;
