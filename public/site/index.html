@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cozee &amp; Monee · Économise 10 000 € en meublant la cabane</title>
-<meta name="description" content="Des défis d'épargne illustrés à imprimer, une appli pour faire ses courses sans calculatrice et des coloriages gratuits, avec Cozee le hérisson et Monee l'écureuil.">
+<meta name="description" content="Des défis d'épargne illustrés à imprimer, une appli pour faire ses courses sans calculatrice et des coloriages pour les enfants, avec Cozee le hérisson et Monee l'écureuil.">
 <meta name="theme-color" content="#FCFAF5">
 <link rel="icon" href="../icon-192.png?v=4">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=4">
@@ -117,7 +117,7 @@ header{z-index:20}footer{position:relative}
 <div id="leaves" aria-hidden="true"></div>
 <header><div class="wrap bar">
  <a class="logo" href="#top">Cozee <em>&amp;</em> Monee</a>
- <nav aria-label="Menu"><a href="#boutique">Boutique</a><a href="#appli">L’appli</a><a href="#tarifs">Tarifs</a><a href="#coloriages">Coloriages</a><a class="cta" href="#boutique">Les défis</a></nav>
+ <nav aria-label="Menu"><a href="#boutique">Boutique</a><a href="#appli">L’appli</a><a href="#tarifs">Tarifs</a><a class="cta" href="#boutique">Les défis</a></nav>
 </div></header>
 
 <main id="top">
@@ -183,20 +183,17 @@ header{z-index:20}footer{position:relative}
  </div>
 </div></section>
 
-<section id="coloriages"><div class="wrap">
- <div class="sec-h"><p class="kicker">Pour les p’tits</p><h2>Coloriages gratuits</h2><p>Huit coloriages qui racontent l’histoire de Cozee et Monee, à imprimer gratuitement. Dans l’appli, les enfants les débloquent à chaque courses réussies et rangent leurs dessins dans leur carnet.</p></div>
- <div class="color" id="color"></div>
-</div></section>
+
 
 <section><div class="wrap band">
  <img src="img/sq.webp" alt="">
- <div><h2 style="font-size:clamp(30px,4vw,42px)">Suis l’aventure de la cabane</h2><p style="color:var(--soft);margin:10px 0 18px">Nouvelles pièces, nouveaux coloriages et astuces budget : retrouve Cozee et Monee sur TikTok.</p><a class="btn dark soon" href="#" aria-disabled="true">Bientôt sur TikTok</a></div>
+ <div><h2 style="font-size:clamp(30px,4vw,42px)">Suis l’aventure de la cabane</h2><p style="color:var(--soft);margin:10px 0 18px">Nouvelles pièces et astuces budget : retrouve Cozee et Monee sur TikTok.</p><a class="btn dark soon" href="#" aria-disabled="true">Bientôt sur TikTok</a></div>
 </div></section>
 </main>
 
 <footer><div class="wrap">
  <a class="logo" href="#top">Cozee <em>&amp;</em> Monee</a>
- <nav aria-label="Liens"><a href="#boutique">Boutique</a><a href="#appli">L’appli</a><a href="#coloriages">Coloriages</a><a href="#" class="soonlink">Mentions légales</a><a href="#" class="soonlink">CGV</a></nav>
+ <nav aria-label="Liens"><a href="#boutique">Boutique</a><a href="#appli">L’appli</a><a href="#" class="soonlink">Mentions légales</a><a href="#" class="soonlink">CGV</a></nav>
  <p>© 2026 Cozee &amp; Monee · Illustrations créées avec Adobe Firefly</p>
 </div></footer>
 
@@ -207,8 +204,6 @@ const ROOMS=[['entree','L’entrée',300,'img/entree-carte.webp'],['lecture','Le
 const fmt=n=>n.toLocaleString('fr-FR')+' €';
 document.getElementById('rooms').innerHTML=ROOMS.map(([id,n,v,img],i)=>`<div class="room"><div class="pic">${img?`<img src="${img}" alt="${n}, défi de ${fmt(v)}">`:'Bientôt'}</div><h4>${n}</h4><div class="meta"><span>Défi ${i+1} / 11</span><b>${fmt(v)}</b></div><a class="btn ${PAYHIP[id]?'dark':'dark soon'} buy" href="${PAYHIP[id]||'#'}" ${PAYHIP[id]?'':'aria-disabled="true"'}>${PAYHIP[id]?'Acheter · 2,90 €':'Bientôt disponible'}</a></div>`).join('');
 document.querySelectorAll('[data-buy]').forEach(a=>{const u=PAYHIP[a.dataset.buy];if(u){a.href=u;a.classList.remove('soon');a.removeAttribute('aria-disabled');a.textContent='Acheter'}});
-const PENCIL='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="M13 7l4 4"/></svg>';
-document.getElementById('color').innerHTML=['La promenade','Les noisettes','Les courses','En cuisine','La sieste','Les crêpes','La balançoire','La cabane'].map(n=>`<div class="ct">${PENCIL}<b>${n}</b><span style="font-size:13px;font-weight:800">Bientôt</span></div>`).join('');
 document.addEventListener('click',e=>{const a=e.target.closest('.soon,.soonlink');if(a)e.preventDefault()});
 (()=>{const L=document.getElementById('leaves'),C=['#D9824B','#C9A24A','#B7793C','#8FA876','#E0A85E'];for(let k=0;k<9;k++){const e=document.createElement('i'),d=14+Math.random()*10;e.innerHTML=`<svg viewBox="0 0 20 20"><path d="M10 1C15 5 16 12 10 19 4 12 5 5 10 1Z" fill="${C[k%5]}"/></svg>`;e.style.left=(3+Math.random()*94)+'%';e.style.animationDuration=d+'s';e.style.animationDelay=(-Math.random()*d)+'s';L.append(e)}})();
 </script>
