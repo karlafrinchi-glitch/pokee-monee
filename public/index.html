@@ -236,6 +236,17 @@ html,body{background:#fff url(data:image/webp;base64,UklGRoosAABXRUJQVlA4IH4sAAD
 @keyframes fxFall{0%{opacity:0;transform:translate(0,0) rotate(0)}6%{opacity:.8}25%{transform:translate(22px,28vh) rotate(90deg)}50%{transform:translate(-14px,56vh) rotate(190deg)}75%{transform:translate(18px,84vh) rotate(280deg)}94%{opacity:.8}100%{opacity:0;transform:translate(-6px,112vh) rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#fallFx{display:none}}
 </style>
+<style id="setCss">
+.top .word{white-space:nowrap;font-size:24px!important}.top .stats{gap:6px}.top .chip{padding:0 9px}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.setrow:first-of-type{border-top:0}.setrow b{display:block;font-size:16px}.setrow small{display:block;color:#7A6C5F;font-size:13px;font-weight:600;margin-top:2px}
+.tg{flex:none;width:52px;height:32px;border-radius:16px;background:#E6DCCB;position:relative;transition:background .2s}
+.tg:after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
+.tg[aria-checked="true"]{background:#7E9C68}.tg[aria-checked="true"]:after{transform:translateX(20px)}
+html.noFall #fallFx{display:none}
+html.noAnim .tipart *,html.noAnim img[data-img="sq"],html.noAnim .float,html.noAnim #splash .walkaway,html.noAnim #splash .walkaway *{animation:none!important}
+html.noAnim #splash .leafp,html.noAnim #splash .fall{display:none}
+</style>
 </head>
 <body>
 
@@ -284,6 +295,7 @@ html,body{background:#fff url(data:image/webp;base64,UklGRoosAABXRUJQVlA4IH4sAAD
  <h1 style="margin-top:6px">Cozee <span>&amp;</span> Monee</h1>
  <p class="tag hand" style="color:#8A5A14;font-size:24px!important;margin-top:10px">Tes courses, sans calculatrice.</p>
  <button class="btn" id="start">Commencer</button>
+ <button type="button" id="musicBtn" class="link" style="margin-top:14px;color:#8A5A14;font-weight:800;align-self:center"></button>
 </div>
 
 <style>
@@ -319,7 +331,7 @@ html,body{background:#fff url(data:image/webp;base64,UklGRoosAABXRUJQVlA4IH4sAAD
  <div class="secH"><h2>Défis de la semaine</h2><p class="muted" style="font-size:14px;font-weight:700" id="defCount"></p></div>
  <div id="defis" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:-6px"></div>
 
- <button class="link" id="tutoAgain" type="button" style="justify-self:center;align-self:center;color:#8A5A14;font-weight:800;padding:8px 12px">Revoir le tuto</button>
+ <div style="display:flex;justify-content:center;gap:18px"><button class="link" id="tutoAgain" type="button" style="color:#8A5A14;font-weight:800;padding:8px 12px">Revoir le tuto</button><button class="link" id="openSet2" type="button" style="color:#8A5A14;font-weight:800;padding:8px 12px">Réglages</button></div>
 </section>
 
 <style>
@@ -510,7 +522,7 @@ function level(){let l=0;while(l<LV.length-1&&S.nuts>=LV[l+1])l++;return l}
 
 function renderTop(){
  const left=tab==='courses'?`<div style="display:flex;align-items:center;gap:10px"><a href="#cabane" aria-label="Retour" style="width:44px;height:44px;border-radius:14px;background:#fff;box-shadow:0 1px 0 var(--line);display:grid;place-items:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3A2A1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12 15 19"/></svg></a><div><p class="d" style="font-weight:600;font-size:22px;line-height:1">${esc(S.lists?curL().name:'Courses')}</p><p class="muted" style="font-size:13px;font-weight:700;margin-top:2px">${esc(new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'short'}))}</p></div></div>`:`<p class="word">Cozee <span>&amp;</span> Monee</p>`;
- $('top').innerHTML=left+`<div class="stats"><span class="chip" style="background:var(--rpale);color:var(--rose)" title="Semaines d'affilée sous le budget">${PAW(18,'#C8573E')}${streak()}</span><span class="chip" style="background:var(--hpale);color:#8A5A14" title="Noisettes">${ACORN(18)}${S.nuts}</span></div>`;
+ $('top').innerHTML=left+`<div class="stats"><span class="chip" style="background:var(--rpale);color:var(--rose)" title="Semaines d'affilée sous le budget">${PAW(18,'#C8573E')}${streak()}</span><span class="chip" style="background:var(--hpale);color:#8A5A14" title="Noisettes">${ACORN(18)}${S.nuts}</span><button class="chip" id="openSet" type="button" aria-label="Réglages" style="width:34px;padding:0;justify-content:center;background:#F3ECE1;color:#5C4636"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg></button></div>`;
 }
 function defis(){
  const u=used(),lim=Math.floor(S.budget*.85),base=S.list.filter(x=>!x.extra),okAll=base.length>0&&base.every(x=>x.done);
@@ -906,6 +918,44 @@ function start(d){let sv=null;try{sv=JSON.parse(localStorage.getItem(K)||'null')
  let last='';try{last=localStorage.getItem('cm-menuArt')||''}catch(e){}
  const opts=pool.filter(k=>k!==last&&IMGS[k]);const k=opts[Math.floor(Math.random()*opts.length)]||'read';
  el.src=IMGS[k];el.dataset.img=k;try{localStorage.setItem('cm-menuArt',k)}catch(e){}})();
+
+/* réglages, sons et musique */
+const SET=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('cm-settings')||'{}')}catch(e){}return Object.assign({fall:true,anim:true,sound:true,music:true},o)})();
+const saveSet=()=>{try{localStorage.setItem('cm-settings',JSON.stringify(SET))}catch(e){}applySet()};
+function applySet(){const h=document.documentElement;h.classList.toggle('noFall',!SET.fall);h.classList.toggle('noAnim',!SET.anim);const m=document.getElementById('musicBtn');if(m)m.textContent=SET.music?'♪ Musique activée':'♪ Musique coupée'}
+let AC=null;const ac=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC};
+function tone(f,t,d,v=.18,type='sine',dest){const c=ac();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(dest||c.destination);o.start(t);o.stop(t+d+.05)}
+function bell(f,t,d=1.2,v=.14,dest){tone(f,t,d,v,'sine',dest);tone(f*2,t,d*.5,v*.28,'sine',dest);tone(f*3.01,t,d*.25,v*.1,'triangle',dest)}
+const N=n=>440*Math.pow(2,(n-69)/12);
+const SFX={
+ tap(){const c=ac();if(!c)return;tone(900,c.currentTime,.05,.04,'triangle')},
+ check(){const c=ac();if(!c)return;const t=c.currentTime;bell(N(84),t,.35,.09);bell(N(88),t+.06,.4,.07)},
+ add(){const c=ac();if(!c)return;const t=c.currentTime;tone(N(72),t,.12,.12,'triangle');tone(N(79),t+.07,.25,.1,'sine')},
+ remove(){const c=ac();if(!c)return;const t=c.currentTime;const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(180,t+.18);g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.25)},
+ bravo(){const c=ac();if(!c)return;const t=c.currentTime;[72,76,79,84,88].forEach((n,i)=>bell(N(n),t+i*.11,1.1,.11));bell(N(91),t+.62,1.6,.09)},
+ card(){const c=ac();if(!c)return;const t=c.currentTime;[79,84,88,91].forEach((n,i)=>bell(N(n),t+i*.07,.8,.07))}
+};
+const sfx=k=>{if(SET.sound&&SFX[k])try{SFX[k]()}catch(e){}};
+/* musique d'accueil : petite boîte à musique (mélodie originale) */
+let musicBus=null;
+function playIntro(){if(!SET.music)return;const c=ac();if(!c)return;if(musicBus){try{musicBus.disconnect()}catch(e){}}
+ const bus=c.createGain();bus.gain.value=.9;bus.connect(c.destination);musicBus=bus;const t0=c.currentTime+.05,b=.36;
+ const mel=[[76,0],[79,1],[84,2],[83,3],[79,4],[76,5],[77,6],[81,7],[86,8],[84,9],[81,10],[77,11],[76,12],[79,13],[84,14],[86,15],[83,16],[79,17],[84,18],[79,19.5],[76,20],[72,21,2.4]];
+ const bass=[[48,0],[55,1.5],[52,3],[55,4.5],[53,6],[57,7.5],[50,9],[53,10.5],[48,12],[55,13.5],[55,15],[50,16.5],[48,18],[43,19.5],[48,21]];
+ mel.forEach(([n,i,d])=>bell(N(n),t0+i*b,d||1.3,.11,bus));bass.forEach(([n,i])=>bell(N(n),t0+i*b,1.6,.07,bus));
+ const end=t0+22*b+2.6;bus.gain.setValueAtTime(.9,end-1.2);bus.gain.linearRampToValueAtTime(0,end)}
+function stopIntro(){if(musicBus&&AC){const t=AC.currentTime;musicBus.gain.cancelScheduledValues(t);musicBus.gain.setValueAtTime(musicBus.gain.value,t);musicBus.gain.linearRampToValueAtTime(0,t+.8)}}
+function settingsSheet(){const row=(k,t,d)=>`<div class="setrow"><div><b>${t}</b><small>${d}</small></div><button class="tg" type="button" role="switch" aria-checked="${SET[k]}" data-set="${k}" aria-label="${t}"></button></div>`;
+ openSheet(`<h2 style="font-size:28px">Réglages</h2><div>${row('fall','Feuilles et noisettes','Elles tombent doucement sur l’écran')}${row('anim','Animations','Cozee et Monee bougent sur les images')}${row('sound','Sons','Petits bruits quand tu coches ou ajoutes')}${row('music','Musique d’accueil','La boîte à musique à l’ouverture')}</div><button class="btn alt" type="button" id="setTuto">Revoir le tuto</button><button class="btn" type="button" onclick="closeSheet()">Fermer</button>`)}
+document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;
+ if(b.id==='openSet'||b.id==='openSet2'){settingsSheet();return}
+ if(b.dataset.set){const k=b.dataset.set;SET[k]=!SET[k];b.setAttribute('aria-checked',SET[k]);saveSet();if(k==='sound'&&SET.sound)sfx('check');if(k==='music'){SET.music?playIntro():stopIntro()};return}
+ if(b.id==='setTuto'){closeSheet();const t=document.getElementById('tutoAgain');if(t)t.click();return}
+ if(b.id==='musicBtn'){SET.music=!SET.music;saveSet();SET.music?playIntro():stopIntro();return}
+ if(b.id==='start'){playIntro();setTimeout(stopIntro,9000);return}
+ if(b.id==='ok'||b.id==='have')sfx('check');else if(b.id==='cook')sfx('card');else if(b.dataset.add!==undefined||b.id==='addM')sfx('add');else if(b.dataset.rmit!==undefined||b.dataset.rm!==undefined||b.id==='rmM')sfx('remove');else sfx('tap')},true);
+new MutationObserver(()=>{const bv=document.getElementById('bravo');if(bv&&!bv.hidden)sfx('bravo')}).observe(document.getElementById('bravo'),{attributes:true,attributeFilter:['hidden']});
+applySet();
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 
