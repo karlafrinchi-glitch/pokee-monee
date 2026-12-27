@@ -593,14 +593,13 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 function recipeSheet(id){const r=byId(id);if(!r)return;const c=catOf(r),ck=S.cooked.includes(r.id),cnt=(S.sel||[]).filter(x=>x===id).length,P=S.people||2;
  openSheet(`<div style="display:flex;align-items:center;gap:12px"><span class="im" style="width:60px;height:60px;border-radius:16px;background:${c.t};display:grid;place-items:center">${CIMG(c.id)}</span><div><p class="muted" style="font-size:13px;font-weight:800">${c.n} · pour ${P} personne${P>1?'s':''} · ${cs(cost(r))}</p><h2 style="font-weight:600;font-size:22px">${esc(r.n)}</h2></div></div>
  <div class="card" style="overflow:hidden">${ING(r).map(x=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:12px 16px;border-top:1px solid var(--line)"><span>${esc(x.n)}${x.t?` <span class="muted" style="font-weight:700">· ${esc(x.t)}</span>`:''}</span><span style="font-weight:800;color:#B07514;white-space:nowrap">${cTxt(x.c)}</span></div>`).join('')}</div>
- <button class="btn" id="addM">${cnt?`Ajouter encore à la semaine (${cnt} déjà)`:'Ajouter à ma semaine'}</button>
- ${cnt?'<button class="btn alt" id="rmM">Retirer un de la semaine</button>':''}
- <button class="btn alt" id="cook" ${ck?'disabled style="opacity:.55"':''}>${ck?'Déjà dans ton carnet':'Je l\'ai cuisinée · +2 noisettes'}</button>
+ ${cnt?`<div class="card" style="padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px"><div><p style="font-weight:800">Prévu cette semaine</p><p class="muted" style="font-size:13px;font-weight:700">Combien de fois tu le cuisines</p></div><div style="display:flex;align-items:center;gap:10px"><button class="sw" id="rmM" aria-label="Une fois de moins" style="width:44px;height:44px;padding:0;font-size:22px;font-weight:800">−</button><b class="d" style="font-size:24px;min-width:22px;text-align:center" aria-live="polite">${cnt}</b><button class="sw" id="addM" aria-label="Une fois de plus" style="width:44px;height:44px;padding:0;font-size:22px;font-weight:800">+</button></div></div>`:'<button class="btn" id="addM">Ajouter à ma semaine</button>'}
+ ${ck?'<div class="card" style="padding:12px 16px;text-align:center;background:#F4F8EF;border-color:#D9E5CC"><p style="font-weight:800;color:#4C6B3D">✓ Sa carte est dans ton carnet</p></div>':'<button class="btn alt" id="cook" style="height:auto;min-height:56px;flex-direction:column;gap:2px;padding:8px 16px"><span>J’ai cuisiné ce plat</span><span style="font:700 13px Nunito,sans-serif;color:#8A5A14">Tu gagnes sa carte + 2 noisettes</span></button>'}
  ${r.custom?'<div style="display:flex;justify-content:space-between"><button class="link" id="rEdit">Modifier ma recette</button><button class="link" id="rDel" style="color:var(--rose)">Supprimer</button></div>':''}`);
  if(r.custom){$('rEdit').onclick=()=>recipeForm(r);$('rDel').onclick=()=>{if($('rDel').dataset.sure){delRecipe(r)}else{$('rDel').dataset.sure=1;$('rDel').textContent='Toucher encore pour confirmer'}}}
- $('addM').onclick=()=>{S.sel.push(r.id);closeSheet();all();toast(`${r.n} ajouté à ta semaine`)};
- if($('rmM'))$('rmM').onclick=()=>{const k=S.sel.lastIndexOf(r.id);if(k>=0)S.sel.splice(k,1);closeSheet();all()};
- $('cook').onclick=()=>{if(ck)return;S.cooked.push(r.id);S.nuts+=2;all();cardSheet(r.id,true)}}
+ $('addM').onclick=()=>{S.sel.push(r.id);all();if(cnt){recipeSheet(r.id)}else{closeSheet();toast(`${r.n} ajouté à ta semaine`)}};
+ if($('rmM'))$('rmM').onclick=()=>{const k=S.sel.lastIndexOf(r.id);if(k>=0)S.sel.splice(k,1);all();if(cnt>1)recipeSheet(r.id);else{closeSheet();toast(`${r.n} retiré de ta semaine`)}};
+ if($('cook'))$('cook').onclick=()=>{if(ck)return;S.cooked.push(r.id);S.nuts+=2;all();cardSheet(r.id,true)}}
 function delRecipe(r){S.custom=S.custom.filter(x=>x.id!==r.id);S.cooked=S.cooked.filter(x=>x!==r.id);S.sel=(S.sel||[]).filter(x=>x!==r.id);closeSheet();all();toast('Recette supprimée')}
 
 
