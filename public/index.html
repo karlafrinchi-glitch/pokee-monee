@@ -47,7 +47,7 @@ h1,h2,h3,.d,.word,#splash h1{font-family:Fraunces,Georgia,serif;font-variation-s
 .card{background:rgba(255,253,248,.9);border-color:#E9DCC7;box-shadow:0 1px 0 #E9DCC7,0 12px 30px -18px rgba(90,60,30,.35)}
 .top{background:rgba(247,243,236,.78)}
 .tree{width:100%!important;margin:0!important}
-.treebox{position:relative;width:min(100vw,440px);margin:-16px auto -6px;transform-origin:50% 88%;animation:sway 7s ease-in-out infinite}
+.treebox{position:relative;width:100%;max-width:420px;margin:-12px auto -4px;transform-origin:50% 88%;animation:sway 7s ease-in-out infinite}
 #nutLayer{position:absolute;inset:0;pointer-events:none}
 #nutLayer img{position:absolute;width:7.5%;height:auto;transform:translate(-50%,-50%);filter:drop-shadow(0 1px 1px rgba(80,50,20,.25))}
 .hero2+.card{margin-top:0!important}
@@ -119,7 +119,8 @@ nav.tabs{background:rgba(255,255,255,.96)!important;border-top:1px solid #F3ECE1
 .tcard.lock{background:#FFFFFF}
 .tcard.lock .art{background:#FBF7F0!important}
 .btn.alt{background:#FFFFFF;box-shadow:inset 0 0 0 1.5px #EADCC6}
-.tree{-webkit-mask-image:none!important;mask-image:none!important}
+.tree{-webkit-mask-image:radial-gradient(ellipse 52% 52% at 50% 50%,#000 78%,transparent 100%)!important;mask-image:radial-gradient(ellipse 52% 52% at 50% 50%,#000 78%,transparent 100%)!important}
+#nutTxt{padding:0 8px}
 .banner img{-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 70%,transparent 100%)!important;mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 70%,transparent 100%)!important}
 .banner .hand{position:static!important;transform:rotate(-1.5deg)!important;margin-top:-2px;font-size:26px!important}
 </style>
