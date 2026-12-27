@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ton menu de la semaine selon ton budget · Pokee & Monee</title>
-<meta name="claude:search" content="Générateur gratuit de menu de la semaine et de liste de courses selon un budget : on entre le montant, le nombre de personnes et de repas, et on obtient des plats pour la semaine avec une liste de courses chiffrée et rangée par rayon. Style doux couleur miel, avec une invitation à essayer l'appli Pokee & Monee pour faire ses courses sans calculatrice.">
+<title>Ton menu de la semaine selon ton budget · Cozee & Monee</title>
+<meta name="claude:search" content="Générateur gratuit de menu de la semaine et de liste de courses selon un budget : on entre le montant, le nombre de personnes et de repas, et on obtient des plats pour la semaine avec une liste de courses chiffrée et rangée par rayon. Style doux couleur miel, avec une invitation à essayer l'appli Cozee & Monee pour faire ses courses sans calculatrice.">
 <meta name="description" content="Entre ton budget, obtiens tes repas de la semaine et ta liste de courses chiffrée. Gratuit, sans inscription.">
 <link rel="icon" href="../icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,7 +49,7 @@ label.lb{display:grid;gap:8px;font-weight:800;font-size:15px}
 .chips button{height:44px;padding:0 16px;border-radius:14px;background:#FBF4E6;font-weight:800;font-size:15px}
 .chips button[aria-pressed=true]{background:var(--honey)}
 </style>
-<header class="top"><div class="wrap"><a class="word" href="../">Pokee <span>&amp;</span> Monee</a><span class="muted" style="font-size:14px;font-weight:700">Gratuit · sans inscription</span></div></header>
+<header class="top"><div class="wrap"><a class="word" href="../">Cozee <span>&amp;</span> Monee</a><span class="muted" style="font-size:14px;font-weight:700">Gratuit · sans inscription</span></div></header>
 <section class="hero"><div class="wrap">
  <h1>Ton menu de la semaine, selon ton budget</h1>
  <p>Indique combien tu veux dépenser. Monee te propose les repas et la liste de courses qui rentrent dedans.</p>
@@ -115,7 +115,7 @@ label.lb{display:grid;gap:8px;font-weight:800;font-size:15px}
   <div>
    <h2>Fais ces courses sans calculatrice</h2>
    <p id="ctaTxt"></p>
-   <a class="btn" style="margin-top:20px;max-width:360px" id="ctaBtn" href="../">Essayer Pokee &amp; Monee</a>
+   <a class="btn" style="margin-top:20px;max-width:360px" id="ctaBtn" href="../">Essayer Cozee &amp; Monee</a>
   </div>
   <div class="mini" id="mini" aria-hidden="true"></div>
  </div>
@@ -210,7 +210,7 @@ $('prefs').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const p
 $('f').onsubmit=e=>{e.preventDefault();const v=parseInt($('budget').value,10);if(!(v>=15&&v<=500)){toast('Indique un budget entre 15 et 500 €');$('budget').focus();return}budget=v;generate();setTimeout(()=>$('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}),50)};
 $('again').onclick=generate;
 $('days').onclick=e=>{const b=e.target.closest('[data-sw]');if(b)swap(+b.dataset.sw)};
-$('copy').onclick=async()=>{const {m,t}=totalOf(chosen);const txt=`Mes courses de la semaine (${eur(t)}) · Pokee & Monee\n\n`+chosen.map((r,k)=>{const [d,m]=slot(k),re=restOf(k);return `${d} ${m} : ${r.n}${re?` (+ restes ${re[0].toLowerCase()}. ${re[1]})`:''}`}).join('\n')+'\n\n'+[...m].map(([n,v])=>`☐ ${n} (${eur(v)})`).join('\n');try{await navigator.clipboard.writeText(txt);toast('Liste copiée !')}catch(e){toast('La copie n’est pas disponible ici')}};
+$('copy').onclick=async()=>{const {m,t}=totalOf(chosen);const txt=`Mes courses de la semaine (${eur(t)}) · Cozee & Monee\n\n`+chosen.map((r,k)=>{const [d,m]=slot(k),re=restOf(k);return `${d} ${m} : ${r.n}${re?` (+ restes ${re[0].toLowerCase()}. ${re[1]})`:''}`}).join('\n')+'\n\n'+[...m].map(([n,v])=>`☐ ${n} (${eur(v)})`).join('\n');try{await navigator.clipboard.writeText(txt);toast('Liste copiée !')}catch(e){toast('La copie n’est pas disponible ici')}};
 try{const s=JSON.parse(localStorage.getItem('pm-gen2')||'null');if(s){budget=s.budget;P=s.P;N=s.N;pref=new Set(s.pref);$('budget').value=budget;$('pv').textContent=P;$('rv').textContent=N;for(const b of document.querySelectorAll('[data-p]'))b.setAttribute('aria-pressed',pref.has(b.dataset.p))}}catch(e){}
 }
 </script>
