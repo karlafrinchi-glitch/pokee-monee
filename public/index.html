@@ -392,11 +392,11 @@ function renderTop(){
  $('top').innerHTML=left+`<div class="stats"><span class="chip" style="background:var(--rpale);color:var(--rose)" title="Semaines d'affilée sous le budget">${PAW(18,'#C8573E')}${streak()}</span><span class="chip" style="background:var(--hpale);color:#8A5A14" title="Noisettes">${ACORN(18)}${S.nuts}</span></div>`;
 }
 function defis(){
- const u=used(),lim=Math.floor(S.budget*.85),hasList=S.list.length>0,ext=S.list.some(x=>x.extra);
+ const u=used(),lim=Math.floor(S.budget*.85),base=S.list.filter(x=>!x.extra),okAll=base.length>0&&base.every(x=>x.done);
  return [
   {ic:`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C12 3 5 11.5 5 15.5 5 19.4 8.1 21.5 12 21.5S19 19.4 19 15.5C19 11.5 12 3 12 3Z" fill="#E9A631"/></svg>`,bg:'var(--hpale)',t:`Finir sous ${lim} cases`,p:u?Math.min(100,u/lim*100):0,s:u>lim?'Raté cette fois':u?`Encore ${lim-u} de marge`:'+10 noisettes',c:u>lim?'#C8573E':'#B07514',ok:false},
   {ic:`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20C5 10 11 4 20 4 20 13 15 20 5 20Z" fill="#5F8A4E"/><path d="M6 19 15 10" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>`,bg:'var(--spale)',t:'Un plat végé',p:!SEL().some(r=>r.cat==='vege')?0:100,s:!SEL().some(r=>r.cat==='vege')?'À ajouter':'Gagné',c:!SEL().some(r=>r.cat==='vege')?'#7D6B5A':'#5F8A4E',ok:!!SEL().some(r=>r.cat==='vege')},
-  {ic:`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 14.6 9 21 9.5 16 13.6 17.6 20 12 16.6 6.4 20 8 13.6 3 9.5 9.4 9Z" fill="#C8573E"/></svg>`,bg:'var(--rpale)',t:'Zéro écart',p:ext?100:hasList?Math.round(S.list.filter(x=>x.done).length/S.list.length*100):0,s:ext?'Article hors liste':'+5 noisettes',c:ext?'#7D6B5A':'#C8573E',ok:false}];
+  {ic:`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 14.6 9 21 9.5 16 13.6 17.6 20 12 16.6 6.4 20 8 13.6 3 9.5 9.4 9Z" fill="#C8573E"/></svg>`,bg:'var(--rpale)',t:'Rien oublié',p:base.length?Math.round(base.filter(x=>x.done).length/base.length*100):0,s:okAll?'Gagné':'+5 noisettes',c:okAll?'#5F8A4E':'#C8573E',ok:okAll}];
 }
 function renderCabane(){
  const l=level(),nx=Math.min(l+1,LV.length-1),lo=LV[l],hi=LV[nx];
@@ -654,14 +654,14 @@ function planSheet(){openSheet(`<h2 style="font-weight:600;font-size:24px">Ajout
 /* finish */
 let pending=null;
 function finish(){const u=used();if(!u){toast("Coche au moins un article d'abord");return}
- const b=S.budget,left=b-u,lim=Math.floor(b*.85),d1=u<=lim,d3=S.list.length>0&&!S.list.some(x=>x.extra),bonus=(d1?10:0)+(d3?5:0),gain=Math.max(0,left)+(left>=0?bonus:0);
+ const b=S.budget,left=b-u,lim=Math.floor(b*.85),d1=u<=lim,d3=(b3=>b3.length>0&&b3.every(x=>x.done))(S.list.filter(x=>!x.extra)),bonus=(d1?10:0)+(d3?5:0),gain=Math.max(0,left)+(left>=0?bonus:0);
  pending={left,gain,over:left<0};const st=streak()+(left>=0?1:0);
  const paws=Array.from({length:7},(_,k)=>PAW(24,k<Math.min(st,7)?'#C8573E':'#EAD9CB')).join('');
  $('bravoIn').innerHTML=`<img class="p1 art" src="${IMGS.sq}" alt="Monee est ravie" style="margin-top:8px;width:min(62vw,240px);height:auto;mix-blend-mode:multiply">
  <h1 class="d" style="margin-top:20px;font-weight:700;font-size:32px;text-align:center">${left>=0?'Bravo, courses finies !':'Courses finies !'}</h1>
  <p class="muted" style="margin-top:6px;font-size:16px;text-align:center">${left>=0?`Tu as fini avec ${cs(left)} d'avance.`:`Le pot a débordé de ${cs(-left)}. On fait mieux la semaine prochaine !`}</p>
  <div class="card p2" style="margin-top:20px;width:100%;padding:18px;display:flex;align-items:center;justify-content:center;gap:12px">${ACORN(48)}<p class="d" style="font-weight:700;font-size:44px;color:#B07514">+${gain}</p><p class="muted" style="font-size:16px;font-weight:800">noisettes<br>pour l'arbre</p></div>
- <div class="st3 r1"><div class="card"><p class="d" style="font-weight:600;font-size:22px">${u}</p><p class="muted" style="font-size:12px;font-weight:700">cases utilisées</p></div><div class="card"><p class="d" style="font-weight:600;font-size:22px;color:${d1?'#5F8A4E':'#C8573E'}">${d1?'Réussi':'Raté'}</p><p class="muted" style="font-size:12px;font-weight:700">défi sous ${lim} ${d1?'· +10':''}</p></div><div class="card"><p class="d" style="font-weight:600;font-size:22px;color:${d3?'#5F8A4E':'#C8573E'}">${d3?'Réussi':'Raté'}</p><p class="muted" style="font-size:12px;font-weight:700">zéro écart ${d3?'· +5':''}</p></div></div>
+ <div class="st3 r1"><div class="card"><p class="d" style="font-weight:600;font-size:22px">${u}</p><p class="muted" style="font-size:12px;font-weight:700">cases utilisées</p></div><div class="card"><p class="d" style="font-weight:600;font-size:22px;color:${d1?'#5F8A4E':'#C8573E'}">${d1?'Réussi':'Raté'}</p><p class="muted" style="font-size:12px;font-weight:700">défi sous ${lim} ${d1?'· +10':''}</p></div><div class="card"><p class="d" style="font-weight:600;font-size:22px;color:${d3?'#5F8A4E':'#C8573E'}">${d3?'Réussi':'Raté'}</p><p class="muted" style="font-size:12px;font-weight:700">rien oublié ${d3?'· +5':''}</p></div></div>
  <div class="r2" style="display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:18px"><div style="display:flex;gap:6px">${paws}</div><p style="font-weight:800;font-size:14px;color:var(--rose)">${left>=0?`${st} semaine${st>1?'s':''} d'affilée sous le budget`:'La série repart à zéro'}</p></div>
  <button class="btn" id="store" style="margin-top:28px">${left>=0?'Ranger dans l\'arbre':'Retour à la cabane'}</button>
  <button class="link" id="back" style="margin-top:24px">Revenir aux courses</button>`;
