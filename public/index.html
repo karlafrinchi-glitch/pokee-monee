@@ -263,6 +263,20 @@ html.noAnim #splash .leafp,html.noAnim #splash .fall{display:none}
 </style>
 <style id="stepsCss">.stepsCard{padding:14px 16px}.stepsCard ol{margin:0;padding-left:22px;display:grid;gap:8px;font-size:15px;line-height:1.45}.stepsCard li::marker{color:#B07514;font-weight:800}</style>
 <style id="backCss">.backBtn{position:sticky;top:0;z-index:3;align-self:flex-start;justify-self:start;display:inline-flex;align-items:center;gap:4px;height:40px;padding:0 14px 0 8px;margin:-4px 0 2px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.94);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font:800 15px Nunito,sans-serif;color:#2B2118;box-shadow:0 2px 10px rgba(58,42,30,.08);cursor:pointer;width:max-content}.backBtn:active{transform:scale(.96)}</style>
+<style id="instCss">
+.instCard{display:grid;grid-template-columns:56px minmax(0,1fr);gap:4px 12px;align-items:center;padding:14px 16px;background:#FFFBF3;border:1px solid #F1E2C6}
+.instCard img{grid-row:span 2;width:56px;height:56px;border-radius:50%;object-fit:cover;background:#FBEFD9}
+.instCard b{font:600 19px/1.2 "Cormorant Garamond",Georgia,serif;color:var(--ink)}
+.instCard .acts{grid-column:1/-1;display:flex;gap:10px;margin-top:8px}
+.instCard .acts .btn{height:46px;font-size:16px}
+.instSteps{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:st}
+.instSteps li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:#FFFBF3;box-shadow:inset 0 0 0 1px #F1E6D3;font-size:15px;line-height:1.4;counter-increment:st}
+.instSteps li::before{content:counter(st);width:34px;height:34px;border-radius:50%;background:var(--honey);color:#fff;display:grid;place-items:center;font:800 16px Nunito,sans-serif}
+.ico{display:inline-flex;vertical-align:-5px;align-items:center;justify-content:center;width:26px;height:26px;border-radius:7px;background:#fff;box-shadow:0 0 0 1px #E4D6BF;margin:0 2px;color:#1E6FE0}
+.devTabs{display:flex;gap:8px;flex-wrap:wrap}
+.devTabs button{padding:8px 12px;border-radius:12px;background:#F6EEDF;font:800 13px Nunito,sans-serif;color:#8A5A14}
+.devTabs button.on{background:var(--ink);color:#FFF8EE}
+</style>
 </head>
 <body>
 
@@ -332,6 +346,7 @@ html.noAnim #splash .leafp,html.noAnim #splash .fall{display:none}
 <header class="top" id="top"></header>
 
 <section id="cabane" class="wrap">
+ <div id="instBox"></div>
  <div class="hero2" aria-hidden="false"><span class="lf" style="left:22%;background:#D98A4E;animation-delay:0s"></span><span class="lf" style="left:64%;background:#8FA86B;animation-delay:3s"></span><span class="lf" style="left:44%;background:#E9A23B;animation-delay:6s"></span><div class="treebox"><img data-img="tree" id="treeImg" alt="L’arbre aux noisettes de Cozee et Monee" class="tree"><div id="nutLayer" aria-hidden="true"></div></div><p class="hand" id="nutTxt" style="text-align:center;color:#8A5A14;margin:-4px 0 4px"></p></div>
  <div class="card" style="background:#2B2119;border:0;padding:18px;display:flex;align-items:center;gap:16px;position:relative;z-index:1;margin-top:-34px">
   <div class="ring"><svg viewBox="0 0 120 120" width="112" height="112" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="10"/><circle id="lvlRing" cx="60" cy="60" r="52" fill="none" stroke="#E9A23B" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" transform="rotate(-90 60 60)"/></svg><div class="rin"><span id="ringAcorn"></span><b id="nutBig">0</b></div></div>
@@ -974,7 +989,7 @@ function playIntro(){return;const c=ac();if(!c)return;if(musicBus){try{musicBus.
  const end=t0+22*b+2.6;bus.gain.setValueAtTime(.9,end-1.2);bus.gain.linearRampToValueAtTime(0,end)}
 function stopIntro(){if(musicBus&&AC){const t=AC.currentTime;musicBus.gain.cancelScheduledValues(t);musicBus.gain.setValueAtTime(musicBus.gain.value,t);musicBus.gain.linearRampToValueAtTime(0,t+.8)}}
 function settingsSheet(){const row=(k,t,d)=>`<div class="setrow"><div><b>${t}</b><small>${d}</small></div><button class="tg" type="button" role="switch" aria-checked="${SET[k]}" data-set="${k}" aria-label="${t}"></button></div>`;
- openSheet(`<h2 style="font-size:28px">Réglages</h2><div>${row('fall','Feuilles et noisettes','Elles tombent doucement sur l’écran')}${row('anim','Animations','Cozee et Monee bougent sur les images')}${row('sound','Sons','Petits bruits quand tu coches ou ajoutes')}</div><button class="btn alt" type="button" id="setTuto">Revoir le tuto</button><button class="btn" type="button" onclick="closeSheet()">Fermer</button>`)}
+ openSheet(`<h2 style="font-size:28px">Réglages</h2><div>${row('fall','Feuilles et noisettes','Elles tombent doucement sur l’écran')}${row('anim','Animations','Cozee et Monee bougent sur les images')}${row('sound','Sons','Petits bruits quand tu coches ou ajoutes')}</div>${INST.standalone?'':'<button class="btn alt" type="button" id="setInst">Installer l’appli sur mon téléphone</button>'}<button class="btn alt" type="button" id="setTuto">Revoir le tuto</button><button class="btn" type="button" onclick="closeSheet()">Fermer</button>`)}
 document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;
  if(b.id==='openSet'||b.id==='openSet2'){settingsSheet();return}
  if(b.dataset.set){const k=b.dataset.set;SET[k]=!SET[k];b.setAttribute('aria-checked',SET[k]);saveSet();if(k==='sound'&&SET.sound)sfx('check');if(k==='music'){SET.music?playIntro():stopIntro()};return}
@@ -1024,6 +1039,36 @@ document.getElementById('kidFile').addEventListener('change',e=>{const f=e.targe
   renderKids();kidSheet(kidCur);if(isNew){try{sfx('card')}catch(x){}const n=before+1,b=KBADGES.find(([c])=>c===n);toast(b?`Bravo ! Nouveau badge : ${b[1]}`:'Bravo ! Ton coloriage est rangé dans le carnet')}};
  im.onerror=()=>toast('Photo impossible à lire');im.src=u});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-kid]');if(b)kidSheet(b.dataset.kid)});
+
+/* ===== Installer l'appli ===== */
+const INST=(()=>{const ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/i.test(ua);
+ const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+ const br=/CriOS/.test(ua)?'chrome':/FxiOS/.test(ua)?'firefox':/EdgiOS|EdgA|Edg\//.test(ua)?'edge':/SamsungBrowser/.test(ua)?'samsung':/Chrome/.test(ua)?'chrome':/Safari/.test(ua)?'safari':'autre';
+ return {ios,and,standalone,br,dev:ios?'ios':and?'android':'pc',prompt:null}})();
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST.prompt=e;renderInst()});
+addEventListener('appinstalled',()=>{INST.standalone=true;try{localStorage.setItem('cm-inst-hide','1')}catch(_){}renderInst();toast('Cozee est sur ton écran d’accueil !')});
+const SHARE_I='<span class="ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg></span>';
+const DOTS_I='<span class="ico" aria-hidden="true" style="color:#3A2A1E"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span>';
+const PLUS_I='<span class="ico" aria-hidden="true" style="color:#3A2A1E"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span>';
+function instSteps(d){
+ if(d==='ios')return [`Ouvre ce lien dans <b>Safari</b> (la boussole bleue). Avec Chrome ça marche aussi sur les iPhone récents.`,`Touche le bouton Partager ${SHARE_I} en bas de l’écran (ou en haut à droite dans Chrome).`,`Fais défiler et choisis <b>« Sur l’écran d’accueil »</b> ${PLUS_I}`,`Touche <b>« Ajouter »</b> en haut à droite. La noisette de Cozee apparaît avec tes applis !`];
+ if(d==='android')return [`Ouvre ce lien dans <b>Chrome</b> ou <b>Samsung Internet</b>.`,`Touche le menu ${DOTS_I} en haut à droite (sur Samsung Internet : le menu ☰ en bas).`,`Choisis <b>« Installer l’application »</b> ou <b>« Ajouter à l’écran d’accueil »</b>.`,`Confirme avec <b>« Installer »</b>. La noisette de Cozee apparaît avec tes applis !`];
+ return [`Ouvre ce lien dans <b>Chrome</b> ou <b>Edge</b>.`,`Clique sur la petite icône <b>« Installer »</b> à droite de la barre d’adresse (ou dans le menu ${DOTS_I}).`,`Clique sur <b>« Installer »</b>. Cozee & Monee s’ouvre dans sa propre fenêtre.`]}
+function installSheet(d=INST.dev){const L={ios:'iPhone',android:'Android',pc:'Ordinateur'};
+ openSheet(`<div style="display:flex;align-items:center;gap:12px"><img src="${IMGS.pface||IMGS.face}" alt="" style="width:60px;height:60px;border-radius:50%;object-fit:cover;background:#FBEFD9"><div><p class="muted" style="font-size:13px;font-weight:800">En 30 secondes, sans App Store</p><h2 style="font-weight:600;font-size:24px;line-height:1.15">Mets Cozee sur ton écran d’accueil</h2></div></div>
+ <div class="devTabs" role="tablist">${Object.keys(L).map(k=>`<button type="button" role="tab" data-instdev="${k}" class="${k===d?'on':''}" aria-selected="${k===d}">${L[k]}</button>`).join('')}</div>
+ ${INST.prompt&&d===INST.dev?'<button class="btn" type="button" id="instNow">Installer maintenant</button><p class="muted" style="font-size:13px;font-weight:700;text-align:center;margin-top:-6px">ou à la main :</p>':''}
+ <ol class="instSteps">${instSteps(d).map(x=>`<li><span>${x}</span></li>`).join('')}</ol>
+ <p class="muted" style="font-size:13px;font-weight:700">Ensuite, ouvre toujours Cozee depuis la noisette : l’appli s’affiche en plein écran, comme une vraie appli.</p>
+ <button class="btn alt" type="button" onclick="closeSheet()">C’est fait !</button>`);
+ $('sheetIn').querySelectorAll('[data-instdev]').forEach(b=>b.onclick=()=>installSheet(b.dataset.instdev));
+ if($('instNow'))$('instNow').onclick=async()=>{const pr=INST.prompt;INST.prompt=null;pr.prompt();try{await pr.userChoice}catch(_){}closeSheet()}}
+function renderInst(){const box=$('instBox');if(!box)return;let hide=false;try{hide=localStorage.getItem('cm-inst-hide')==='1'}catch(_){}
+ if(INST.standalone||hide){box.innerHTML='';return}
+ box.innerHTML=`<div class="card instCard"><img src="${IMGS.pface||IMGS.face}" alt=""><b>Mets Cozee sur ton téléphone</b><p class="muted" style="font-size:13px;font-weight:700;line-height:1.35">Une noisette sur ton écran d’accueil, et l’appli s’ouvre comme une vraie appli.</p><div class="acts"><button class="btn" type="button" id="instGo">Comment faire ?</button><button class="btn alt" type="button" id="instLater" style="max-width:130px">Plus tard</button></div></div>`;
+ $('instGo').onclick=()=>installSheet();$('instLater').onclick=()=>{try{localStorage.setItem('cm-inst-hide','1')}catch(_){}renderInst();toast('Tu le retrouves dans les Réglages')}}
+document.addEventListener('click',e=>{const b=e.target.closest('#setInst');if(b){closeSheet();setTimeout(()=>installSheet(),60)}});
+renderInst();
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 
