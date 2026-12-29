@@ -4,9 +4,9 @@
   "workers_dev": true,
   "preview_urls": true,
   "routes": [
-    { "pattern": "cozeeetmonee.com", "custom_domain": true },
-    { "pattern": "www.cozeeetmonee.com", "custom_domain": true },
-    { "pattern": "app.cozeeetmonee.com", "custom_domain": true }
+    { "pattern": "cozeemonee.com", "custom_domain": true },
+    { "pattern": "www.cozeemonee.com", "custom_domain": true },
+    { "pattern": "app.cozeemonee.com", "custom_domain": true }
   ],
   "compatibility_date": "2026-12-26",
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },

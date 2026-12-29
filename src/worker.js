@@ -167,10 +167,10 @@ export default {
       try { return await api(req, env, url, ctx); }
       catch (e) { console.error(e); return err('Oups, petit souci serveur. Réessaie.', 500); }
     }
-    // cozeeetmonee.com = le site vitrine ; app.cozeeetmonee.com (et l'adresse workers.dev) = l'appli
-    if (url.hostname === 'www.cozeeetmonee.com') return Response.redirect('https://cozeeetmonee.com' + url.pathname + url.search, 301);
-    if (url.hostname === 'cozeeetmonee.com') {
-      if (url.pathname === '/app' || url.pathname === '/app/') return Response.redirect('https://app.cozeeetmonee.com/', 302);
+    // cozeemonee.com = le site vitrine ; app.cozeemonee.com (et l'adresse workers.dev) = l'appli
+    if (url.hostname === 'www.cozeemonee.com') return Response.redirect('https://cozeemonee.com' + url.pathname + url.search, 301);
+    if (url.hostname === 'cozeemonee.com') {
+      if (url.pathname === '/app' || url.pathname === '/app/') return Response.redirect('https://app.cozeemonee.com/', 302);
       const keep = /^\/(site|defi|menu|telecharger)\//.test(url.pathname) || /^\/(apple-touch-icon|icon-\d+|favicon)/.test(url.pathname);
       if (!keep) {
         const u = new URL(req.url); u.pathname = '/site' + (url.pathname === '/' ? '/' : url.pathname);
