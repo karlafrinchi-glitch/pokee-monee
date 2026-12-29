@@ -1150,7 +1150,7 @@ function accSheet(mode='new',why=''){const nw=mode==='new';
  ${nw?'<label class="chk"><input type="checkbox" id="aOk" required><span>J’accepte les <a href="/site/cgu.html" target="_blank" style="text-decoration:underline;color:inherit">conditions d’utilisation</a> et la <a href="/site/confidentialite.html" target="_blank" style="text-decoration:underline;color:inherit">politique de confidentialité</a>.</span></label><label class="chk"><input type="checkbox" id="aNews"><span>Je veux recevoir les astuces budget et les nouveautés de Cozee &amp; Monee par email. Désinscription en un clic.</span></label>':''}
  <p class="aerr" id="aErr" role="alert"></p>
  <button class="btn" type="submit" id="aGo">${nw?'Créer mon compte':'Me connecter'}</button></form>
- ${nw?'':'<p class="muted" style="font-size:13px;font-weight:700;text-align:center">Mot de passe oublié ? <a href="/site/mentions-legales.html#contact" target="_blank" style="text-decoration:underline;color:inherit">Écris-nous</a>, on t’aide à le retrouver.</p>'}`);
+ ${nw?'':'<p class="muted" style="font-size:13px;font-weight:700;text-align:center">Mot de passe oublié ? Écris-nous à <a href="mailto:bonjour@cozeemonee.com" style="text-decoration:underline;color:inherit">bonjour@cozeemonee.com</a> depuis l’adresse de ton compte, on t’aide.</p>'}`);
  $('sheetIn').querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>accSheet(b.dataset.am,why));
  $('aEye').onclick=()=>{const i=$('aPwd');i.type=i.type==='password'?'text':'password';$('aEye').textContent=i.type==='password'?'Afficher':'Masquer'};
  $('aForm').onsubmit=async e=>{e.preventDefault();const em=$('aEm').value.trim(),pw=$('aPwd').value;$('aErr').textContent='';
