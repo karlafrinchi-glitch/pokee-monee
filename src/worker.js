@@ -36,13 +36,13 @@ function brevoUpsert(env, email, news, source) {
   if (!brevoOn(env)) return Promise.resolve();
   const lists = [+env.BREVO_LIST_ACCOUNTS];
   if (news && env.BREVO_LIST_NEWS) lists.push(+env.BREVO_LIST_NEWS);
-  const body = { email, updateEnabled: true, listIds: lists, attributes: { SOURCE: source } };
+  const body = { email, updateEnabled: true, listIds: lists };
   if (!news && env.BREVO_LIST_NEWS) body.unlinkListIds = [+env.BREVO_LIST_NEWS];
   return brevo(env, 'POST', '/contacts', body);
 }
 function brevoNews(env, email, on, source) {
   if (!env.BREVO_KEY || !env.BREVO_LIST_NEWS) return Promise.resolve();
-  if (on) return brevo(env, 'POST', '/contacts', { email, updateEnabled: true, listIds: [+env.BREVO_LIST_NEWS], attributes: { SOURCE: source } });
+  if (on) return brevo(env, 'POST', '/contacts', { email, updateEnabled: true, listIds: [+env.BREVO_LIST_NEWS] });
   return brevo(env, 'POST', `/contacts/lists/${+env.BREVO_LIST_NEWS}/contacts/remove`, { emails: [email] });
 }
 
