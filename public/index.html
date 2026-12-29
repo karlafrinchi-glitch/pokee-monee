@@ -277,6 +277,7 @@ html.noAnim #splash .leafp,html.noAnim #splash .fall{display:none}
 .devTabs button{padding:8px 12px;border-radius:12px;background:#F6EEDF;font:800 13px Nunito,sans-serif;color:#8A5A14}
 .devTabs button.on{background:var(--ink);color:#FFF8EE}
 </style>
+<style id="qaddCss">.qadd{display:flex;gap:8px;margin-top:-6px}.qadd .fld{flex:1;min-width:0;height:52px;font-size:16px}.qbtn{flex:none;width:52px;height:52px;border-radius:16px;background:var(--ink);color:#FFF8EE;display:grid;place-items:center}.qbtn:active{transform:scale(.95)}</style>
 </head>
 <body>
 
@@ -412,6 +413,7 @@ html.noAnim #splash .leafp,html.noAnim #splash .fall{display:none}
  <div class="card tip" style="grid-template-columns:56px minmax(0,1fr);column-gap:12px;align-items:center"><img data-img="pface" alt="" style="grid-row:span 2;-webkit-mask-image:radial-gradient(circle,#000 60%,transparent 72%);mask-image:radial-gradient(circle,#000 60%,transparent 72%);width:56px;height:56px;border-radius:50%;object-fit:cover"><p class="tipH"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/></svg>Le conseil de Cozee</p><p id="bearTip"></p></div>
  <button class="btn" id="saisir">Saisir un prix</button>
  <div class="secH"><h2>Ma liste</h2><div style="display:flex;align-items:center;gap:12px"><p class="muted" style="font-size:14px;font-weight:700" id="listCount"></p><button class="link" id="clearList" style="font-size:14px;color:var(--rose);padding:6px 0" hidden>Tout effacer</button></div></div>
+ <form id="qadd" class="qadd" autocomplete="off"><input id="qaddIn" class="fld" list="qaddDl" enterkeyhint="done" placeholder="Ajoute un article : lait, pain, œufs…" aria-label="Ajouter un article à la liste"><button class="qbtn" type="submit" aria-label="Ajouter"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><datalist id="qaddDl"></datalist></form>
  <div class="card" id="items" style="margin-top:-6px;overflow:hidden"></div>
  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><button class="link" id="plan">+ Ajouter un article à la liste</button><button class="link" id="extra">+ Article hors liste</button><button class="link" id="finish" style="color:var(--rose)">Terminer les courses</button></div>
 </section>
@@ -1069,6 +1071,16 @@ function renderInst(){const box=$('instBox');if(!box)return;let hide=false;try{h
  $('instGo').onclick=()=>installSheet();$('instLater').onclick=()=>{try{localStorage.setItem('cm-inst-hide','1')}catch(_){}renderInst();toast('Tu le retrouves dans les Réglages')}}
 document.addEventListener('click',e=>{const b=e.target.closest('#setInst');if(b){closeSheet();setTimeout(()=>installSheet(),60)}});
 renderInst();
+
+/* ===== Ajout rapide (liste spontanée) ===== */
+function qaddFill(){const dl=$('qaddDl');if(!dl||dl.dataset.ok)return;const v=new Set([...vocab(),...Object.keys(S.prices||{}).map(k=>k.charAt(0).toUpperCase()+k.slice(1))]);dl.innerHTML=[...v].sort((a,b)=>a.localeCompare(b,'fr')).map(x=>`<option value="${esc(x)}">`).join('');dl.dataset.ok=1}
+document.addEventListener('focusin',e=>{if(e.target.id==='qaddIn')qaddFill()});
+document.addEventListener('submit',e=>{if(e.target.id!=='qadd')return;e.preventDefault();const inp=$('qaddIn');
+ const names=inp.value.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean).map(x=>x.charAt(0).toUpperCase()+x.slice(1));
+ if(!names.length){inp.focus();return}const added=[];
+ for(const n of names){if(S.list.some(i=>norm(i.n)===norm(n)&&!i.done))continue;S.list.push({n,e:LP(n),q:'',done:false,c:0,manual:true});added.push(n)}
+ inp.value='';all();setTimeout(()=>{const i2=$('qaddIn');i2&&i2.focus()},30);
+ toast(added.length?(added.length>1?`${added.length} articles ajoutés`:`${added[0]} ajouté`):'Déjà dans ta liste')});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 
