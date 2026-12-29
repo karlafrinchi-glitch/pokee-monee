@@ -209,10 +209,10 @@ header{z-index:20}footer{position:relative}
 
 <section id="lancement"><div class="wrap">
  <div class="wl">
-  <div><p class="kicker">Lancement</p><h2 style="font-size:clamp(30px,4vw,42px)">Sois prévenue en premier</h2><p style="color:var(--soft);margin-top:8px">Les intercalaires de la cabane et l’appli Premium arrivent très bientôt. Laisse ton email : on te prévient le jour J, avec des astuces budget en attendant.</p></div>
+  <div><p class="kicker">L’appli est gratuite</p><h2 style="font-size:clamp(30px,4vw,42px)">Commence tes courses avec Cozee &amp; Monee</h2><p style="color:var(--soft);margin-top:8px">Ouvre l’appli, fixe ton budget et colorie tes cases au fil du caddie. Pas besoin de compte pour essayer.</p><p style="margin-top:16px"><a class="btn dark" href="https://app.cozeemonee.com/">Ouvrir l’appli</a></p><p style="color:var(--soft);margin-top:18px">Envie d’astuces budget et des nouveautés de la cabane ? Laisse ton email.</p></div>
   <form id="wlForm" novalidate>
    <input type="email" id="wlEmail" required autocomplete="email" placeholder="toi@exemple.fr" aria-label="Ton email">
-   <button class="btn dark" type="submit" id="wlBtn">Me prévenir</button>
+   <button class="btn dark" type="submit" id="wlBtn">M’inscrire</button>
    <label class="wlchk"><input type="checkbox" id="wlOk"> J’accepte de recevoir les emails de Cozee &amp; Monee (nouveautés, astuces). Désinscription en un clic. <a href="/site/confidentialite.html">Confidentialité</a></label>
    <p id="wlMsg" role="status"></p>
   </form>
@@ -227,7 +227,7 @@ header{z-index:20}footer{position:relative}
 
 <footer><div class="wrap">
  <a class="logo" href="#top">Cozee <em>&amp;</em> Monee</a>
- <nav aria-label="Liens"><a href="#boutique">Boutique</a><a href="#appli">L’appli</a><a href="#ptits">Pour les p’tits</a><a href="#lancement">Être prévenue</a><a href="/site/mentions-legales.html">Mentions légales</a><a href="/site/cgu.html">Conditions d’utilisation</a><a href="/site/confidentialite.html">Confidentialité</a></nav>
+ <nav aria-label="Liens"><a href="#boutique">Boutique</a><a href="#appli">L’appli</a><a href="#ptits">Pour les p’tits</a><a href="#lancement">Newsletter</a><a href="/site/mentions-legales.html">Mentions légales</a><a href="/site/cgu.html">Conditions d’utilisation</a><a href="/site/confidentialite.html">Confidentialité</a></nav>
  <p>© 2026 Cozee &amp; Monee · Illustrations créées avec Adobe Firefly</p>
 </div></footer>
 
@@ -247,7 +247,7 @@ document.getElementById('wlForm').addEventListener('submit',async e=>{e.preventD
  if(!document.getElementById('wlOk').checked){m.textContent='Coche la case pour recevoir nos emails';m.style.color='var(--rose)';return}
  b.disabled=true;m.textContent='';
  try{const r=await fetch('/api/newsletter',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:em,consent:true,source:'site'})});const d=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(d.error||'Inscription impossible pour le moment');m.textContent='C’est noté ! Cozee et Monee te préviennent dès le lancement.';m.style.color='var(--sage)';e.target.reset()}
+  if(!r.ok)throw new Error(d.error||'Inscription impossible pour le moment');m.textContent='C’est noté ! Les astuces de Cozee et Monee arrivent bientôt dans ta boîte mail.';m.style.color='var(--sage)';e.target.reset()}
  catch(x){m.textContent=x.message;m.style.color='var(--rose)'}finally{b.disabled=false}});
 </script>
 </body>
