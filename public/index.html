@@ -279,6 +279,25 @@ html.noAnim #splash .leafp,html.noAnim #splash .fall{display:none}
 </style>
 <style id="qaddCss">.qadd{display:flex;flex-wrap:wrap;gap:8px;margin-top:-6px;padding:12px;border-radius:20px;background:var(--hpale);box-shadow:inset 0 0 0 2px #F2C877}.qlbl{flex-basis:100%;font:800 14px Nunito,sans-serif;color:#8A5A14;padding-left:2px}.qadd .fld{background:#fff}.qadd .fld{flex:1;min-width:0;height:52px;font-size:16px}.qbtn{flex:none;width:52px;height:52px;border-radius:16px;background:var(--ink);color:#FFF8EE;display:grid;place-items:center}.qbtn:active{transform:scale(.95)}</style>
 <style id="pmodeCss">.pmode{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:#F3EADC}.pmode button{height:42px;border-radius:12px;font:800 15px Nunito,sans-serif;color:#8A5A14}.pmode button.on{background:#fff;color:var(--ink);box-shadow:0 1px 6px rgba(58,42,30,.12)}</style>
+<style id="accCss">
+.accCard{display:grid;grid-template-columns:56px minmax(0,1fr);gap:4px 12px;align-items:center;padding:14px 16px;background:#F3F7EE;border:1px solid #DCE7CF}
+.accCard img{grid-row:span 2;width:56px;height:56px;border-radius:50%;object-fit:cover;background:#E8F0DE}
+.accCard b{font:600 19px/1.2 "Cormorant Garamond",Georgia,serif}
+.accCard .acts{grid-column:1/-1;display:flex;gap:10px;margin-top:8px}.accCard .acts .btn{height:46px;font-size:16px}
+.accBox{display:grid;gap:4px;padding:12px 14px;border-radius:16px;background:#FFFBF3;box-shadow:inset 0 0 0 1px #F1E6D3;margin:4px 0 6px}
+.accBox .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.accBox small{font-size:13px;color:var(--soft);font-weight:700}
+.badgeP{display:inline-block;padding:3px 9px;border-radius:999px;font:800 12px Nunito,sans-serif;background:var(--hpale);color:#8A5A14}
+.fldw{display:grid;gap:6px;font-size:14px;font-weight:800}
+.pwrap{position:relative}.pwrap .fld{padding-right:84px}.pwrap button{position:absolute;right:8px;top:50%;transform:translateY(-50%);font:800 13px Nunito,sans-serif;color:#8A5A14;padding:8px}
+.aerr{color:var(--rose);font-weight:800;font-size:14px;min-height:0}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:13px;font-weight:700;line-height:1.4}.chk input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:#3A2A1E}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.plan{display:grid;gap:2px;padding:14px;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);text-align:left}
+.plan.on{box-shadow:inset 0 0 0 2.5px var(--honey);background:#FFFBF3}
+.plan b{font:600 26px "Cormorant Garamond",Georgia,serif}.plan small{font-size:12px;font-weight:800;color:var(--soft)}
+.feat{margin:0;padding:0;list-style:none;display:grid;gap:8px}.feat li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.35}.feat li::before{content:"";flex:none;width:20px;height:20px;margin-top:1px;border-radius:50%;background:var(--honey) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12 10 17 19 7'/%3E%3C/svg%3E") center/13px no-repeat}
+</style>
 </head>
 <body>
 
@@ -349,6 +368,7 @@ html.noAnim #splash .leafp,html.noAnim #splash .fall{display:none}
 
 <section id="cabane" class="wrap">
  <div id="instBox"></div>
+ <div id="accBox"></div>
  <div class="hero2" aria-hidden="false"><span class="lf" style="left:22%;background:#D98A4E;animation-delay:0s"></span><span class="lf" style="left:64%;background:#8FA86B;animation-delay:3s"></span><span class="lf" style="left:44%;background:#E9A23B;animation-delay:6s"></span><div class="treebox"><img data-img="tree" id="treeImg" alt="L’arbre aux noisettes de Cozee et Monee" class="tree"><div id="nutLayer" aria-hidden="true"></div></div><p class="hand" id="nutTxt" style="text-align:center;color:#8A5A14;margin:-4px 0 4px"></p></div>
  <div class="card" style="background:#2B2119;border:0;padding:18px;display:flex;align-items:center;gap:16px;position:relative;z-index:1;margin-top:-34px">
   <div class="ring"><svg viewBox="0 0 120 120" width="112" height="112" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="10"/><circle id="lvlRing" cx="60" cy="60" r="52" fill="none" stroke="#E9A23B" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" transform="rotate(-90 60 60)"/></svg><div class="rin"><span id="ringAcorn"></span><b id="nutBig">0</b></div></div>
@@ -653,8 +673,8 @@ function buyCost(r){return Math.round(ING(r).filter(x=>!inPantry(x.n)).reduce((a
 function suggestions(){
  const sel=SEL(),cur=new Set(sel.map(r=>r.id)),h=new Set([...(S.pantry||[]).map(norm),...sel.flatMap(r=>r.i.map(x=>norm(x[0])))]);
  return ALLR().filter(r=>!cur.has(r.id)&&isMeal(r)).map(r=>{const I=ING(r),got=I.filter(x=>h.has(norm(x.n))).map(x=>[x.n]),missI=I.filter(x=>!h.has(norm(x.n))),cm=completeMeal(r),sideC=cm.add.filter(a=>!a.free).reduce((a,x)=>a+LP(x.n),0),miss=Math.round(missI.reduce((a,x)=>a+x.c,0));return {r,c:catOf(r),got,miss:missI.map(x=>[x.n]),cm,extra:miss+sideC}}).filter(x=>x.got.length>=2&&x.miss.length<=3).sort((a,b)=>a.extra-b.extra||a.miss.length-b.miss.length||b.got.length-a.got.length).slice(0,3)}
-function all(){document.querySelector('.acorn28').innerHTML=ACORN(28);renderTop();renderCabane();renderCourses();renderMenus();save()}
-function show(t){if(!['cabane','courses','menus','collection'].includes(t))t='cabane';tab=t;for(const s of ['cabane','courses','menus','collection'])$(s).hidden=s!==t;const el=$(t);el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter');for(const a of document.querySelectorAll('nav.tabs a'))a.classList.toggle('on',a.dataset.t===t);renderTop();if(t==='courses')renderCourses();scrollTo(0,0)}
+function all(){document.querySelector('.acorn28').innerHTML=ACORN(28);renderTop();renderCabane();renderCourses();renderMenus();save();if(typeof renderAcc==='function')renderAcc()}
+function show(t){if(!['cabane','courses','menus','collection'].includes(t))t='cabane';if((t==='menus'||t==='collection')&&typeof premGate==='function'&&premGate(t)){if(location.hash.slice(1)===t)history.replaceState(null,'','#'+(tab||'cabane'));return}tab=t;for(const s of ['cabane','courses','menus','collection'])$(s).hidden=s!==t;const el=$(t);el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter');for(const a of document.querySelectorAll('nav.tabs a'))a.classList.toggle('on',a.dataset.t===t);renderTop();if(t==='courses')renderCourses();scrollTo(0,0)}
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 
 /* sheets */
@@ -997,7 +1017,7 @@ function playIntro(){return;const c=ac();if(!c)return;if(musicBus){try{musicBus.
  const end=t0+22*b+2.6;bus.gain.setValueAtTime(.9,end-1.2);bus.gain.linearRampToValueAtTime(0,end)}
 function stopIntro(){if(musicBus&&AC){const t=AC.currentTime;musicBus.gain.cancelScheduledValues(t);musicBus.gain.setValueAtTime(musicBus.gain.value,t);musicBus.gain.linearRampToValueAtTime(0,t+.8)}}
 function settingsSheet(){const row=(k,t,d)=>`<div class="setrow"><div><b>${t}</b><small>${d}</small></div><button class="tg" type="button" role="switch" aria-checked="${SET[k]}" data-set="${k}" aria-label="${t}"></button></div>`;
- openSheet(`<h2 style="font-size:28px">Réglages</h2><div>${row('fall','Feuilles et noisettes','Elles tombent doucement sur l’écran')}${row('anim','Animations','Cozee et Monee bougent sur les images')}${row('sound','Sons','Petits bruits quand tu coches ou ajoutes')}</div>${INST.standalone?'':'<button class="btn alt" type="button" id="setInst">Installer l’appli sur mon téléphone</button>'}<button class="btn alt" type="button" id="setTuto">Revoir le tuto</button><button class="btn" type="button" onclick="closeSheet()">Fermer</button>`)}
+ openSheet(`<h2 style="font-size:28px">Réglages</h2>${typeof accRow==='function'?accRow():''}<div>${row('fall','Feuilles et noisettes','Elles tombent doucement sur l’écran')}${row('anim','Animations','Cozee et Monee bougent sur les images')}${row('sound','Sons','Petits bruits quand tu coches ou ajoutes')}</div>${INST.standalone?'':'<button class="btn alt" type="button" id="setInst">Installer l’appli sur mon téléphone</button>'}<button class="btn alt" type="button" id="setTuto">Revoir le tuto</button><button class="btn" type="button" onclick="closeSheet()">Fermer</button>`)}
 document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;
  if(b.id==='openSet'||b.id==='openSet2'){settingsSheet();return}
  if(b.dataset.set){const k=b.dataset.set;SET[k]=!SET[k];b.setAttribute('aria-checked',SET[k]);saveSet();if(k==='sound'&&SET.sound)sfx('check');if(k==='music'){SET.music?playIntro():stopIntro()};return}
@@ -1089,6 +1109,82 @@ document.addEventListener('submit',e=>{if(e.target.id!=='qadd')return;e.preventD
  toast(added.length?(added.length>1?`${added.length} articles ajoutés`:`${added[0]} ajouté`):'Déjà dans ta liste')});
 
 document.addEventListener('click',e=>{if(!e.target.closest('#goAdd'))return;const f=$('qadd');f.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('qaddIn').focus(),350)});
+
+/* ===== Compte, sauvegarde et Premium ===== */
+const ACC={api:false,me:null,payOn:false,timer:0,busy:false,synced:+(localStorage.getItem('cm-synced')||0)};
+const PAY={month:'',year:''}; /* liens de paiement Stripe, à brancher */
+async function apiF(path,opt={}){const o={credentials:'same-origin',headers:{}, ...opt};if(o.body&&typeof o.body!=='string'){o.body=JSON.stringify(o.body);o.headers['content-type']='application/json'}
+ const r=await fetch(path,o);let d={};try{d=await r.json()}catch(_){}if(!r.ok)throw Object.assign(new Error(d.error||'Connexion impossible. Vérifie ton réseau.'),{status:r.status});return d}
+function isPrem(){if(!ACC.api||!ACC.payOn)return true;return !!(ACC.me&&ACC.me.premium)}
+function premGate(t){if(isPrem())return false;paywallSheet(t);return true}
+const fmtD=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
+function statusTxt(){const m=ACC.me;if(!ACC.payOn)return 'Bêta : tout est offert';if(!m)return 'Gratuit';if(m.paid)return 'Premium';if(m.trial)return `Essai Premium jusqu’au ${fmtD(m.trialEnd)}`;return 'Gratuit'}
+function hasLocalData(){try{return (S.nuts||0)>0||(S.paws||[]).length>0||(S.lists||[]).some(l=>(l.list||[]).length)||(S.cooked||[]).length>0||Object.keys(S.prices||{}).length>0}catch(_){return false}}
+function snap(){if(S.lists)syncCur();return JSON.parse(JSON.stringify(S))}
+async function pushNow(){if(!ACC.me||ACC.busy)return;ACC.busy=true;clearTimeout(ACC.timer);
+ try{const d=await apiF('/api/state',{method:'PUT',body:{data:snap()}});ACC.synced=d.updated;localStorage.setItem('cm-synced',d.updated);localStorage.removeItem('cm-dirty')}
+ catch(e){if(e.status===401){ACC.me=null;renderAcc()}else if(e.status===413)toast('Sauvegarde trop lourde : retire quelques photos du carnet')}
+ finally{ACC.busy=false}}
+function schedPush(){if(!ACC.me)return;localStorage.setItem('cm-dirty','1');clearTimeout(ACC.timer);ACC.timer=setTimeout(pushNow,2500)}
+function applyServer(data,updated){if(!data)return;ACC.applying=true;S={...def(),...data};if(!Array.isArray(S.lists)||!S.lists.length){S.lists=[{id:'l1',name:'Courses',budget:S.budget,list:S.list||[],last:-1,shopping:false}];S.cur='l1'}loadCur();ACC.synced=updated;localStorage.setItem('cm-synced',updated);localStorage.removeItem('cm-dirty');try{localStorage.setItem(K,JSON.stringify(S))}catch(_){}all();renderTop();ACC.applying=false}
+async function pullOrPush(){const d=await apiF('/api/state');
+ if(d.data&&d.updated>ACC.synced&&!localStorage.getItem('cm-dirty'))applyServer(d.data,d.updated);
+ else if(d.data&&d.updated>ACC.synced&&localStorage.getItem('cm-dirty'))conflictSheet(d);
+ else if(!d.data||localStorage.getItem('cm-dirty'))await pushNow()}
+{const _sv=save;save=function(){_sv();if(ACC.me&&!ACC.applying)schedPush()}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&localStorage.getItem('cm-dirty'))pushNow();else if(document.visibilityState==='visible'&&ACC.me)pullOrPush().catch(()=>{})});
+function conflictSheet(d){openSheet(`<h2 style="font-weight:600;font-size:26px">Quelles données garder ?</h2><p style="font-size:15px">Ton compte contient une sauvegarde du ${fmtD(d.updated)}, et ce téléphone a aussi des données.</p>
+ <button class="btn" type="button" id="cfSrv">Reprendre ma sauvegarde</button><button class="btn alt" type="button" id="cfLoc">Garder celles de ce téléphone</button><p class="muted" style="font-size:13px;font-weight:700">L’autre version sera remplacée.</p>`);
+ $('cfSrv').onclick=()=>{applyServer(d.data,d.updated);closeSheet();toast('Sauvegarde reprise')};$('cfLoc').onclick=async()=>{closeSheet();await pushNow();toast('Ce téléphone est sauvegardé')}}
+function accRow(){if(!ACC.api)return '';const m=ACC.me;
+ return m?`<div class="accBox"><div class="row"><div><b style="font-size:15px">Mon compte</b><br><small>${esc(m.email)}</small></div><span class="badgeP">${esc(statusTxt())}</span></div>
+ <div style="display:flex;flex-wrap:wrap;gap:4px 16px"><button class="link" type="button" id="aSync">Sauvegarder maintenant</button>${ACC.payOn&&!m.paid?'<button class="link" type="button" id="aPrem">Passer Premium</button>':''}<button class="link" type="button" id="aPw">Changer le mot de passe</button><button class="link" type="button" id="aOut">Me déconnecter</button><button class="link" type="button" id="aDel" style="color:var(--rose)">Supprimer mon compte</button></div></div>`
+ :`<div class="accBox"><div class="row"><div><b style="font-size:15px">Mon compte</b><br><small>Sauvegarde tes listes et noisettes, retrouve-les sur un autre téléphone.</small></div></div><div style="display:flex;gap:16px"><button class="link" type="button" id="aNew">Créer mon compte</button><button class="link" type="button" id="aIn">Me connecter</button></div></div>`}
+function accSheet(mode='new',why=''){const nw=mode==='new';
+ openSheet(`<div style="display:flex;align-items:center;gap:12px"><img src="${IMGS.duo||IMGS.face}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;background:#FBEFD9"><div><p class="muted" style="font-size:13px;font-weight:800">${why||(nw?'Gratuit, et 7 jours de Premium offerts':'Content de te revoir !')}</p><h2 style="font-weight:600;font-size:26px;line-height:1.1">${nw?'Crée ton compte':'Connecte-toi'}</h2></div></div>
+ <div class="devTabs"><button type="button" class="${nw?'on':''}" data-am="new">Créer un compte</button><button type="button" class="${nw?'':'on'}" data-am="in">J’ai déjà un compte</button></div>
+ <form id="aForm" style="display:grid;gap:12px" autocomplete="on">
+ <label class="fldw">Email<input class="fld" id="aEm" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required placeholder="toi@exemple.fr"></label>
+ <label class="fldw">Mot de passe<span class="pwrap"><input class="fld" id="aPwd" type="password" autocomplete="${nw?'new-password':'current-password'}" minlength="8" required placeholder="${nw?'8 caractères minimum':''}"><button type="button" id="aEye">Afficher</button></span></label>
+ ${nw?'<label class="chk"><input type="checkbox" id="aOk" required><span>J’accepte les <a href="/site/cgu.html" target="_blank" style="text-decoration:underline;color:inherit">conditions d’utilisation</a> et la <a href="/site/confidentialite.html" target="_blank" style="text-decoration:underline;color:inherit">politique de confidentialité</a>.</span></label>':''}
+ <p class="aerr" id="aErr" role="alert"></p>
+ <button class="btn" type="submit" id="aGo">${nw?'Créer mon compte':'Me connecter'}</button></form>
+ ${nw?'':'<p class="muted" style="font-size:13px;font-weight:700;text-align:center">Mot de passe oublié ? <a href="/site/mentions-legales.html#contact" target="_blank" style="text-decoration:underline;color:inherit">Écris-nous</a>, on t’aide à le retrouver.</p>'}`);
+ $('sheetIn').querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>accSheet(b.dataset.am,why));
+ $('aEye').onclick=()=>{const i=$('aPwd');i.type=i.type==='password'?'text':'password';$('aEye').textContent=i.type==='password'?'Afficher':'Masquer'};
+ $('aForm').onsubmit=async e=>{e.preventDefault();const em=$('aEm').value.trim(),pw=$('aPwd').value;$('aErr').textContent='';
+  if(nw&&!$('aOk').checked){$('aErr').textContent='Coche la case pour continuer';return}
+  $('aGo').disabled=true;$('aGo').textContent='Un instant…';
+  try{const d=await apiF(nw?'/api/signup':'/api/login',{method:'POST',body:{email:em,password:pw}});ACC.me=d.me;ACC.payOn=d.me.payOn;
+   if(nw){await pushNow();closeSheet();toast('Compte créé ! Tes données sont sauvegardées')}
+   else if(d.hasData&&hasLocalData()&&d.updated!==ACC.synced){const st=await apiF('/api/state');closeSheet();setTimeout(()=>conflictSheet(st),80)}
+   else if(d.hasData){const st=await apiF('/api/state');applyServer(st.data,st.updated);closeSheet();toast('Tes données sont de retour !')}
+   else{await pushNow();closeSheet();toast('Connectée ! Tes données sont sauvegardées')}
+   renderAcc()}
+  catch(x){$('aErr').textContent=x.message;$('aGo').disabled=false;$('aGo').textContent=nw?'Créer mon compte':'Me connecter'}};
+ setTimeout(()=>$('aEm')&&$('aEm').focus(),200)}
+function pwSheet(){openSheet(`<h2 style="font-weight:600;font-size:26px">Changer le mot de passe</h2><form id="pwF" style="display:grid;gap:12px"><label class="fldw">Mot de passe actuel<input class="fld" id="pw0" type="password" autocomplete="current-password" required></label><label class="fldw">Nouveau mot de passe<input class="fld" id="pw1" type="password" autocomplete="new-password" minlength="8" required placeholder="8 caractères minimum"></label><p class="aerr" id="pwE" role="alert"></p><button class="btn" type="submit">Enregistrer</button></form>`);
+ $('pwF').onsubmit=async e=>{e.preventDefault();try{await apiF('/api/password',{method:'POST',body:{password:$('pw0').value,newPassword:$('pw1').value}});closeSheet();toast('Mot de passe changé')}catch(x){$('pwE').textContent=x.message}}}
+function delSheet(){openSheet(`<h2 style="font-weight:600;font-size:26px">Supprimer mon compte</h2><p style="font-size:15px">Ton compte et ta sauvegarde en ligne seront effacés pour de bon. Les données restent sur ce téléphone.</p><form id="dF" style="display:grid;gap:12px"><label class="fldw">Ton mot de passe pour confirmer<input class="fld" id="d0" type="password" autocomplete="current-password" required></label><p class="aerr" id="dE" role="alert"></p><button class="btn" type="submit" style="background:var(--rose)">Supprimer définitivement</button><button class="btn alt" type="button" onclick="closeSheet()">Annuler</button></form>`);
+ $('dF').onsubmit=async e=>{e.preventDefault();try{await apiF('/api/account',{method:'POST',body:{action:'delete',password:$('d0').value}});ACC.me=null;localStorage.removeItem('cm-synced');ACC.synced=0;closeSheet();renderAcc();toast('Compte supprimé')}catch(x){$('dE').textContent=x.message}}}
+function paywallSheet(t){let pl='year';const why=t==='collection'?'Ta collection de cartes et le carnet des p’tits sont dans Premium.':'Les recettes de Monee et la liste automatique sont dans Premium.';
+ const draw=()=>{openSheet(`<div style="display:flex;align-items:center;gap:12px"><img src="${IMGS.duo||IMGS.face}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;background:#FBEFD9"><div><p class="muted" style="font-size:13px;font-weight:800">${why}</p><h2 style="font-weight:600;font-size:26px;line-height:1.1">Cozee & Monee Premium</h2></div></div>
+ <ul class="feat"><li>Les recettes de Monee et la liste de courses qui se fait toute seule</li><li>Des repas complets avec ce qu’il y a dans ton placard</li><li>Recettes bébé, pitchoun et enfants avec les conseils de Monee</li><li>Ta collection de cartes recettes</li><li>Le carnet des p’tits et ses coloriages</li></ul>
+ <div class="plans"><button type="button" class="plan ${pl==='month'?'on':''}" data-pl="month"><small>Mensuel</small><b>4,99 €</b><small>par mois</small></button><button type="button" class="plan ${pl==='year'?'on':''}" data-pl="year"><small>Annuel · 2 mois offerts</small><b>39,99 €</b><small>soit 3,33 € par mois</small></button></div>
+ <button class="btn" type="button" id="pwGo">${ACC.me?'Continuer':'Essayer 7 jours gratuits'}</button>
+ <p class="muted" style="font-size:12px;font-weight:700;text-align:center">Sans engagement, résiliable à tout moment. Le budget en cases, tes listes et ton arbre restent gratuits.</p>`);
+  $('sheetIn').querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{pl=b.dataset.pl;draw()});
+  $('pwGo').onclick=()=>{if(!ACC.me){accSheet('new','Crée ton compte : 7 jours de Premium offerts');return}if(PAY[pl]){location.href=PAY[pl]+(PAY[pl].includes('?')?'&':'?')+'prefilled_email='+encodeURIComponent(ACC.me.email)}else toast('Le paiement arrive très bientôt !')}};
+ draw()}
+function renderAcc(){const box=$('accBox');if(!box)return;let hide=false;try{hide=localStorage.getItem('cm-acc-hide')==='1'}catch(_){}
+ if(!ACC.api||ACC.me||hide||!hasLocalData()||($('instBox')&&$('instBox').innerHTML.trim())){box.innerHTML='';return}
+ box.innerHTML=`<div class="card accCard"><img src="${IMGS.pface||IMGS.face}" alt=""><b>Ne perds pas tes noisettes</b><p class="muted" style="font-size:13px;font-weight:700;line-height:1.35">Crée ton compte gratuit : tout est sauvegardé, même si tu changes de téléphone.</p><div class="acts"><button class="btn" type="button" id="accGo">Créer mon compte</button><button class="btn alt" type="button" id="accLater" style="max-width:130px">Plus tard</button></div></div>`;
+ $('accGo').onclick=()=>accSheet('new');$('accLater').onclick=()=>{try{localStorage.setItem('cm-acc-hide','1')}catch(_){}renderAcc();toast('Tu le retrouves dans les Réglages')}}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const go=f=>{closeSheet();setTimeout(f,60)};
+ if(b.id==='aNew')go(()=>accSheet('new'));else if(b.id==='aIn')go(()=>accSheet('in'));else if(b.id==='aPw')go(pwSheet);else if(b.id==='aDel')go(delSheet);else if(b.id==='aPrem')go(()=>paywallSheet());
+ else if(b.id==='aSync'){pushNow().then(()=>toast('Sauvegardé !'))}
+ else if(b.id==='aOut'){apiF('/api/logout',{method:'POST',body:{}}).catch(()=>{}).finally(()=>{ACC.me=null;localStorage.removeItem('cm-synced');ACC.synced=0;closeSheet();renderAcc();toast('Déconnectée. Tes données restent sur ce téléphone')})}});
+(async()=>{try{const d=await apiF('/api/me');ACC.api=true;ACC.me=d.me;ACC.payOn=d.me?d.me.payOn:!!d.payOn;renderAcc();if(ACC.me)await pullOrPush()}catch(_){ACC.api=false}})();
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 

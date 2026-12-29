@@ -1,0 +1,131 @@
+// Cozee & Monee — API comptes + sauvegarde. Les fichiers de /public sont servis tels quels.
+const DAY = 86400000, YEAR = 365 * DAY, MAX_STATE = 8 * 1024 * 1024;
+const enc = new TextEncoder();
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+const rand = n => { const a = new Uint8Array(n); crypto.getRandomValues(a); return a; };
+const sha = async s => hex(await crypto.subtle.digest('SHA-256', enc.encode(s)));
+
+async function hashPass(pw, saltB64) {
+  const salt = Uint8Array.from(atob(saltB64), c => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  return b64(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 100000 }, key, 256));
+}
+function same(a, b) { if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; }
+
+const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers } });
+const err = (msg, status = 400) => json({ error: msg }, status);
+const cookie = (tok, age) => `cm_s=${tok}; Path=/api; HttpOnly; Secure; SameSite=Lax; Max-Age=${age}`;
+
+function premiumOf(u, env) {
+  const now = Date.now(), payOn = env.PAY_ON === 'true';
+  const paid = u.plan !== 'free' && u.plan_end > now, trial = u.trial_end > now;
+  return { premium: !payOn || paid || trial, paid, trial: !paid && trial, trialEnd: u.trial_end, plan: u.plan, planEnd: u.plan_end, payOn };
+}
+const me = (u, env) => ({ email: u.email, created: u.created, ...premiumOf(u, env) });
+
+async function newSession(env, uid) {
+  const tok = b64(rand(32)).replace(/[+/=]/g, c => ({ '+': '-', '/': '_', '=': '' })[c]);
+  const now = Date.now();
+  await env.DB.prepare('INSERT INTO sessions (token_hash,user_id,created,expires) VALUES (?,?,?,?)').bind(await sha(tok), uid, now, now + YEAR).run();
+  return tok;
+}
+async function currentUser(req, env) {
+  const m = (req.headers.get('cookie') || '').match(/(?:^|;\s*)cm_s=([^;]+)/);
+  if (!m) return null;
+  const th = await sha(m[1]);
+  const row = await env.DB.prepare('SELECT u.*, s.token_hash AS th, s.expires AS sexp FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=?').bind(th).first();
+  if (!row || row.sexp < Date.now()) return null;
+  return row;
+}
+async function limited(env, key, max = 8, win = 15 * 60000) {
+  const now = Date.now(), r = await env.DB.prepare('SELECT n, first FROM attempts WHERE key=?').bind(key).first();
+  if (!r || now - r.first > win) { await env.DB.prepare('INSERT OR REPLACE INTO attempts (key,n,first) VALUES (?,?,?)').bind(key, 1, now).run(); return false; }
+  if (r.n >= max) return true;
+  await env.DB.prepare('UPDATE attempts SET n=n+1 WHERE key=?').bind(key).run(); return false;
+}
+const cleanEmail = e => String(e || '').trim().toLowerCase();
+const okEmail = e => /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(e) && e.length <= 254;
+
+async function api(req, env, url) {
+  const p = url.pathname, method = req.method;
+  if (method !== 'GET' && method !== 'HEAD') {
+    const origin = req.headers.get('origin');
+    if (origin && new URL(origin).host !== url.host) return err('Origine refusée', 403);
+    if (!(req.headers.get('content-type') || '').includes('application/json')) return err('Format invalide', 415);
+  }
+  const body = method === 'POST' || method === 'PUT' ? await req.json().catch(() => ({})) : {};
+  const ip = req.headers.get('cf-connecting-ip') || 'x';
+
+  if (p === '/api/signup' && method === 'POST') {
+    const email = cleanEmail(body.email), pw = String(body.password || '');
+    if (!okEmail(email)) return err('Adresse email invalide');
+    if (pw.length < 8) return err('Le mot de passe doit faire au moins 8 caractères');
+    if (await limited(env, 'signup:' + ip, 10, 3600000)) return err('Trop d’essais, réessaie dans une heure', 429);
+    if (await env.DB.prepare('SELECT 1 FROM users WHERE email=?').bind(email).first()) return err('Un compte existe déjà avec cet email. Connecte-toi.', 409);
+    const salt = b64(rand(16)), id = crypto.randomUUID(), now = Date.now();
+    await env.DB.prepare('INSERT INTO users (id,email,pass,salt,created,trial_end) VALUES (?,?,?,?,?,?)').bind(id, email, await hashPass(pw, salt), salt, now, now + (+env.TRIAL_DAYS || 7) * DAY).run();
+    const tok = await newSession(env, id);
+    const u = await env.DB.prepare('SELECT * FROM users WHERE id=?').bind(id).first();
+    return json({ me: me(u, env), hasData: false }, 200, { 'set-cookie': cookie(tok, YEAR / 1000) });
+  }
+  if (p === '/api/login' && method === 'POST') {
+    const email = cleanEmail(body.email), pw = String(body.password || '');
+    if (await limited(env, 'login:' + email) || await limited(env, 'loginip:' + ip, 30)) return err('Trop d’essais. Réessaie dans 15 minutes.', 429);
+    const u = await env.DB.prepare('SELECT * FROM users WHERE email=?').bind(email).first();
+    const h = u ? await hashPass(pw, u.salt) : await hashPass(pw, 'AAAAAAAAAAAAAAAAAAAAAA==');
+    if (!u || !same(h, u.pass)) return err('Email ou mot de passe incorrect', 401);
+    await env.DB.prepare('DELETE FROM attempts WHERE key=?').bind('login:' + email).run();
+    const tok = await newSession(env, u.id);
+    const meta = await env.DATA.getWithMetadata('s:' + u.id, { type: 'text' });
+    return json({ me: me(u, env), hasData: !!meta.value, updated: meta.metadata?.updated || 0 }, 200, { 'set-cookie': cookie(tok, YEAR / 1000) });
+  }
+  if (p === '/api/logout' && method === 'POST') {
+    const m = (req.headers.get('cookie') || '').match(/(?:^|;\s*)cm_s=([^;]+)/);
+    if (m) await env.DB.prepare('DELETE FROM sessions WHERE token_hash=?').bind(await sha(m[1])).run();
+    return json({ ok: true }, 200, { 'set-cookie': cookie('', 0) });
+  }
+
+  const u = await currentUser(req, env);
+  if (p === '/api/me' && method === 'GET') return u ? json({ me: me(u, env) }) : json({ me: null, payOn: env.PAY_ON === 'true' });
+  if (!u) return err('Connecte-toi d’abord', 401);
+
+  if (p === '/api/state' && method === 'GET') {
+    const r = await env.DATA.getWithMetadata('s:' + u.id, { type: 'text' });
+    return json({ data: r.value ? JSON.parse(r.value) : null, updated: r.metadata?.updated || 0 });
+  }
+  if (p === '/api/state' && method === 'PUT') {
+    const raw = JSON.stringify(body.data ?? null);
+    if (raw.length > MAX_STATE) return err('Données trop lourdes (photos ?)', 413);
+    const updated = Date.now();
+    await env.DATA.put('s:' + u.id, raw, { metadata: { updated } });
+    return json({ ok: true, updated });
+  }
+  if (p === '/api/password' && method === 'POST') {
+    const pw = String(body.newPassword || '');
+    if (pw.length < 8) return err('Le mot de passe doit faire au moins 8 caractères');
+    if (!same(await hashPass(String(body.password || ''), u.salt), u.pass)) return err('Mot de passe actuel incorrect', 401);
+    const salt = b64(rand(16));
+    await env.DB.prepare('UPDATE users SET pass=?, salt=? WHERE id=?').bind(await hashPass(pw, salt), salt, u.id).run();
+    await env.DB.prepare('DELETE FROM sessions WHERE user_id=? AND token_hash<>?').bind(u.id, u.th).run();
+    return json({ ok: true });
+  }
+  if (p === '/api/account' && method === 'POST' && body.action === 'delete') {
+    if (!same(await hashPass(String(body.password || ''), u.salt), u.pass)) return err('Mot de passe incorrect', 401);
+    await env.DATA.delete('s:' + u.id);
+    await env.DB.batch([env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(u.id), env.DB.prepare('DELETE FROM users WHERE id=?').bind(u.id)]);
+    return json({ ok: true }, 200, { 'set-cookie': cookie('', 0) });
+  }
+  return err('Introuvable', 404);
+}
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    if (url.pathname.startsWith('/api/')) {
+      try { return await api(req, env, url); }
+      catch (e) { console.error(e); return err('Oups, petit souci serveur. Réessaie.', 500); }
+    }
+    return env.ASSETS.fetch(req);
+  }
+};
