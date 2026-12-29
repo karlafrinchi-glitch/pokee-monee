@@ -112,7 +112,7 @@ async function api(req, env, url, ctx) {
     const u = await env.DB.prepare('SELECT id FROM users WHERE email=?').bind(email).first();
     if (u) {
       const tok = b64(rand(32)).replace(/[+/=]/g, c => ({ '+': '-', '/': '_', '=': '' })[c]);
-      await env.DB.prepare('DELETE FROM resets WHERE user_id=?').bind(u.id).run();
+      await env.DB.prepare('DELETE FROM resets WHERE expires<?').bind(Date.now()).run();
       await env.DB.prepare('INSERT INTO resets (token_hash,user_id,expires) VALUES (?,?,?)').bind(await sha(tok), u.id, Date.now() + 3600000).run();
       const link = 'https://app.cozeemonee.com/?reset=' + tok;
       const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:0 auto;padding:28px;color:#1C1714;background:#FFFFFF"><p style="font-family:Georgia,serif;font-size:24px;font-weight:bold;margin:0 0 18px">Cozee <span style="color:#D9A441">&amp;</span> Monee</p><p style="font-size:16px;line-height:1.7">Coucou ! Tu as demandé à changer ton mot de passe. Touche le bouton ci-dessous pour en choisir un nouveau. Le lien marche pendant 1 heure.</p><p style="margin:26px 0"><a href="${link}" style="background:#8A5A14;color:#FFFFFF;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:999px;display:inline-block">Choisir un mot de passe</a></p><p style="font-size:13px;line-height:1.6;color:#6B5E52">Ce n’est pas toi ? Ignore cet email, ton mot de passe ne change pas.</p><p style="font-size:12px;color:#6B5E52;margin-top:26px">Cozee &amp; Monee · Miramas, France</p></div>`;
