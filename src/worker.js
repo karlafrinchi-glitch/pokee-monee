@@ -104,6 +104,38 @@ async function api(req, env, url, ctx) {
     const meta = await env.DATA.getWithMetadata('s:' + u.id, { type: 'text' });
     return json({ me: me(u, env), hasData: !!meta.value, updated: meta.metadata?.updated || 0 }, 200, { 'set-cookie': cookie(tok, YEAR / 1000) });
   }
+  if (p === '/api/forgot' && method === 'POST') {
+    const email = cleanEmail(body.email);
+    if (!okEmail(email)) return err('Adresse email invalide');
+    if (await limited(env, 'forgot:' + email, 3, 3600000) || await limited(env, 'forgotip:' + ip, 10, 3600000)) return err('Trop de demandes. Réessaie dans une heure.', 429);
+    if (!env.BREVO_KEY) return err('Envoi impossible pour le moment. Écris à bonjour@cozeemonee.com', 503);
+    const u = await env.DB.prepare('SELECT id FROM users WHERE email=?').bind(email).first();
+    if (u) {
+      const tok = b64(rand(32)).replace(/[+/=]/g, c => ({ '+': '-', '/': '_', '=': '' })[c]);
+      await env.DB.prepare('DELETE FROM resets WHERE user_id=?').bind(u.id).run();
+      await env.DB.prepare('INSERT INTO resets (token_hash,user_id,expires) VALUES (?,?,?)').bind(await sha(tok), u.id, Date.now() + 3600000).run();
+      const link = 'https://app.cozeemonee.com/#reset=' + tok;
+      const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:0 auto;padding:28px;color:#1C1714;background:#FFFFFF"><p style="font-family:Georgia,serif;font-size:24px;font-weight:bold;margin:0 0 18px">Cozee <span style="color:#D9A441">&amp;</span> Monee</p><p style="font-size:16px;line-height:1.7">Coucou ! Tu as demandé à changer ton mot de passe. Touche le bouton ci-dessous pour en choisir un nouveau. Le lien marche pendant 1 heure.</p><p style="margin:26px 0"><a href="${link}" style="background:#8A5A14;color:#FFFFFF;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:999px;display:inline-block">Choisir un mot de passe</a></p><p style="font-size:13px;line-height:1.6;color:#6B5E52">Ce n’est pas toi ? Ignore cet email, ton mot de passe ne change pas.</p><p style="font-size:12px;color:#6B5E52;margin-top:26px">Cozee &amp; Monee · Miramas, France</p></div>`;
+      ctx.waitUntil(brevo(env, 'POST', '/smtp/email', { sender: { name: 'Cozee & Monee', email: 'bonjour@cozeemonee.com' }, to: [{ email }], subject: 'Ton nouveau mot de passe Cozee & Monee', htmlContent: html, tags: ['reset'] }));
+    }
+    return json({ ok: true });
+  }
+  if (p === '/api/reset' && method === 'POST') {
+    const tok = String(body.token || ''), pw = String(body.password || '');
+    if (pw.length < 8) return err('Le mot de passe doit faire au moins 8 caractères');
+    if (await limited(env, 'reset:' + ip, 10, 3600000)) return err('Trop d’essais, réessaie plus tard', 429);
+    const th = await sha(tok), r = await env.DB.prepare('SELECT * FROM resets WHERE token_hash=?').bind(th).first();
+    if (!tok || !r || r.expires < Date.now()) return err('Ce lien a expiré. Redemande un email depuis « Mot de passe oublié ».', 400);
+    const salt = b64(rand(16));
+    await env.DB.batch([
+      env.DB.prepare('UPDATE users SET pass=?, salt=? WHERE id=?').bind(await hashPass(pw, salt), salt, r.user_id),
+      env.DB.prepare('DELETE FROM resets WHERE user_id=?').bind(r.user_id),
+      env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(r.user_id)]);
+    const u = await env.DB.prepare('SELECT * FROM users WHERE id=?').bind(r.user_id).first();
+    const s2 = await newSession(env, u.id);
+    const meta = await env.DATA.getWithMetadata('s:' + u.id, { type: 'text' });
+    return json({ me: me(u, env), hasData: !!meta.value, updated: meta.metadata?.updated || 0 }, 200, { 'set-cookie': cookie(s2, YEAR / 1000) });
+  }
   if (p === '/api/newsletter' && method === 'POST') {
     const email = cleanEmail(body.email);
     if (!okEmail(email)) return err('Adresse email invalide');
