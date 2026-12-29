@@ -277,7 +277,7 @@ html.noAnim #splash .leafp,html.noAnim #splash .fall{display:none}
 .devTabs button{padding:8px 12px;border-radius:12px;background:#F6EEDF;font:800 13px Nunito,sans-serif;color:#8A5A14}
 .devTabs button.on{background:var(--ink);color:#FFF8EE}
 </style>
-<style id="qaddCss">.qadd{display:flex;gap:8px;margin-top:-6px}.qadd .fld{flex:1;min-width:0;height:52px;font-size:16px}.qbtn{flex:none;width:52px;height:52px;border-radius:16px;background:var(--ink);color:#FFF8EE;display:grid;place-items:center}.qbtn:active{transform:scale(.95)}</style>
+<style id="qaddCss">.qadd{display:flex;flex-wrap:wrap;gap:8px;margin-top:-6px;padding:12px;border-radius:20px;background:var(--hpale);box-shadow:inset 0 0 0 2px #F2C877}.qlbl{flex-basis:100%;font:800 14px Nunito,sans-serif;color:#8A5A14;padding-left:2px}.qadd .fld{background:#fff}.qadd .fld{flex:1;min-width:0;height:52px;font-size:16px}.qbtn{flex:none;width:52px;height:52px;border-radius:16px;background:var(--ink);color:#FFF8EE;display:grid;place-items:center}.qbtn:active{transform:scale(.95)}</style>
 </head>
 <body>
 
@@ -406,16 +406,16 @@ html.noAnim #splash .leafp,html.noAnim #splash .fall{display:none}
   <div id="grid" aria-hidden="true"></div>
   <div class="lg muted"><span><b style="background:var(--honey)"></b>Cochées</span><span><b style="background:#B9771A"></b>Dernier article</span><span><b style="background:#F1EBE1"></b>Libres</span></div>
  </div>
+ <div class="secH"><h2>Ma liste</h2><div style="display:flex;align-items:center;gap:12px"><p class="muted" style="font-size:14px;font-weight:700" id="listCount"></p><button class="link" id="clearList" style="font-size:14px;color:var(--rose);padding:6px 0" hidden>Tout effacer</button></div></div>
+ <form id="qadd" class="qadd" autocomplete="off"><span class="qlbl">Ajoute tes articles ici</span><input id="qaddIn" class="fld" list="qaddDl" enterkeyhint="done" placeholder="Ajoute un article : lait, pain, œufs…" aria-label="Ajouter un article à la liste"><button class="qbtn" type="submit" aria-label="Ajouter"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><datalist id="qaddDl"></datalist></form>
+ <div class="card" id="items" style="margin-top:-6px;overflow:hidden"></div>
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><button class="link" id="plan">+ Ajouter un article à la liste</button><button class="link" id="extra">+ Article hors liste</button><button class="link" id="finish" style="color:var(--rose)">Terminer les courses</button></div>
  <div id="reward" style="border-radius:20px;background:var(--spale);padding:12px 14px;display:flex;align-items:center;gap:12px">
   <span style="width:44px;height:44px;border-radius:14px;background:#fff;display:grid;place-items:center;flex:none" class="acorn28"></span>
   <div><p style="font-weight:800;font-size:15px" id="rw1"></p><p style="font-size:13px;color:#4C6B3D" id="rw2"></p></div>
  </div>
  <div class="card tip" style="grid-template-columns:56px minmax(0,1fr);column-gap:12px;align-items:center"><img data-img="pface" alt="" style="grid-row:span 2;-webkit-mask-image:radial-gradient(circle,#000 60%,transparent 72%);mask-image:radial-gradient(circle,#000 60%,transparent 72%);width:56px;height:56px;border-radius:50%;object-fit:cover"><p class="tipH"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/></svg>Le conseil de Cozee</p><p id="bearTip"></p></div>
  <button class="btn" id="saisir">Saisir un prix</button>
- <div class="secH"><h2>Ma liste</h2><div style="display:flex;align-items:center;gap:12px"><p class="muted" style="font-size:14px;font-weight:700" id="listCount"></p><button class="link" id="clearList" style="font-size:14px;color:var(--rose);padding:6px 0" hidden>Tout effacer</button></div></div>
- <form id="qadd" class="qadd" autocomplete="off"><input id="qaddIn" class="fld" list="qaddDl" enterkeyhint="done" placeholder="Ajoute un article : lait, pain, œufs…" aria-label="Ajouter un article à la liste"><button class="qbtn" type="submit" aria-label="Ajouter"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><datalist id="qaddDl"></datalist></form>
- <div class="card" id="items" style="margin-top:-6px;overflow:hidden"></div>
- <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><button class="link" id="plan">+ Ajouter un article à la liste</button><button class="link" id="extra">+ Article hors liste</button><button class="link" id="finish" style="color:var(--rose)">Terminer les courses</button></div>
 </section>
 
 <style>
@@ -592,7 +592,7 @@ let popFrom=-1;
 function renderCourses(){
  const u=used(),b=S.budget,left=b-u,r=b?u/b:0;
  $('left').textContent=Math.abs(left);$('leftLbl').textContent=left>=0?(Math.abs(left)>1?'cases restantes':'case restante'):'cases en trop';$('surTxt').innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16Z"/></svg> Modifier';$('budLine').textContent=`${curL().name} · budget ${cs(b)}`;
- $('listTabs').innerHTML=S.lists.map(l=>{const on=l.id===S.cur,bb=on?S.budget:l.budget;return `<button data-list="${l.id}" aria-pressed="${on}" style="flex:none;height:42px;padding:0 14px;border-radius:14px;font-weight:800;font-size:14px;background:${on?'var(--ink)':'#fff'};color:${on?'#FFF8EE':'var(--ink)'};box-shadow:inset 0 0 0 1.5px ${on?'var(--ink)':'var(--line)'}">${esc(l.name)} <span style="opacity:.7;font-weight:700">· ${bb}</span></button>`}).join('')+`<button id="newList" style="flex:none;height:42px;padding:0 14px;border-radius:14px;font-weight:800;font-size:14px;background:var(--hpale);color:#8A5A14">+ Nouvelle liste</button>`;
+ $('listTabs').innerHTML=S.lists.map(l=>{const on=l.id===S.cur,bb=on?S.budget:l.budget;return `<button data-list="${l.id}" aria-pressed="${on}" style="flex:none;height:42px;padding:0 14px;border-radius:14px;font-weight:800;font-size:14px;background:${on?'var(--ink)':'#fff'};color:${on?'#FFF8EE':'var(--ink)'};box-shadow:inset 0 0 0 1.5px ${on?'var(--ink)':'var(--line)'}">${esc(l.name)} <span style="opacity:.7;font-weight:700">· ${bb}</span></button>`}).join('')+`<button id="goAdd" type="button" style="order:-1;flex:none;height:42px;padding:0 14px;border-radius:14px;font-weight:800;font-size:14px;background:var(--honey);color:#fff">+ Ajouter des articles</button>`+`<button id="newList" style="flex:none;height:42px;padding:0 14px;border-radius:14px;font-weight:800;font-size:14px;background:var(--hpale);color:#8A5A14">+ Nouvelle liste</button>`;
  const lastItem=S.list[S.last],lc=lastItem&&lastItem.done?lastItem.c:0,tot=Math.max(b,u);let g='';
  for(let k=0;k<tot;k++){const cl=k>=b&&k<u?'o':k>=u-lc&&k<u?'l':k<u?'f':'';g+=`<i class="${cl}${popFrom>=0&&k>=popFrom&&k<u?' pop':''}"></i>`}
  $('grid').innerHTML=g;popFrom=-1;
@@ -1081,6 +1081,8 @@ document.addEventListener('submit',e=>{if(e.target.id!=='qadd')return;e.preventD
  for(const n of names){if(S.list.some(i=>norm(i.n)===norm(n)&&!i.done))continue;S.list.push({n,e:LP(n),q:'',done:false,c:0,manual:true});added.push(n)}
  inp.value='';all();setTimeout(()=>{const i2=$('qaddIn');i2&&i2.focus()},30);
  toast(added.length?(added.length>1?`${added.length} articles ajoutés`:`${added[0]} ajouté`):'Déjà dans ta liste')});
+
+document.addEventListener('click',e=>{if(!e.target.closest('#goAdd'))return;const f=$('qadd');f.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('qaddIn').focus(),350)});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 
