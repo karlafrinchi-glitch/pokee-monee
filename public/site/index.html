@@ -118,6 +118,12 @@ footer nav a{font-size:14px}
 @keyframes fall{0%{opacity:0;transform:translate(0,0) rotate(0)}8%{opacity:.75}50%{transform:translate(20px,55vh) rotate(180deg)}92%{opacity:.75}100%{opacity:0;transform:translate(-10px,112vh) rotate(360deg)}}
 header{z-index:20}footer{position:relative}
 @media (prefers-reduced-motion:reduce){#leaves{display:none}.hero .art img{animation:none}}
+.wl{background:#fff;border-radius:32px;padding:34px;display:grid;grid-template-columns:1.1fr 1fr;gap:26px;align-items:center;box-shadow:inset 0 0 0 1.5px var(--line)}
+#wlForm{display:grid;grid-template-columns:1fr auto;gap:10px}
+#wlEmail{min-height:52px;border-radius:16px;border:1.5px solid var(--line);padding:0 16px;font:600 17px Nunito,sans-serif;background:#FFFDF8;min-width:0}
+.wlchk{grid-column:1/-1;display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--soft);line-height:1.4}.wlchk input{width:18px;height:18px;flex:none;margin-top:1px}
+#wlMsg{grid-column:1/-1;font-weight:700;font-size:14px;min-height:0;margin:0}
+@media (max-width:720px){.wl{grid-template-columns:1fr;padding:24px}#wlForm{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -201,6 +207,18 @@ header{z-index:20}footer{position:relative}
  </div>
 </div></section>
 
+<section id="lancement"><div class="wrap">
+ <div class="wl">
+  <div><p class="kicker">Lancement</p><h2 style="font-size:clamp(30px,4vw,42px)">Sois prévenue en premier</h2><p style="color:var(--soft);margin-top:8px">Les intercalaires de la cabane et l’appli Premium arrivent très bientôt. Laisse ton email : on te prévient le jour J, avec des astuces budget en attendant.</p></div>
+  <form id="wlForm" novalidate>
+   <input type="email" id="wlEmail" required autocomplete="email" placeholder="toi@exemple.fr" aria-label="Ton email">
+   <button class="btn dark" type="submit" id="wlBtn">Me prévenir</button>
+   <label class="wlchk"><input type="checkbox" id="wlOk"> J’accepte de recevoir les emails de Cozee &amp; Monee (nouveautés, astuces). Désinscription en un clic. <a href="/site/confidentialite.html">Confidentialité</a></label>
+   <p id="wlMsg" role="status"></p>
+  </form>
+ </div>
+</div></section>
+
 <section><div class="wrap band">
  <img src="img/sq.webp" alt="">
  <div><h2 style="font-size:clamp(30px,4vw,42px)">Suis l’aventure de la cabane</h2><p style="color:var(--soft);margin:10px 0 18px">Nouvelles pièces et astuces budget : retrouve Cozee et Monee sur TikTok.</p><a class="btn dark soon" href="#" aria-disabled="true">Bientôt sur TikTok</a></div>
@@ -209,7 +227,7 @@ header{z-index:20}footer{position:relative}
 
 <footer><div class="wrap">
  <a class="logo" href="#top">Cozee <em>&amp;</em> Monee</a>
- <nav aria-label="Liens"><a href="#boutique">Boutique</a><a href="#appli">L’appli</a><a href="#ptits">Pour les p’tits</a><a href="/site/mentions-legales.html">Mentions légales</a><a href="/site/cgu.html">Conditions d’utilisation</a><a href="/site/confidentialite.html">Confidentialité</a></nav>
+ <nav aria-label="Liens"><a href="#boutique">Boutique</a><a href="#appli">L’appli</a><a href="#ptits">Pour les p’tits</a><a href="#lancement">Être prévenue</a><a href="/site/mentions-legales.html">Mentions légales</a><a href="/site/cgu.html">Conditions d’utilisation</a><a href="/site/confidentialite.html">Confidentialité</a></nav>
  <p>© 2026 Cozee &amp; Monee · Illustrations créées avec Adobe Firefly</p>
 </div></footer>
 
@@ -222,6 +240,15 @@ document.getElementById('rooms').innerHTML=ROOMS.map(([id,n,v,img],i)=>`<div cla
 document.querySelectorAll('[data-buy]').forEach(a=>{const u=PAYHIP[a.dataset.buy];if(u){a.href=u;a.classList.remove('soon');a.removeAttribute('aria-disabled');a.textContent='Acheter'}});
 document.addEventListener('click',e=>{const a=e.target.closest('.soon,.soonlink');if(a)e.preventDefault()});
 (()=>{const L=document.getElementById('leaves'),C=['#D9824B','#C9A24A','#B7793C','#8FA876','#E0A85E'];for(let k=0;k<9;k++){const e=document.createElement('i'),d=14+Math.random()*10;e.innerHTML=`<svg viewBox="0 0 20 20"><path d="M10 1C15 5 16 12 10 19 4 12 5 5 10 1Z" fill="${C[k%5]}"/></svg>`;e.style.left=(3+Math.random()*94)+'%';e.style.animationDuration=d+'s';e.style.animationDelay=(-Math.random()*d)+'s';L.append(e)}})();
+</script>
+<script>
+document.getElementById('wlForm').addEventListener('submit',async e=>{e.preventDefault();const m=document.getElementById('wlMsg'),b=document.getElementById('wlBtn'),em=document.getElementById('wlEmail').value.trim();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){m.textContent='Vérifie ton adresse email';m.style.color='var(--rose)';return}
+ if(!document.getElementById('wlOk').checked){m.textContent='Coche la case pour recevoir nos emails';m.style.color='var(--rose)';return}
+ b.disabled=true;m.textContent='';
+ try{const r=await fetch('/api/newsletter',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:em,consent:true,source:'site'})});const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||'Inscription impossible pour le moment');m.textContent='C’est noté ! Cozee et Monee te préviennent dès le lancement.';m.style.color='var(--sage)';e.target.reset()}
+ catch(x){m.textContent=x.message;m.style.color='var(--rose)'}finally{b.disabled=false}});
 </script>
 </body>
 </html>

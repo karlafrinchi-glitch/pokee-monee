@@ -22,7 +22,29 @@ function premiumOf(u, env) {
   const paid = u.plan !== 'free' && u.plan_end > now, trial = u.trial_end > now;
   return { premium: !payOn || paid || trial, paid, trial: !paid && trial, trialEnd: u.trial_end, plan: u.plan, planEnd: u.plan_end, payOn };
 }
-const me = (u, env) => ({ email: u.email, created: u.created, ...premiumOf(u, env) });
+const me = (u, env) => ({ email: u.email, created: u.created, news: !!u.news, ...premiumOf(u, env) });
+
+// ---- Brevo (emails) : actif seulement si le secret BREVO_KEY et les ids de listes sont posés ----
+const brevoOn = env => !!(env.BREVO_KEY && env.BREVO_LIST_ACCOUNTS);
+async function brevo(env, method, path, body) {
+  if (!env.BREVO_KEY) return null;
+  const r = await fetch('https://api.brevo.com/v3' + path, { method, headers: { 'api-key': env.BREVO_KEY, 'content-type': 'application/json', accept: 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  if (!r.ok && r.status !== 404) console.error('brevo', method, path, r.status, await r.text().catch(() => ''));
+  return r;
+}
+function brevoUpsert(env, email, news, source) {
+  if (!brevoOn(env)) return Promise.resolve();
+  const lists = [+env.BREVO_LIST_ACCOUNTS];
+  if (news && env.BREVO_LIST_NEWS) lists.push(+env.BREVO_LIST_NEWS);
+  const body = { email, updateEnabled: true, listIds: lists, attributes: { SOURCE: source } };
+  if (!news && env.BREVO_LIST_NEWS) body.unlinkListIds = [+env.BREVO_LIST_NEWS];
+  return brevo(env, 'POST', '/contacts', body);
+}
+function brevoNews(env, email, on, source) {
+  if (!env.BREVO_KEY || !env.BREVO_LIST_NEWS) return Promise.resolve();
+  if (on) return brevo(env, 'POST', '/contacts', { email, updateEnabled: true, listIds: [+env.BREVO_LIST_NEWS], attributes: { SOURCE: source } });
+  return brevo(env, 'POST', `/contacts/lists/${+env.BREVO_LIST_NEWS}/contacts/remove`, { emails: [email] });
+}
 
 async function newSession(env, uid) {
   const tok = b64(rand(32)).replace(/[+/=]/g, c => ({ '+': '-', '/': '_', '=': '' })[c]);
@@ -47,7 +69,7 @@ async function limited(env, key, max = 8, win = 15 * 60000) {
 const cleanEmail = e => String(e || '').trim().toLowerCase();
 const okEmail = e => /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(e) && e.length <= 254;
 
-async function api(req, env, url) {
+async function api(req, env, url, ctx) {
   const p = url.pathname, method = req.method;
   if (method !== 'GET' && method !== 'HEAD') {
     const origin = req.headers.get('origin');
@@ -64,7 +86,9 @@ async function api(req, env, url) {
     if (await limited(env, 'signup:' + ip, 10, 3600000)) return err('Trop d’essais, réessaie dans une heure', 429);
     if (await env.DB.prepare('SELECT 1 FROM users WHERE email=?').bind(email).first()) return err('Un compte existe déjà avec cet email. Connecte-toi.', 409);
     const salt = b64(rand(16)), id = crypto.randomUUID(), now = Date.now();
-    await env.DB.prepare('INSERT INTO users (id,email,pass,salt,created,trial_end) VALUES (?,?,?,?,?,?)').bind(id, email, await hashPass(pw, salt), salt, now, now + (+env.TRIAL_DAYS || 7) * DAY).run();
+    const news = body.news === true ? 1 : 0;
+    await env.DB.prepare('INSERT INTO users (id,email,pass,salt,created,trial_end,news) VALUES (?,?,?,?,?,?,?)').bind(id, email, await hashPass(pw, salt), salt, now, now + (+env.TRIAL_DAYS || 7) * DAY, news).run();
+    ctx.waitUntil(brevoUpsert(env, email, news, 'appli'));
     const tok = await newSession(env, id);
     const u = await env.DB.prepare('SELECT * FROM users WHERE id=?').bind(id).first();
     return json({ me: me(u, env), hasData: false }, 200, { 'set-cookie': cookie(tok, YEAR / 1000) });
@@ -79,6 +103,16 @@ async function api(req, env, url) {
     const tok = await newSession(env, u.id);
     const meta = await env.DATA.getWithMetadata('s:' + u.id, { type: 'text' });
     return json({ me: me(u, env), hasData: !!meta.value, updated: meta.metadata?.updated || 0 }, 200, { 'set-cookie': cookie(tok, YEAR / 1000) });
+  }
+  if (p === '/api/newsletter' && method === 'POST') {
+    const email = cleanEmail(body.email);
+    if (!okEmail(email)) return err('Adresse email invalide');
+    if (body.consent !== true) return err('Coche la case pour recevoir nos emails');
+    if (await limited(env, 'news:' + ip, 10, 3600000)) return err('Trop d’essais, réessaie plus tard', 429);
+    if (!env.BREVO_KEY || !env.BREVO_LIST_NEWS) return err('Inscription bientôt ouverte, reviens très vite !', 503);
+    const r = await brevoNews(env, email, true, String(body.source || 'site').slice(0, 30));
+    if (!r || !r.ok) return err('Inscription impossible pour le moment, réessaie plus tard', 502);
+    return json({ ok: true });
   }
   if (p === '/api/logout' && method === 'POST') {
     const m = (req.headers.get('cookie') || '').match(/(?:^|;\s*)cm_s=([^;]+)/);
@@ -101,6 +135,12 @@ async function api(req, env, url) {
     await env.DATA.put('s:' + u.id, raw, { metadata: { updated } });
     return json({ ok: true, updated });
   }
+  if (p === '/api/news' && method === 'POST') {
+    const on = body.on === true ? 1 : 0;
+    await env.DB.prepare('UPDATE users SET news=? WHERE id=?').bind(on, u.id).run();
+    ctx.waitUntil(brevoNews(env, u.email, !!on, 'appli'));
+    return json({ ok: true, news: !!on });
+  }
   if (p === '/api/password' && method === 'POST') {
     const pw = String(body.newPassword || '');
     if (pw.length < 8) return err('Le mot de passe doit faire au moins 8 caractères');
@@ -113,6 +153,7 @@ async function api(req, env, url) {
   if (p === '/api/account' && method === 'POST' && body.action === 'delete') {
     if (!same(await hashPass(String(body.password || ''), u.salt), u.pass)) return err('Mot de passe incorrect', 401);
     await env.DATA.delete('s:' + u.id);
+    ctx.waitUntil(brevo(env, 'DELETE', '/contacts/' + encodeURIComponent(u.email)));
     await env.DB.batch([env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(u.id), env.DB.prepare('DELETE FROM users WHERE id=?').bind(u.id)]);
     return json({ ok: true }, 200, { 'set-cookie': cookie('', 0) });
   }
@@ -120,10 +161,10 @@ async function api(req, env, url) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.pathname.startsWith('/api/')) {
-      try { return await api(req, env, url); }
+      try { return await api(req, env, url, ctx); }
       catch (e) { console.error(e); return err('Oups, petit souci serveur. Réessaie.', 500); }
     }
     return env.ASSETS.fetch(req);

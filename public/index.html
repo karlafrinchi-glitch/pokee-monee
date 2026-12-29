@@ -1138,6 +1138,7 @@ function conflictSheet(d){openSheet(`<h2 style="font-weight:600;font-size:26px">
  $('cfSrv').onclick=()=>{applyServer(d.data,d.updated);closeSheet();toast('Sauvegarde reprise')};$('cfLoc').onclick=async()=>{closeSheet();await pushNow();toast('Ce téléphone est sauvegardé')}}
 function accRow(){if(!ACC.api)return '';const m=ACC.me;
  return m?`<div class="accBox"><div class="row"><div><b style="font-size:15px">Mon compte</b><br><small>${esc(m.email)}</small></div><span class="badgeP">${esc(statusTxt())}</span></div>
+ <div class="setrow" style="padding:6px 0"><div><b>Newsletter</b><small>Astuces budget et nouveautés par email</small></div><button class="tg" type="button" role="switch" aria-checked="${!!m.news}" id="aNewsT" aria-label="Newsletter"></button></div>
  <div style="display:flex;flex-wrap:wrap;gap:4px 16px"><button class="link" type="button" id="aSync">Sauvegarder maintenant</button>${ACC.payOn&&!m.paid?'<button class="link" type="button" id="aPrem">Passer Premium</button>':''}<button class="link" type="button" id="aPw">Changer le mot de passe</button><button class="link" type="button" id="aOut">Me déconnecter</button><button class="link" type="button" id="aDel" style="color:var(--rose)">Supprimer mon compte</button></div></div>`
  :`<div class="accBox"><div class="row"><div><b style="font-size:15px">Mon compte</b><br><small>Sauvegarde tes listes et noisettes, retrouve-les sur un autre téléphone.</small></div></div><div style="display:flex;gap:16px"><button class="link" type="button" id="aNew">Créer mon compte</button><button class="link" type="button" id="aIn">Me connecter</button></div></div>`}
 function accSheet(mode='new',why=''){const nw=mode==='new';
@@ -1146,7 +1147,7 @@ function accSheet(mode='new',why=''){const nw=mode==='new';
  <form id="aForm" style="display:grid;gap:12px" autocomplete="on">
  <label class="fldw">Email<input class="fld" id="aEm" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required placeholder="toi@exemple.fr"></label>
  <label class="fldw">Mot de passe<span class="pwrap"><input class="fld" id="aPwd" type="password" autocomplete="${nw?'new-password':'current-password'}" minlength="8" required placeholder="${nw?'8 caractères minimum':''}"><button type="button" id="aEye">Afficher</button></span></label>
- ${nw?'<label class="chk"><input type="checkbox" id="aOk" required><span>J’accepte les <a href="/site/cgu.html" target="_blank" style="text-decoration:underline;color:inherit">conditions d’utilisation</a> et la <a href="/site/confidentialite.html" target="_blank" style="text-decoration:underline;color:inherit">politique de confidentialité</a>.</span></label>':''}
+ ${nw?'<label class="chk"><input type="checkbox" id="aOk" required><span>J’accepte les <a href="/site/cgu.html" target="_blank" style="text-decoration:underline;color:inherit">conditions d’utilisation</a> et la <a href="/site/confidentialite.html" target="_blank" style="text-decoration:underline;color:inherit">politique de confidentialité</a>.</span></label><label class="chk"><input type="checkbox" id="aNews"><span>Je veux recevoir les astuces budget et les nouveautés de Cozee &amp; Monee par email. Désinscription en un clic.</span></label>':''}
  <p class="aerr" id="aErr" role="alert"></p>
  <button class="btn" type="submit" id="aGo">${nw?'Créer mon compte':'Me connecter'}</button></form>
  ${nw?'':'<p class="muted" style="font-size:13px;font-weight:700;text-align:center">Mot de passe oublié ? <a href="/site/mentions-legales.html#contact" target="_blank" style="text-decoration:underline;color:inherit">Écris-nous</a>, on t’aide à le retrouver.</p>'}`);
@@ -1155,7 +1156,7 @@ function accSheet(mode='new',why=''){const nw=mode==='new';
  $('aForm').onsubmit=async e=>{e.preventDefault();const em=$('aEm').value.trim(),pw=$('aPwd').value;$('aErr').textContent='';
   if(nw&&!$('aOk').checked){$('aErr').textContent='Coche la case pour continuer';return}
   $('aGo').disabled=true;$('aGo').textContent='Un instant…';
-  try{const d=await apiF(nw?'/api/signup':'/api/login',{method:'POST',body:{email:em,password:pw}});ACC.me=d.me;ACC.payOn=d.me.payOn;
+  try{const d=await apiF(nw?'/api/signup':'/api/login',{method:'POST',body:nw?{email:em,password:pw,news:!!($('aNews')&&$('aNews').checked)}:{email:em,password:pw}});ACC.me=d.me;ACC.payOn=d.me.payOn;
    if(nw){await pushNow();closeSheet();toast('Compte créé ! Tes données sont sauvegardées')}
    else if(d.hasData&&hasLocalData()&&d.updated!==ACC.synced){const st=await apiF('/api/state');closeSheet();setTimeout(()=>conflictSheet(st),80)}
    else if(d.hasData){const st=await apiF('/api/state');applyServer(st.data,st.updated);closeSheet();toast('Tes données sont de retour !')}
@@ -1182,6 +1183,7 @@ function renderAcc(){const box=$('accBox');if(!box)return;let hide=false;try{hid
  $('accGo').onclick=()=>accSheet('new');$('accLater').onclick=()=>{try{localStorage.setItem('cm-acc-hide','1')}catch(_){}renderAcc();toast('Tu le retrouves dans les Réglages')}}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const go=f=>{closeSheet();setTimeout(f,60)};
  if(b.id==='aNew')go(()=>accSheet('new'));else if(b.id==='aIn')go(()=>accSheet('in'));else if(b.id==='aPw')go(pwSheet);else if(b.id==='aDel')go(delSheet);else if(b.id==='aPrem')go(()=>paywallSheet());
+ else if(b.id==='aNewsT'){const on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',on);apiF('/api/news',{method:'POST',body:{on}}).then(d=>{ACC.me.news=d.news;toast(on?'Inscrite à la newsletter':'Désinscrite de la newsletter')}).catch(x=>{b.setAttribute('aria-checked',!on);toast(x.message)})}
  else if(b.id==='aSync'){pushNow().then(()=>toast('Sauvegardé !'))}
  else if(b.id==='aOut'){apiF('/api/logout',{method:'POST',body:{}}).catch(()=>{}).finally(()=>{ACC.me=null;localStorage.removeItem('cm-synced');ACC.synced=0;closeSheet();renderAcc();toast('Déconnectée. Tes données restent sur ce téléphone')})}});
 (async()=>{try{const d=await apiF('/api/me');ACC.api=true;ACC.me=d.me;ACC.payOn=d.me?d.me.payOn:!!d.payOn;renderAcc();if(ACC.me)await pullOrPush()}catch(_){ACC.api=false}})();
