@@ -278,6 +278,7 @@ html.noAnim #splash .leafp,html.noAnim #splash .fall{display:none}
 .devTabs button.on{background:var(--ink);color:#FFF8EE}
 </style>
 <style id="qaddCss">.qadd{display:flex;flex-wrap:wrap;gap:8px;margin-top:-6px;padding:12px;border-radius:20px;background:var(--hpale);box-shadow:inset 0 0 0 2px #F2C877}.qlbl{flex-basis:100%;font:800 14px Nunito,sans-serif;color:#8A5A14;padding-left:2px}.qadd .fld{background:#fff}.qadd .fld{flex:1;min-width:0;height:52px;font-size:16px}.qbtn{flex:none;width:52px;height:52px;border-radius:16px;background:var(--ink);color:#FFF8EE;display:grid;place-items:center}.qbtn:active{transform:scale(.95)}</style>
+<style id="pmodeCss">.pmode{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:#F3EADC}.pmode button{height:42px;border-radius:12px;font:800 15px Nunito,sans-serif;color:#8A5A14}.pmode button.on{background:#fff;color:var(--ink);box-shadow:0 1px 6px rgba(58,42,30,.12)}</style>
 </head>
 <body>
 
@@ -663,24 +664,29 @@ function closeSheet(){$('sheet').hidden=true};
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 function priceSheet(k){
- cur=k;val='';qty=1;const ex=k===null,it=ex?null:S.list[k];
+ cur=k;val='';qty=1;try{pmode=localStorage.getItem('cm-pmode')||'eur'}catch(_){pmode='eur'}const ex=k===null,it=ex?null:S.list[k],lastP=ex?0:LP(it.n);
  openSheet(`<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><p class="muted" style="font-size:13px;font-weight:700">${ex?'Article hors liste':'Article de ta liste'}</p>${ex?'':`<h2 style="font-weight:600;font-size:26px;margin-top:2px">${esc(it.n)}</h2>`}</div>${ex?'':`${LP(it.n)||it.e>0?`<span class="pill" style="background:var(--spale);color:#4C6B3D">La dernière fois : ${cs(LP(it.n)||it.e)}</span>`:'<span class="pill" style="background:var(--hpale);color:#8A5A14">Nouveau prix</span>'}`}</div>
  ${ex?'<label style="display:grid;gap:6px;font-size:14px;font-weight:800">Nom de l\'article<input class="fld" id="exName" placeholder="Ex. chocolat"></label>':''}
- <div class="card" style="padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px"><div><p class="muted" style="font-size:13px;font-weight:700">Prix sur l'étiquette</p><p class="d" style="font-weight:700;font-size:40px;line-height:1.1" id="pv">0</p></div><span style="padding:10px 14px;border-radius:16px;background:var(--honey);font:700 22px "Cormorant Garamond",Georgia,serif;white-space:nowrap" id="pc">0 case</span></div>
+ <div class="pmode" role="radiogroup" aria-label="Je saisis"><button type="button" role="radio" data-pm="eur">En euros</button><button type="button" role="radio" data-pm="case">En cases</button></div>
+ <div class="card" style="padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px"><div><p class="muted" style="font-size:13px;font-weight:700" id="plbl">Prix sur l'étiquette</p><p class="d" style="font-weight:700;font-size:40px;line-height:1.1" id="pv">0</p></div><span style="padding:10px 14px;border-radius:16px;background:var(--honey);font:700 22px "Cormorant Garamond",Georgia,serif;white-space:nowrap" id="pc">0 case</span></div>
  <div style="display:flex;align-items:center;justify-content:space-between"><p style="font-weight:800;font-size:15px">Quantité</p><div style="display:flex;align-items:center;gap:14px"><button class="st" id="qm" aria-label="Moins">−</button><span class="d" style="font-weight:600;font-size:22px;min-width:20px;text-align:center" id="qv">1</span><button class="st" id="qp" aria-label="Plus">+</button></div></div>
  <div class="keys">${['1','2','3','4','5','6','7','8','9',',','0','⌫'].map(x=>`<button class="k" data-k="${x}" aria-label="${x==='⌫'?'Effacer':x}">${x}</button>`).join('')}</div>
+ ${lastP&&!it.done?`<button class="btn alt" type="button" id="same">Comme la dernière fois · ${cs(lastP)}</button>`:''}
  ${!ex&&it.done?'<button class="btn alt" id="undo">Reposer l\'article</button>':''}
  ${!ex&&S.lists.length>1?`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="muted" style="font-size:13px;font-weight:800">Pas trouvé ici ? Déplacer vers :</span>${S.lists.filter(l=>l.id!==S.cur).map(l=>`<button data-mv="${l.id}" style="height:36px;padding:0 12px;border-radius:12px;background:#FBF4E6;font-weight:800;font-size:13px">${esc(l.name)}</button>`).join('')}</div>`:''}
  ${!ex&&!it.done?'<button class="link" id="have" style="justify-self:center">Je l\'ai déjà au placard</button>':''}
  <button class="btn" id="ok">Cocher</button>`);
  upd();
+ $('sheetIn').querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{pmode=b.dataset.pm;try{localStorage.setItem('cm-pmode',pmode)}catch(_){}if(pmode==='case')val=val.split(',')[0];upd()});
+ if($('same'))$('same').onclick=()=>{pmode='case';val=String(lastP);commit()};
  $('qm').onclick=()=>{qty=Math.max(1,qty-1);upd()};$('qp').onclick=()=>{qty++;upd()};
  $('ok').onclick=commit;$('sheetIn').querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const x=S.list.splice(cur,1)[0];syncCur();const t=S.lists.find(l=>l.id===b.dataset.mv);t.list=t.list||[];t.list.push({...x,done:false,c:0});S.last=-1;closeSheet();all();toast(`${x.n} déplacé vers ${t.name}`)});if($('have'))$('have').onclick=()=>{const x=S.list[cur];addPantry([x.n]);S.list.splice(cur,1);S.last=-1;closeSheet();all();toast(`${x.n} : déjà au placard, ${x.e>0?cs(x.e)+' libérée'+(x.e>1?'s':''):'rien à payer'}`)};if($('undo'))$('undo').onclick=()=>{const x=S.list[cur];x.done=false;x.c=0;if(x.extra)S.list.splice(cur,1);S.last=-1;closeSheet();all()};
 }
+let pmode='eur';
 function cases(){const n=parseFloat((val||'0').replace(',','.'))||0;return Math.ceil(n-1e-9)*qty}
-function upd(){const c=cases();$('pv').textContent=val||'0';$('pc').textContent=cs(c);$('qv').textContent=qty;$('ok').textContent=val?`Cocher ${cs(c)}`:'Tape le prix';$('ok').disabled=!val;$('ok').style.opacity=val?1:.5}
+function upd(){const c=cases(),ce=pmode==='case';$('sheetIn').querySelectorAll('[data-pm]').forEach(b=>{const on=b.dataset.pm===pmode;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});if($('plbl'))$('plbl').textContent=ce?'Nombre de cases (pour 1 article)':'Prix sur l’étiquette';const kc=$('sheetIn').querySelector('[data-k=","]');if(kc){kc.style.visibility=ce?'hidden':'visible'}$('pv').textContent=(val||'0')+(ce?'':' €');$('pc').textContent=cs(c);$('qv').textContent=qty;$('ok').textContent=val?`Cocher ${cs(c)}`:(ce?'Tape le nombre de cases':'Tape le prix');$('ok').disabled=!val;$('ok').style.opacity=val?1:.5}
 $('sheetIn').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
- if(k==='⌫')val=val.slice(0,-1);else if(k===','){if(!val.includes(','))val=(val||'0')+','}else{if(val.includes(',')&&val.split(',')[1].length>=2)return;if(val.replace(',','').length>=6)return;val=(val==='0'?'':val)+k}upd()});
+ if(k==='⌫')val=val.slice(0,-1);else if(k===','){if(pmode==='case')return;if(!val.includes(','))val=(val||'0')+','}else{if(val.includes(',')&&val.split(',')[1].length>=2)return;if(val.replace(',','').length>=(pmode==='case'?3:6))return;val=(val==='0'?'':val)+k}upd()});
 addEventListener('keydown',e=>{if($('sheet').hidden||!$('pv')||e.target.tagName==='INPUT')return;if(/^[0-9]$/.test(e.key)||e.key===','||e.key==='.'||e.key==='Backspace'){const k=e.key==='Backspace'?'⌫':e.key==='.'?',':e.key;$('sheetIn').querySelector(`[data-k="${k}"]`)?.click()}else if(e.key==='Enter'&&val)commit()});
 function commit(){if(!val)return;const c=cases(),before=used(),up=Math.ceil((parseFloat((val||'0').replace(',','.'))||0)-1e-9);S.prices=S.prices||{};
  if(cur===null){const n=($('exName').value||'').trim()||'Article';S.list.push({n,e:c,done:true,c,extra:true});S.last=S.list.length-1;if(up>0)S.prices[norm(n)]=up}
