@@ -43,17 +43,17 @@ async function migrate(u, env) {
   await env.DB.prepare('UPDATE users SET hmig=0 WHERE id=?').bind(u.id).run();
   u.hmig = 0;
 }
-// Ce qu'un membre du foyer voit du budget d'un autre : dépenses, factures, épargne. Pas les revenus.
+// Ce qu'un membre du foyer voit du budget d'un autre (lecture seule) : revenus, dépenses, factures, épargne.
 function peekOf(raw) {
   let d = null; try { d = JSON.parse(raw || 'null'); } catch (_) {}
   const B = (d && d.bud) || {}; const months = {};
   for (const [k, m] of Object.entries(B.months || {})) {
     if (!m) continue;
-    months[k] = { rev: [], fix: (m.fix || []).map(x => ({ l: x.l, a: x.a, day: x.day, paid: x.paid })), ep: (m.ep || []).map(x => ({ l: x.l, a: x.a })),
+    months[k] = { rev: (m.rev || []).map(x => ({ l: x.l, a: x.a, day: x.day })), fix: (m.fix || []).map(x => ({ l: x.l, a: x.a, day: x.day, paid: x.paid })), ep: (m.ep || []).map(x => ({ l: x.l, a: x.a })),
       env: (m.env || []).map(x => ({ id: x.id, l: x.l, p: x.p, c: x.c })), dep: (m.dep || []).map(x => ({ a: x.a, l: x.l, env: x.env, d: x.d, t: x.t })),
       nsd: [], skip: m.skip || [], dskip: m.dskip || [], dpaid: m.dpaid || [], start: '' };
   }
-  return { who: String(B.who || '').slice(0, 24), months, subs: B.subs || [], debts: B.debts || [], sales: [], salesRev: false, goals: [], ch: {} };
+  return { who: String(B.who || '').slice(0, 24), months, subs: B.subs || [], debts: B.debts || [], sales: (B.sales || []).filter(x => x.st === 'vendu').map(x => ({ l: x.l, pv: x.pv, fee: x.fee, d: x.d, st: x.st })), salesRev: B.salesRev !== false, goals: [], ch: {} };
 }
 async function meA(u, env) {
   const m = me(u, env);
