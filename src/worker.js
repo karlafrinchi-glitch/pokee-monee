@@ -23,16 +23,37 @@ function premiumOf(u, env) {
   return { premium: !payOn || paid || trial, paid, trial: !paid && trial, trialEnd: u.trial_end, plan: u.plan, planEnd: u.plan_end, payOn };
 }
 const me = (u, env) => ({ email: u.email, created: u.created, news: !!u.news, planner: !!u.planner, home: u.home || null, ...premiumOf(u, env) });
-const skey = u => u.home ? 'h:' + u.home : 's:' + u.id;
+const skey = u => 's:' + u.id;   // chacun garde ses propres données, même dans un foyer
 // Dans un foyer, un abonnement Premium (ou le planner) d'un membre profite à tous.
-// En quittant le foyer, on garde une copie des données communes sur son compte perso.
+// Un foyer ne fusionne plus les données : chacun voit les dépenses des autres, en lecture seule.
 async function leaveHome(env, u, deleting) {
   const home = u.home;
-  const cur = await env.DATA.getWithMetadata('h:' + home, { type: 'text' });
-  if (cur.value && !deleting) await env.DATA.put('s:' + u.id, cur.value, { metadata: { updated: Date.now() } });
   await env.DB.prepare('UPDATE users SET home=NULL WHERE id=?').bind(u.id).run();
   const n = (await env.DB.prepare('SELECT COUNT(*) n FROM users WHERE home=?').bind(home).first()).n;
   if (!n) await env.DATA.delete('h:' + home);
+}
+// Passage à l'ancien foyer commun -> comptes séparés (une seule fois par membre).
+// hmig=1 : ce membre récupère les données communes (h:) ; hmig=2 : il garde les siennes (s:).
+async function migrate(u, env) {
+  if (!u.hmig) return;
+  if (u.hmig === 1 && u.home) {
+    const h = await env.DATA.getWithMetadata('h:' + u.home, { type: 'text' });
+    if (h.value) await env.DATA.put('s:' + u.id, h.value, { metadata: { updated: Date.now() } });
+  }
+  await env.DB.prepare('UPDATE users SET hmig=0 WHERE id=?').bind(u.id).run();
+  u.hmig = 0;
+}
+// Ce qu'un membre du foyer voit du budget d'un autre : dépenses, factures, épargne. Pas les revenus.
+function peekOf(raw) {
+  let d = null; try { d = JSON.parse(raw || 'null'); } catch (_) {}
+  const B = (d && d.bud) || {}; const months = {};
+  for (const [k, m] of Object.entries(B.months || {})) {
+    if (!m) continue;
+    months[k] = { rev: [], fix: (m.fix || []).map(x => ({ l: x.l, a: x.a, day: x.day, paid: x.paid })), ep: (m.ep || []).map(x => ({ l: x.l, a: x.a })),
+      env: (m.env || []).map(x => ({ id: x.id, l: x.l, p: x.p, c: x.c })), dep: (m.dep || []).map(x => ({ a: x.a, l: x.l, env: x.env, d: x.d, t: x.t })),
+      nsd: [], skip: m.skip || [], dskip: m.dskip || [], dpaid: m.dpaid || [], start: '' };
+  }
+  return { who: String(B.who || '').slice(0, 24), months, subs: B.subs || [], debts: B.debts || [], sales: [], salesRev: false, goals: [], ch: {} };
 }
 async function meA(u, env) {
   const m = me(u, env);
@@ -186,12 +207,14 @@ async function api(req, env, url, ctx) {
   if (p === '/api/me' && method === 'GET') return u ? json({ me: await meA(u, env) }) : json({ me: null, payOn: env.PAY_ON === 'true' });
   if (!u) return err('Connecte-toi d’abord', 401);
 
+  await migrate(u, env);
   if (p === '/api/state' && method === 'GET') {
     const r = await env.DATA.getWithMetadata(skey(u), { type: 'text' });
-    return json({ data: r.value ? JSON.parse(r.value) : null, updated: r.metadata?.updated || 0, home: u.home || null });
+    return json({ data: r.value ? JSON.parse(r.value) : null, updated: r.metadata?.updated || 0, home: u.home || null, solo: 1 });
   }
   if (p === '/api/state' && method === 'PUT') {
     const raw = JSON.stringify(body.data ?? null);
+    if (u.home && body.solo !== 1) return err('Mets à jour l’appli : ferme-la complètement puis rouvre-la.', 426);
     if (raw.length > MAX_STATE) return err('Données trop lourdes (photos ?)', 413);
     if (body.base != null && !body.force) {
       const cur = await env.DATA.getWithMetadata(skey(u), { type: 'text' });
@@ -222,12 +245,17 @@ async function api(req, env, url, ctx) {
     const rows = (await env.DB.prepare('SELECT id,email FROM users WHERE home=?').bind(u.home).all()).results || [];
     return json({ home: u.home, members: rows.map(r => ({ me: r.id === u.id, email: r.email })) });
   }
+  if (p === '/api/home/peek' && method === 'GET') {
+    if (!u.home) return json({ home: null, members: [] });
+    const rows = (await env.DB.prepare('SELECT id,email FROM users WHERE home=? AND id<>?').bind(u.home, u.id).all()).results || [];
+    const members = [];
+    for (const r of rows) members.push({ email: r.email, bud: peekOf(await env.DATA.get('s:' + r.id)) });
+    return json({ home: u.home, members });
+  }
   if (p === '/api/home/invite' && method === 'POST') {
     let home = u.home;
-    if (!home) {   // création du foyer : on y copie les données du compte
+    if (!home) {
       home = crypto.randomUUID();
-      const cur = await env.DATA.getWithMetadata('s:' + u.id, { type: 'text' });
-      if (cur.value) await env.DATA.put('h:' + home, cur.value, { metadata: { updated: cur.metadata?.updated || Date.now() } });
       await env.DB.prepare('UPDATE users SET home=? WHERE id=?').bind(home, u.id).run();
     }
     const n = (await env.DB.prepare('SELECT COUNT(*) n FROM users WHERE home=?').bind(home).first()).n;
@@ -246,16 +274,14 @@ async function api(req, env, url, ctx) {
     if (n >= 6) return err('Ce foyer compte déjà 6 personnes', 400);
     if (u.home) await leaveHome(env, u);
     await env.DB.prepare('UPDATE users SET home=? WHERE id=?').bind(home, u.id).run();
-    const r = await env.DATA.getWithMetadata('h:' + home, { type: 'text' });
     u.home = home;
-    return json({ me: await meA(u, env), data: r.value ? JSON.parse(r.value) : null, updated: r.metadata?.updated || 0 });
+    return json({ me: await meA(u, env) });
   }
   if (p === '/api/home/leave' && method === 'POST') {
     if (!u.home) return json({ ok: true });
     await leaveHome(env, u);
     u.home = null;
-    const r = await env.DATA.getWithMetadata('s:' + u.id, { type: 'text' });
-    return json({ me: await meA(u, env), data: r.value ? JSON.parse(r.value) : null, updated: r.metadata?.updated || 0 });
+    return json({ me: await meA(u, env) });
   }
   if (p === '/api/account' && method === 'POST' && body.action === 'delete') {
     if (!same(await hashPass(String(body.password || ''), u.salt), u.pass)) return err('Mot de passe incorrect', 401);
