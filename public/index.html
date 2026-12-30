@@ -699,7 +699,7 @@ const LV=[0,15,40,80,140,220,320],LN=['Le terrier','La clairière','Cabane du so
 const BEAR={calm:["Regarde le prix au kilo, pas celui de la boîte.","Les marques distributeur sortent souvent de la même usine. Regarde en bas des rayons !","Le vrac, c'est parfait pour les lentilles et le riz.","Les têtes de gondole sont là pour te tenter. Reste sur ta liste, je veille.","Fruits et légumes de saison : moins chers et plus de goût."],mid:["Plus de la moitié du pot. Avant un article hors liste, demande-toi si tu en as vraiment besoin.","Ça se remplit, mais on garde le cap."],high:["Il reste peu de miel ! Finis d'abord ta liste.","On approche du fond du pot. Les gâteaux peuvent attendre ?"],over:["Le pot déborde ! Touche un article coché pour le reposer."]};
 const SQ=["Cuisine une double portion de soupe : le lendemain midi, c'est prêt.","Un reste de riz ? Demain, ça fait des galettes croustillantes.","Les légumes surgelés sont aussi bons que les frais, et rien ne se perd.","Les épices font voyager un plat sans faire grimper la note."];
 const K='pokee-monee-v2';
-const def=()=>({budget:100,menu:{vege:0,gratin:0,express:0,soupe:0,poisson:0,viande:0},off:{},list:[],last:-1,nuts:0,paws:[],cooked:[],shopping:false,custom:[],pantry:[],people:2});
+const def=()=>({budget:0,menu:{vege:0,gratin:0,express:0,soupe:0,poisson:0,viande:0},off:{},list:[],last:-1,nuts:0,paws:[],cooked:[],shopping:false,custom:[],pantry:[],people:2});
 let S,tab='cabane';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -726,7 +726,7 @@ function renderTop(){
 function defis(){
  const u=used(),lim=Math.floor(S.budget*.85),base=S.list.filter(x=>!x.extra),okAll=base.length>0&&base.every(x=>x.done);
  return [
-  {ic:`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C12 3 5 11.5 5 15.5 5 19.4 8.1 21.5 12 21.5S19 19.4 19 15.5C19 11.5 12 3 12 3Z" fill="#E9A631"/></svg>`,bg:'var(--hpale)',t:`Finir sous ${lim} cases`,p:u?Math.min(100,u/lim*100):0,s:u>lim?'Raté cette fois':u?`Encore ${lim-u} de marge`:'+10 noisettes',c:u>lim?'#C8573E':'#B07514',ok:false},
+  {ic:`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C12 3 5 11.5 5 15.5 5 19.4 8.1 21.5 12 21.5S19 19.4 19 15.5C19 11.5 12 3 12 3Z" fill="#E9A631"/></svg>`,bg:'var(--hpale)',t:S.budget?`Finir sous ${lim} cases`:'Fixe ton budget de la semaine',p:S.budget&&u?Math.min(100,u/lim*100):0,s:!S.budget?'Dans l’onglet Courses':u>lim?'Raté cette fois':u?`Encore ${lim-u} de marge`:'+10 noisettes',c:u>lim?'#C8573E':'#B07514',ok:false},
   {ic:`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20C5 10 11 4 20 4 20 13 15 20 5 20Z" fill="#5F8A4E"/><path d="M6 19 15 10" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>`,bg:'var(--spale)',t:'Un plat végé',p:!SEL().some(r=>r.cat==='vege')?0:100,s:!SEL().some(r=>r.cat==='vege')?'À ajouter':'Gagné',c:!SEL().some(r=>r.cat==='vege')?'#7D6B5A':'#5F8A4E',ok:!!SEL().some(r=>r.cat==='vege')},
   {ic:`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 14.6 9 21 9.5 16 13.6 17.6 20 12 16.6 6.4 20 8 13.6 3 9.5 9.4 9Z" fill="#C8573E"/></svg>`,bg:'var(--rpale)',t:'Rien oublié',p:base.length?Math.round(base.filter(x=>x.done).length/base.length*100):0,s:okAll?'Gagné':'+5 noisettes',c:okAll?'#5F8A4E':'#C8573E',ok:okAll}];
 }
