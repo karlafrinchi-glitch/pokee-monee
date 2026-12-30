@@ -385,7 +385,7 @@ html.noAnim #splash .leafp,html.noAnim #splash .fall{display:none}
 .kidGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .kt{position:relative;aspect-ratio:3/4;border-radius:12px;background:#FFFBF3;box-shadow:inset 0 0 0 1.5px #EADDC6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;text-align:center;overflow:hidden}
 .kt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.kt .nm{position:relative;font:600 13px/1.1 "Cormorant Garamond",serif;color:#5C4636}
+.kt .nm{position:relative;font:600 13px/1.1 "Cormorant Garamond",serif;color:#5C4636}.kt.open img~.nm{position:absolute;left:4px;right:4px;bottom:4px;background:rgba(255,253,248,.94);border-radius:8px;padding:3px 2px}
 .kt.lock{background:#F4EEE4;box-shadow:inset 0 0 0 1.5px #E6DCCB;color:#B3A38D}
 .kt.lock .nm{color:#B3A38D}
 .kt.open{box-shadow:inset 0 0 0 2px #E9C46A}
@@ -1183,8 +1183,9 @@ function playPianoWav(){try{const a=new Audio(pianoWav());a.volume=.65;a.play().
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 
 /* carnet des p'tits */
-const KIDS=[{id:'k1',n:'La promenade'},{id:'k2',n:'Les noisettes'},{id:'k3',n:'Les courses'},{id:'k4',n:'En cuisine'},{id:'k5',n:'La sieste'},{id:'k6',n:'Les crêpes'},{id:'k7',n:'La balançoire'},{id:'k8',n:'La cabane'}];
-const KBADGES=[[1,'Petit écureuil'],[3,'Petit chef'],[5,'Champion des courses'],[8,'Ami de la forêt']];
+const KIDS=[{id:'k1',n:'Au marché'},{id:'k2',n:'Le menu de la semaine'},{id:'k3',n:'Les crêpes'},{id:'k4',n:'Le potager'},{id:'k5',n:'On range les courses'},{id:'k6',n:'Le pique-nique'},{id:'k7',n:'La tirelire'},{id:'k8',n:'La cueillette'},{id:'k9',n:'La soupe'},{id:'k10',n:'La cabane'}];
+const KBADGES=[[1,'Petit écureuil'],[3,'Petit chef'],[6,'Champion des courses'],[10,'Ami de la forêt']];
+for(const k of ['k1','k2','k3'])IMGS['col_'+k]='/col/'+k+'.webp?v=1';
 const kidsOpen=()=>Math.min(KIDS.length,1+(S.paws||[]).filter(p=>!p.over).length);
 const LOCK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const PENCIL='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B07514" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="M13 7l4 4"/></svg>';
