@@ -53,6 +53,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .bRingTxt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .bBig{font-size:32px;font-weight:700;line-height:1.05;margin:2px 0}
 .bKpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}.bKpis div{background:#FBF6EE;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column}
+.bKpiW{grid-column:span 2}.bEnvLeft{margin-top:10px;display:flex;flex-direction:column;gap:6px}.bEnvLeft p{font-size:12.5px;font-weight:700;color:var(--soft)}.bEnvLeft b{color:var(--ink)}
 .bKpis b{font:800 16px Nunito,system-ui,sans-serif}.bKpis span{font-size:12px;font-weight:700;color:var(--soft)}
 .bEnv{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:9px 0;border-bottom:1px solid #F3ECE1;text-align:left;cursor:pointer;color:inherit;font:inherit}
 .bEnv:last-of-type{border-bottom:0}
@@ -1360,7 +1361,9 @@ const bsum=(a,f='a')=>(a||[]).reduce((s,x)=>s+num(x[f]),0);
 const envSpent=(m,id)=>m.dep.filter(d=>d.env===id).reduce((s,d)=>s+num(d.a),0);
 const subsMonthly=()=>bud().subs.filter(s=>!s.cancel).reduce((t,s)=>t+(s.f==='an'?num(s.a)/12:num(s.a)),0);
 function bstats(m){const rev=bsum(m.rev),fix=bsum(m.fix),ep=bsum(m.ep),dep=bsum(m.dep),plan=bsum(m.env,'p'),subs=subsMonthlyFor(m);
- const reste=rev-fix-subs-ep-dep,avail=rev-fix-subs-ep;return{rev,fix,subs,ep,dep,plan,reste,avail,pct:avail>0?Math.max(0,Math.min(1,dep/avail)):(dep>0?1:0)}}
+ const alloc=(m.env||[]).reduce((t,e)=>t+Math.max(num(e.p),envSpent(m,e.id)),0)+m.dep.filter(d=>!(m.env||[]).some(e=>e.id===d.env)).reduce((t,d)=>t+num(d.a),0);
+ const envLeft=(m.env||[]).reduce((t,e)=>t+Math.max(0,num(e.p)-envSpent(m,e.id)),0);
+ const reste=rev-fix-subs-ep-alloc,avail=rev-fix-subs-ep;return{rev,fix,subs,ep,dep,plan,alloc,envLeft,reste,avail,pct:plan>0?Math.max(0,Math.min(1,dep/plan)):(dep>0?1:0)}}
 function subsMonthlyFor(m){return bud().subs.filter(s=>!s.cancel&&(s.f!=='an')).reduce((t,s)=>t+num(s.a),0)+bud().subs.filter(s=>!s.cancel&&s.f==='an'&&String(s.mo||'')===String(+BCUR.split('-')[1])).reduce((t,s)=>t+num(s.a),0)}
 function daysLeft(k){const [y,mo]=k.split('-').map(Number),now=new Date();const last=new Date(y,mo,0).getDate();if(mkey(now)!==k)return k>mkey(now)?last:0;return last-now.getDate()+1}
 function bring(p,size=168,stroke=14,col='#E9A23B',bg='var(--bTrack)'){const r=(size-stroke)/2,C=2*Math.PI*r,off=C*(1-Math.max(0,Math.min(1,p)));
@@ -1378,7 +1381,7 @@ function bEvents(m){const ev=[];m.rev.forEach(r=>ev.push({day:+r.day||1,l:r.l,a:
  bud().debts.filter(d=>num(d.m)>0&&debtLeft(d)>0).forEach(d=>ev.push({day:+d.day||1,l:d.l,a:-num(d.m),k:'debt'}));return ev}
 function debtLeft(d){return Math.max(0,num(d.t)-num(d.paid))}
 function bAlerts(m,s){const out=[];m.env.forEach(e=>{const sp=envSpent(m,e.id),p=num(e.p);if(p>0&&sp>p)out.push(['r',`${e.l} : tu as dépassé de ${eur(sp-p)}.`]);else if(p>0&&sp>=p*.8)out.push(['o',`${e.l} : il reste ${eur(p-sp)} sur l’enveloppe.`])});
- if(s.reste<0)out.unshift(['r',`Ton reste à vivre est négatif de ${eur(-s.reste)}.`]);
+ if(s.reste<0)out.unshift(['r',`Factures, épargne et enveloppes dépassent tes revenus de ${eur(-s.reste)}. Réduis une enveloppe ou ton épargne.`]);
  const today=mkey(new Date())===BCUR?new Date().getDate():0;if(today){const soon=bEvents(m).filter(e=>e.a<0&&e.day>=today&&e.day<=today+3&&!e.paid);soon.forEach(e=>out.push(['b',`${e.l} : prélèvement de ${eur(-e.a)} le ${e.day}.`]))}
  const low=bForecast(m).low;if(low&&low.v<0)out.push(['r',`Risque de découvert autour du ${low.d} : environ ${eur(low.v)}.`]);
  return out}
@@ -1409,9 +1412,10 @@ function renderBudget(){const el=$('budget');if(!el)return;const B=bud();documen
  el.innerHTML=`<div class="bShell">${side}<div class="bMain">${head}${views[v](m,s)}</div></div>`;
  document.body.classList.toggle('bWideOn',tab==='budget')}
 
-function ringCard(m,s){const dl=daysLeft(BCUR),perDay=dl>0?Math.max(0,s.reste)/dl:0,over=s.reste<0;
- return `<div class="card bRing"><div class="bRingIn">${bring(s.pct,176,15,over?'#C2573B':'#E9A23B')}<div class="bRingTxt"><p class="muted" style="font-size:12px;font-weight:800">Reste à vivre</p><p class="d bBig" style="color:${over?'#C2573B':'inherit'}">${eur(s.reste)}</p><p class="muted" style="font-size:12px;font-weight:700">${Math.round(s.pct*100)} % dépensé</p></div></div>
- <div class="bKpis"><div><b>${eur(s.rev)}</b><span>revenus</span></div><div><b>${eur(s.fix+s.subs)}</b><span>factures · abos</span></div><div><b>${eur(s.ep)}</b><span>mis de côté</span></div><div><b>${dl>0?eur(perDay):'–'}</b><span>${dl>0?`par jour · ${dl} j`:'mois terminé'}</span></div></div>
+function ringCard(m,s){const dl=daysLeft(BCUR),perDay=dl>0?s.envLeft/dl:0,over=s.reste<0;
+ return `<div class="card bRing"><div class="bRingIn">${bring(s.pct,176,15,over?'#C2573B':'#E9A23B')}<div class="bRingTxt"><p class="muted" style="font-size:12px;font-weight:800">Reste à vivre</p><p class="d bBig" style="color:${over?'#C2573B':'inherit'}">${eur(s.reste)}</p><p class="muted" style="font-size:12px;font-weight:700">${over?'au-delà de tes revenus':'non attribué'}</p></div></div>
+ <div class="bEnvLeft"><span class="bBar"><i style="width:${s.pct*100}%;background:${s.dep>s.plan&&s.plan>0?'#C2573B':'var(--sage)'}"></i></span><p><b>${eur(s.envLeft)}</b> encore dans mes enveloppes · ${Math.round(s.pct*100)} % dépensé</p></div>
+ <div class="bKpis"><div><b>${eur(s.rev)}</b><span>revenus</span></div><div><b>${eur(s.fix+s.subs)}</b><span>factures · abos</span></div><div><b>${eur(s.ep)}</b><span>mis de côté</span></div><div><b>${eur(s.plan)}</b><span>enveloppes prévues</span></div><div class="bKpiW"><b>${dl>0?eur(perDay):'–'}</b><span>${dl>0?`à dépenser par jour dans mes enveloppes · ${dl} j restants`:'mois terminé'}</span></div></div>
  <button class="btn" type="button" onclick="bAddDep()" style="margin-top:14px">+ Ajouter une dépense</button></div>`}
 function envList(m,max){return m.env.slice(0,max||99).map(e=>{const sp=envSpent(m,e.id),p=num(e.p),r=p>0?Math.min(1,sp/p):(sp>0?1:0),ov=p>0&&sp>p;return `<button type="button" class="bEnv" onclick="bAddDep('${e.id}')"><span class="bDot" style="background:${e.c||'#E9A23B'}"></span><span class="bEnvL"><b>${besc(e.l)}</b><span class="bBar"><i style="width:${r*100}%;background:${ov?'#C2573B':(e.c||'#E9A23B')}"></i></span></span><span class="bEnvA"><b style="color:${ov?'#C2573B':'inherit'}">${eur(sp)}</b><span>/ ${eur(p)}</span></span></button>`}).join('')}
 function nsdCal(m){const [y,mo]=BCUR.split('-').map(Number),nd=new Date(y,mo,0).getDate(),first=(new Date(y,mo-1,1).getDay()+6)%7,today=mkey(new Date())===BCUR?new Date().getDate():0,nsd=new Set(m.nsd||[]);let st=0;if(today){for(let d=today;d>0&&nsd.has(d);d--)st++}
