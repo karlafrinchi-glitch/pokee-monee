@@ -240,6 +240,29 @@ async function api(req, env, url, ctx) {
     await env.DB.prepare('DELETE FROM sessions WHERE user_id=? AND token_hash<>?').bind(u.id, u.th).run();
     return json({ ok: true });
   }
+  if (p === '/api/aquarelle' && method === 'POST') {
+    // La photo d'un plat, repeinte en aquarelle façon Cozee & Monee (fal.ai, FLUX Kontext pro).
+    if (!env.FAL_KEY) return err('Aquarelle bientôt disponible', 503);
+    const img = String(body.image || '');
+    if (!/^data:image\/(jpeg|png|webp);base64,/.test(img) || img.length > 1500000) return err('Photo invalide', 400);
+    if (!(await meA(u, env)).premium) return err('Réservé au Premium', 402);
+    if (await limited(env, 'aq:' + u.id, 8, 86400000)) return err('Tu as peint assez de plats pour aujourd’hui, reviens demain !', 429);
+    const prompt = 'Repaint this food photo as a soft hand-painted watercolor illustration, cozy storybook style: delicate brown ink outlines, gentle washes of warm honey yellow, sage green and terracotta, visible paper texture, soft light, clean white paper background around the dish. Keep exactly the same dish, plate and composition. No text, no people, no hands.';
+    let r;
+    try {
+      r = await fetch('https://fal.run/fal-ai/flux-pro/kontext', { method: 'POST', headers: { Authorization: 'Key ' + env.FAL_KEY, 'content-type': 'application/json' },
+        body: JSON.stringify({ prompt, image_url: img, num_images: 1, output_format: 'jpeg', guidance_scale: 3.5 }) });
+    } catch (_) { return err('Aquarelle indisponible, réessaie plus tard', 502); }
+    if (!r.ok) return err('Aquarelle indisponible, réessaie plus tard', 502);
+    const out = await r.json().catch(() => null);
+    const url = out && out.images && out.images[0] && out.images[0].url;
+    if (!url) return err('Aquarelle indisponible, réessaie plus tard', 502);
+    if (url.startsWith('data:')) return json({ image: url });
+    const ir = await fetch(url); if (!ir.ok) return err('Aquarelle indisponible, réessaie plus tard', 502);
+    const buf = new Uint8Array(await ir.arrayBuffer()); let bin = '';
+    for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+    return json({ image: 'data:' + (ir.headers.get('content-type') || 'image/jpeg') + ';base64,' + btoa(bin) });
+  }
   if (p === '/api/home' && method === 'GET') {
     if (!u.home) return json({ home: null });
     const rows = (await env.DB.prepare('SELECT id,email FROM users WHERE home=?').bind(u.home).all()).results || [];
