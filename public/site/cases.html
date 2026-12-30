@@ -120,7 +120,7 @@ label.q{display:block;font-weight:800;font-size:15px;margin-bottom:8px}
 </div>
 <div id="printZone"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+<script src="/site/html2pdf.bundle.min.js" defer></script>
 <script>
 const $=id=>document.getElementById(id);
 const MM=96/25.4;
@@ -174,10 +174,13 @@ $('f').onsubmit=async e=>{e.preventDefault();$('err').textContent='';
 $('again').onclick=()=>{$('done').style.display='none';$('f').style.display='block';$('go').disabled=false;$('go').textContent='Créer ma grille';$('bud').focus()};
 $('pr').onclick=()=>window.print();
 $('dl').onclick=async()=>{const b=$('dl');b.disabled=true;b.textContent='Préparation…';
-  try{const el=document.createElement('div');el.innerHTML=sheetHTML(N);el.style.cssText='position:fixed;left:-10000px;top:0';document.body.appendChild(el);
-    await document.fonts.ready;
-    await html2pdf().set({margin:0,filename:`grille-cozee-monee-${N}-cases.pdf`,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(el.firstElementChild).save();
-    el.remove()}
+  const y0=scrollY;
+  try{const el=document.createElement('div');el.innerHTML=sheetHTML(N);el.style.cssText='position:absolute;left:0;top:0;width:210mm;z-index:-1;pointer-events:none';document.body.appendChild(el);
+    const sh=el.firstElementChild;scrollTo(0,0);
+    await document.fonts.ready;await Promise.all([...sh.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
+    const W=sh.offsetWidth,H=sh.offsetHeight;
+    await html2pdf().set({margin:0,filename:`grille-cozee-monee-${N}-cases.pdf`,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',scrollX:0,scrollY:0,x:0,y:0,width:W,height:H,windowWidth:W,windowHeight:H},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:'avoid-all'}}).from(sh).save();
+    el.remove();scrollTo(0,y0)}
   catch(_){window.print()}
   b.disabled=false;b.textContent='Télécharger mon PDF'};
 // Aperçu direct : /site/cases.html?apercu=80
