@@ -100,9 +100,9 @@ label.q{display:block;font-weight:800;font-size:15px;margin-bottom:8px}
     <label class="q" for="bud">Quel est ton budget courses par semaine ?</label>
     <div class="budget"><input id="bud" type="number" inputmode="numeric" min="10" max="400" step="1" placeholder="80" required><span>€</span></div>
     <div class="chips" id="chips"><button type="button" data-v="50">50 €</button><button type="button" data-v="80">80 €</button><button type="button" data-v="100">100 €</button><button type="button" data-v="150">150 €</button><button type="button" data-v="200">200 €</button></div>
-    <label class="q" for="em" style="margin-top:20px">Ton email</label>
-    <input class="fld" id="em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="toi@exemple.fr" required>
-    <label class="chk"><input type="checkbox" id="ok"><span>J'accepte de recevoir ma grille et les astuces budget de Cozee &amp; Monee par email. Désinscription en un clic. <a href="/site/confidentialite.html" target="_blank">Confidentialité</a></span></label>
+    <label class="q" for="em" style="margin-top:20px">Ton email <span style="font-weight:600;color:var(--soft)">(pour les astuces de Cozee &amp; Monee)</span></label>
+    <input class="fld" id="em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="toi@exemple.fr">
+    <label class="chk"><input type="checkbox" id="ok"><span>Je veux recevoir les astuces budget et les nouveautés de Cozee &amp; Monee par email. Désinscription en un clic. <a href="/site/confidentialite.html" target="_blank">Confidentialité</a></span></label>
     <p class="err" id="err" role="alert"></p>
     <button class="btn" type="submit" id="go">Créer ma grille</button>
   </form>
@@ -163,11 +163,11 @@ $('bud').oninput=()=>document.querySelectorAll('#chips button').forEach(x=>x.cla
 $('f').onsubmit=async e=>{e.preventDefault();$('err').textContent='';
   const n=+$('bud').value, em=$('em').value.trim();
   if(!n||n<10||n>400){$('err').textContent='Indique un budget entre 10 et 400 €';return}
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){$('err').textContent='Vérifie ton adresse email';return}
-  if(!$('ok').checked){$('err').textContent='Coche la case pour recevoir ta grille';return}
+  const sub=$('ok').checked;
+  if(sub&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){$('err').textContent='Vérifie ton adresse email';return}
   $('go').disabled=true;$('go').textContent='Un instant…';
-  try{const r=await fetch('/api/newsletter',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:em,consent:true,source:'grille'})});
-    if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.error||'Oups, réessaie dans un instant')}
+  try{if(sub){const r=await fetch('/api/newsletter',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:em,consent:true,source:'grille'})});
+    if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.error||'Oups, réessaie dans un instant')}}
     try{localStorage.setItem('cm-grille',String(n))}catch(_){}
     $('f').style.display='none';$('done').style.display='block';showSheet(n);scrollTo({top:0,behavior:'smooth'})}
   catch(x){$('err').textContent=x.message;$('go').disabled=false;$('go').textContent='Créer ma grille'}};
