@@ -80,7 +80,7 @@ EMAILS['grille'] = dict(
                 p('En rentrant, note combien de cases il te reste : c’est ce que tu as économisé. Partage ta grille avec <b>#SousLesCases</b>, on adore les voir.', mb=0)),
         section(h2('La version sans crayon') + p('Dans l’appli Cozee &amp; Monee, les cases se cochent toutes seules à chaque article, l’appli retient tes prix d’une semaine à l’autre et prépare ta liste à partir de tes menus.', mb=0) + cta('Essayer l’appli gratuitement', APP)),
         section(sign('Bonnes courses, et à très vite.')),
-    ], image='bingo.jpg', alt='Aperçu d’une feuille à imprimer Cozee & Monee'))
+    ], image='grille.jpg', alt='La grille des cases avec Cozee et Monee'))
 
 # ---------- Newsletters du dimanche ----------
 NL = [
