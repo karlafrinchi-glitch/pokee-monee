@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ta grille des cases gratuite · Cozee & Monee</title>
+<meta name="description" content="Quel est ton budget courses ? Reçois ta grille à imprimer : 1 case = 1 €, tu colories au fil du caddie.">
+<link rel="icon" href="/icon-192.png?v=5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1C1714;--soft:#6E5D4E;--honey:#D9A441;--deep:#8A5A14;--sage:#7E9C68;--rose:#C8553D;--line:#EADDC6;--card:#FFFDF8;--cream:#FAF3E4}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Nunito,Arial,sans-serif;color:var(--ink);background:var(--cream) url(img/papier.webp);min-height:100vh}
+.d{font-family:'Cormorant Garamond',Georgia,serif}
+.wrap{max-width:520px;margin:0 auto;padding:28px 20px 60px}
+.logo{display:block;text-align:center;font-size:24px;font-weight:600;color:var(--ink);text-decoration:none;margin-bottom:18px}
+.logo em{color:var(--honey);font-style:normal}
+.hero{text-align:center}
+.hero img{width:150px;height:150px;border-radius:34px;box-shadow:0 10px 30px rgba(60,40,10,.15)}
+.hero h1{font-size:38px;line-height:1.08;margin:18px 0 10px;font-weight:600}
+.hero p{color:var(--soft);font-weight:600;font-size:16px;line-height:1.55}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;margin-top:24px;box-shadow:0 6px 24px rgba(60,40,10,.06)}
+label.q{display:block;font-weight:800;font-size:15px;margin-bottom:8px}
+.budget{display:flex;align-items:center;gap:10px}
+.budget input{flex:1;font:700 30px Nunito,Arial,sans-serif;padding:12px 16px;border:2px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);width:100%}
+.budget span{font:700 26px Nunito,Arial,sans-serif;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:700 14px Nunito,Arial,sans-serif;color:var(--ink);cursor:pointer}
+.chips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.fld{width:100%;font:600 17px Nunito,Arial,sans-serif;padding:14px 16px;border:2px solid var(--line);border-radius:14px;background:#fff;margin-top:6px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:13px;font-weight:600;color:var(--soft);line-height:1.45;margin-top:14px}
+.chk input{margin-top:3px;width:18px;height:18px;accent-color:var(--deep);flex:none}
+.chk a{color:inherit}
+.btn{display:block;width:100%;border:0;border-radius:999px;background:var(--ink);color:#fff;font:600 20px 'Cormorant Garamond',Georgia,serif;padding:15px 20px;margin-top:18px;cursor:pointer;text-align:center;text-decoration:none}
+.btn.alt{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.err{color:var(--rose);font-weight:700;font-size:14px;min-height:1em;margin-top:10px}
+.note{font-size:13px;color:var(--soft);font-weight:600;text-align:center;margin-top:12px;line-height:1.5}
+#done{display:none}
+#done h2{font-size:30px;font-weight:600;line-height:1.15}
+#done p{color:var(--soft);font-weight:600;line-height:1.55;margin-top:8px}
+.preview{margin-top:18px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.preview .sheet{transform-origin:top left}
+.app{display:flex;gap:14px;align-items:center;margin-top:20px;background:#FBEFD9;border-radius:18px;padding:16px}
+.app img{width:58px;height:58px;border-radius:14px;flex:none}
+.app p{font-size:14px;font-weight:700;line-height:1.45;color:var(--ink)}
+.app a{color:var(--deep)}
+
+/* ---------- La feuille A4 ---------- */
+.sheet{width:210mm;height:296mm;background:#fff;padding:11mm 12mm 10mm;display:flex;flex-direction:column;font-family:Nunito,Arial,sans-serif;color:var(--ink);position:relative;overflow:hidden}
+.sh-top{display:flex;gap:6mm;align-items:center}
+.sh-top img{width:30mm;height:30mm;border-radius:7mm}
+.sh-top .t{flex:1}
+.sh-top .k{font:600 italic 13pt 'Cormorant Garamond',Georgia,serif;color:var(--deep)}
+.sh-top h1{font:600 30pt/1 'Cormorant Garamond',Georgia,serif;margin:1mm 0 2mm}
+.sh-top .b{display:inline-block;background:var(--ink);color:#fff;border-radius:99px;padding:1.6mm 4.5mm;font:800 11pt Nunito,Arial,sans-serif}
+.sh-fill{display:flex;gap:6mm;margin-top:5mm;font-size:10pt;font-weight:700;color:var(--soft)}
+.sh-fill div{flex:1;border-bottom:1px dashed #CDBB9C;padding-bottom:1.5mm}
+.sh-steps{display:flex;gap:3mm;margin-top:5mm}
+.sh-steps div{flex:1;background:#FBF4E6;border-radius:3.5mm;padding:2.6mm 3mm;font-size:8.6pt;font-weight:700;line-height:1.35;display:flex;gap:2.2mm;align-items:flex-start}
+.sh-steps b{flex:none;width:5.4mm;height:5.4mm;border-radius:50%;background:var(--honey);color:#fff;font:800 9pt Nunito,Arial,sans-serif;display:flex;align-items:center;justify-content:center}
+.sh-grid{flex:1;display:flex;flex-direction:column;justify-content:center;margin:4mm 0}
+.g-row{display:flex;align-items:center}
+.g-row .c{border:0.45mm solid #B79A6B;border-radius:1.4mm;background:#fff;flex:none}
+.g-row .c.p{background:#FFFDF8}
+.g-row .lab{font:800 8pt Nunito,Arial,sans-serif;color:var(--deep);width:11mm;text-align:right;flex:none}
+.sh-bottom{display:flex;gap:5mm;align-items:stretch}
+.sh-left{flex:1;display:flex;flex-direction:column;justify-content:center;gap:3mm}
+.sh-left .r{font-size:11pt;font-weight:800}
+.sh-left .r span{display:inline-block;border-bottom:1px dashed #9C8665;width:18mm;margin:0 1.5mm}
+.sh-left .m{font:600 italic 12pt 'Cormorant Garamond',Georgia,serif;color:var(--deep)}
+.sh-app{width:94mm;background:var(--ink);color:#fff;border-radius:5mm;padding:4mm 4.5mm;display:flex;gap:4mm;align-items:center}
+.sh-app .qr{width:24mm;height:24mm;background:#fff;border-radius:2mm;padding:1.2mm;flex:none}
+.sh-app .qr img{width:100%;height:100%;display:block}
+.sh-app p{font-size:8.6pt;line-height:1.4;font-weight:600}
+.sh-app p b{display:block;font:600 13pt 'Cormorant Garamond',Georgia,serif;margin-bottom:1mm;color:#F3D493}
+.sh-foot{text-align:center;font-size:7.5pt;color:#9C8665;font-weight:700;margin-top:3mm}
+
+@page{size:A4;margin:0}
+@media print{
+  body{background:#fff}
+  .wrap{display:none!important}
+  #printZone{display:block!important}
+  #printZone .sheet{page-break-after:always}
+}
+#printZone{display:none}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <a class="logo d" href="/">Cozee <em>&amp;</em> Monee</a>
+  <div class="hero">
+    <img src="/icon-512.png?v=5" alt="Cozee le hérisson qui te regarde par la fenêtre">
+    <h1 class="d">Ta grille des cases,<br>offerte</h1>
+    <p>Fais tes courses sans calculatrice : 1 case = 1 €.<br>Au rayon, tu colories, et tu vois tout de suite ce qu'il te reste.</p>
+  </div>
+
+  <form class="card" id="f" novalidate>
+    <label class="q" for="bud">Quel est ton budget courses par semaine ?</label>
+    <div class="budget"><input id="bud" type="number" inputmode="numeric" min="10" max="400" step="1" placeholder="80" required><span>€</span></div>
+    <div class="chips" id="chips"><button type="button" data-v="50">50 €</button><button type="button" data-v="80">80 €</button><button type="button" data-v="100">100 €</button><button type="button" data-v="150">150 €</button><button type="button" data-v="200">200 €</button></div>
+    <label class="q" for="em" style="margin-top:20px">Ton email</label>
+    <input class="fld" id="em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="toi@exemple.fr" required>
+    <label class="chk"><input type="checkbox" id="ok"><span>J'accepte de recevoir ma grille et les astuces budget de Cozee &amp; Monee par email. Désinscription en un clic. <a href="/site/confidentialite.html" target="_blank">Confidentialité</a></span></label>
+    <p class="err" id="err" role="alert"></p>
+    <button class="btn" type="submit" id="go">Créer ma grille</button>
+  </form>
+
+  <div class="card" id="done">
+    <h2 class="d">Ta grille de <span id="dN">80</span> cases est prête</h2>
+    <p>Imprime-la et glisse-la dans ton sac de courses avec un crayon.</p>
+    <button class="btn" type="button" id="dl">Télécharger mon PDF</button>
+    <button class="btn alt" type="button" id="pr">Imprimer</button>
+    <button class="btn alt" type="button" id="again">Changer de budget</button>
+    <div class="preview" id="pv"></div>
+    <div class="app"><img src="/icon-192.png?v=5" alt=""><p>Envie d'aller plus vite ? Dans l'appli, les cases se colorient toutes seules et ta liste se prépare pour toi. <a href="https://app.cozeemonee.com/?src=grille">Essayer gratuitement</a></p></div>
+  </div>
+  <p class="note">Gratuit, sans engagement. Ton email ne sera jamais revendu.</p>
+</div>
+<div id="printZone"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+<script>
+const $=id=>document.getElementById(id);
+const MM=96/25.4;
+function sheetHTML(n){
+  n=Math.max(10,Math.min(400,Math.round(n)));
+  const cols=n<=150?10:20, rows=Math.ceil(n/cols);
+  const W=186-11-2, H=150;                               // zone de la grille, en mm
+  const gapX=cols===10?2.6:1.5, gapG=cols===10?4:2.6;    // espace, et espace tous les 5
+  let size=Math.min(13,(W-gapX*(cols-1)-gapG*(cols/5-1))/cols);
+  const gapY=Math.max(1.2,Math.min(2.6,size*0.22));
+  size=Math.min(size,(H-gapY*(rows-1)-(Math.ceil(rows/5)-1)*2)/rows);
+  let g='';
+  for(let r=0;r<rows;r++){
+    let row='';
+    for(let c=0;c<cols;c++){
+      const i=r*cols+c;
+      const ml=c===0?0:(c%5===0?gapG:gapX);
+      row+=i<n?`<div class="c" style="width:${size}mm;height:${size}mm;margin-left:${ml}mm"></div>`:`<div style="width:${size}mm;height:${size}mm;margin-left:${ml}mm;flex:none"></div>`;
+    }
+    const upto=Math.min(n,(r+1)*cols);
+    const mt=r===0?0:(r%5===0?gapY+2:gapY);
+    g+=`<div class="g-row" style="margin-top:${mt}mm">${row}<div class="lab">${upto} €</div></div>`;
+  }
+  return `<div class="sheet">
+  <div class="sh-top"><img src="/icon-512.png?v=5" alt=""><div class="t"><p class="k">La grille de Cozee &amp; Monee</p><h1>Mes courses en cases</h1><span class="b">Budget : ${n} € · ${n} cases</span></div></div>
+  <div class="sh-fill"><div>Semaine du</div><div>Magasin</div></div>
+  <div class="sh-steps"><div><b>1</b><span>Arrondis le prix à l'euro du dessus : 2,30 € = 3 cases.</span></div><div><b>2</b><span>Colorie autant de cases, au fil du caddie.</span></div><div><b>3</b><span>Une ligne pleine = ${cols} € dépensés. Plus de cases ? On repose.</span></div></div>
+  <div class="sh-grid">${g}</div>
+  <div class="sh-bottom">
+    <div class="sh-left"><p class="r">Il me reste <span></span> cases</p><p class="r">Économisé cette semaine <span></span> €</p><p class="m">Bravo, chaque case vide est une noisette de gagnée !</p></div>
+    <div class="sh-app"><div class="qr"><img src="img/qr-app.svg" alt=""></div><p><b>Les cases, sans crayon</b>Dans l'appli Cozee &amp; Monee, les cases se colorient toutes seules, elle retient tes prix et prépare ta liste. Gratuit sur app.cozeemonee.com</p></div>
+  </div>
+  <p class="sh-foot">cozeemonee.com · Imprime-la chaque semaine, elle est à toi.</p>
+</div>`}
+let N=0;
+function showSheet(n){N=Math.max(10,Math.min(400,Math.round(n)));$('dN').textContent=N;$('printZone').innerHTML=sheetHTML(N);
+  const pv=$('pv');pv.innerHTML=sheetHTML(N);const s=pv.querySelector('.sheet');const k=pv.clientWidth/(210*MM);s.style.transform=`scale(${k})`;pv.style.height=(296*MM*k)+'px'}
+document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>{$('bud').value=b.dataset.v;document.querySelectorAll('#chips button').forEach(x=>x.classList.toggle('on',x===b))});
+$('bud').oninput=()=>document.querySelectorAll('#chips button').forEach(x=>x.classList.toggle('on',x.dataset.v===$('bud').value));
+$('f').onsubmit=async e=>{e.preventDefault();$('err').textContent='';
+  const n=+$('bud').value, em=$('em').value.trim();
+  if(!n||n<10||n>400){$('err').textContent='Indique un budget entre 10 et 400 €';return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){$('err').textContent='Vérifie ton adresse email';return}
+  if(!$('ok').checked){$('err').textContent='Coche la case pour recevoir ta grille';return}
+  $('go').disabled=true;$('go').textContent='Un instant…';
+  try{const r=await fetch('/api/newsletter',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:em,consent:true,source:'grille'})});
+    if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.error||'Oups, réessaie dans un instant')}
+    try{localStorage.setItem('cm-grille',String(n))}catch(_){}
+    $('f').style.display='none';$('done').style.display='block';showSheet(n);scrollTo({top:0,behavior:'smooth'})}
+  catch(x){$('err').textContent=x.message;$('go').disabled=false;$('go').textContent='Créer ma grille'}};
+$('again').onclick=()=>{$('done').style.display='none';$('f').style.display='block';$('go').disabled=false;$('go').textContent='Créer ma grille';$('bud').focus()};
+$('pr').onclick=()=>window.print();
+$('dl').onclick=async()=>{const b=$('dl');b.disabled=true;b.textContent='Préparation…';
+  try{const el=document.createElement('div');el.innerHTML=sheetHTML(N);el.style.cssText='position:fixed;left:-10000px;top:0';document.body.appendChild(el);
+    await document.fonts.ready;
+    await html2pdf().set({margin:0,filename:`grille-cozee-monee-${N}-cases.pdf`,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(el.firstElementChild).save();
+    el.remove()}
+  catch(_){window.print()}
+  b.disabled=false;b.textContent='Télécharger mon PDF'};
+// Aperçu direct : /site/cases.html?apercu=80
+const q=new URLSearchParams(location.search);
+if(q.get('apercu')){document.body.innerHTML='<div id="printZone" style="display:block"></div>';document.getElementById('printZone').innerHTML=sheetHTML(+q.get('apercu')||80)}
+else if(q.get('b'))$('bud').value=q.get('b');
+</script>
+</body>
+</html>
