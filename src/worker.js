@@ -22,7 +22,7 @@ function premiumOf(u, env) {
   const paid = u.plan !== 'free' && u.plan_end > now, trial = u.trial_end > now;
   return { premium: !payOn || paid || trial, paid, trial: !paid && trial, trialEnd: u.trial_end, plan: u.plan, planEnd: u.plan_end, payOn };
 }
-const me = (u, env) => ({ email: u.email, created: u.created, news: !!u.news, ...premiumOf(u, env) });
+const me = (u, env) => ({ email: u.email, created: u.created, news: !!u.news, planner: !!u.planner, ...premiumOf(u, env) });
 
 // ---- Brevo (emails) : actif seulement si le secret BREVO_KEY et les ids de listes sont posés ----
 const brevoOn = env => !!(env.BREVO_KEY && env.BREVO_LIST_ACCOUNTS);
