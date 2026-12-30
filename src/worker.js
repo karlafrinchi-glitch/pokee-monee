@@ -22,7 +22,26 @@ function premiumOf(u, env) {
   const paid = u.plan !== 'free' && u.plan_end > now, trial = u.trial_end > now;
   return { premium: !payOn || paid || trial, paid, trial: !paid && trial, trialEnd: u.trial_end, plan: u.plan, planEnd: u.plan_end, payOn };
 }
-const me = (u, env) => ({ email: u.email, created: u.created, news: !!u.news, planner: !!u.planner, ...premiumOf(u, env) });
+const me = (u, env) => ({ email: u.email, created: u.created, news: !!u.news, planner: !!u.planner, home: u.home || null, ...premiumOf(u, env) });
+const skey = u => u.home ? 'h:' + u.home : 's:' + u.id;
+// Dans un foyer, un abonnement Premium (ou le planner) d'un membre profite à tous.
+// En quittant le foyer, on garde une copie des données communes sur son compte perso.
+async function leaveHome(env, u, deleting) {
+  const home = u.home;
+  const cur = await env.DATA.getWithMetadata('h:' + home, { type: 'text' });
+  if (cur.value && !deleting) await env.DATA.put('s:' + u.id, cur.value, { metadata: { updated: Date.now() } });
+  await env.DB.prepare('UPDATE users SET home=NULL WHERE id=?').bind(u.id).run();
+  const n = (await env.DB.prepare('SELECT COUNT(*) n FROM users WHERE home=?').bind(home).first()).n;
+  if (!n) await env.DATA.delete('h:' + home);
+}
+async function meA(u, env) {
+  const m = me(u, env);
+  if (!u.home) return m;
+  const rows = (await env.DB.prepare('SELECT * FROM users WHERE home=?').bind(u.home).all()).results || [];
+  m.members = rows.map(r => r.id === u.id ? 'toi' : r.email);
+  for (const r of rows) { const pr = premiumOf(r, env); if (pr.paid) { m.premium = true; m.paid = true; } if (r.planner) m.planner = true; }
+  return m;
+}
 
 // ---- Brevo (emails) : actif seulement si le secret BREVO_KEY et les ids de listes sont posés ----
 const brevoOn = env => !!(env.BREVO_KEY && env.BREVO_LIST_ACCOUNTS);
@@ -91,7 +110,7 @@ async function api(req, env, url, ctx) {
     ctx.waitUntil(brevoUpsert(env, email, news, 'appli'));
     const tok = await newSession(env, id);
     const u = await env.DB.prepare('SELECT * FROM users WHERE id=?').bind(id).first();
-    return json({ me: me(u, env), hasData: false }, 200, { 'set-cookie': cookie(tok, YEAR / 1000) });
+    return json({ me: await meA(u, env), hasData: false }, 200, { 'set-cookie': cookie(tok, YEAR / 1000) });
   }
   if (p === '/api/login' && method === 'POST') {
     const email = cleanEmail(body.email), pw = String(body.password || '');
@@ -101,8 +120,8 @@ async function api(req, env, url, ctx) {
     if (!u || !same(h, u.pass)) return err('Email ou mot de passe incorrect', 401);
     await env.DB.prepare('DELETE FROM attempts WHERE key=?').bind('login:' + email).run();
     const tok = await newSession(env, u.id);
-    const meta = await env.DATA.getWithMetadata('s:' + u.id, { type: 'text' });
-    return json({ me: me(u, env), hasData: !!meta.value, updated: meta.metadata?.updated || 0 }, 200, { 'set-cookie': cookie(tok, YEAR / 1000) });
+    const meta = await env.DATA.getWithMetadata(skey(u), { type: 'text' });
+    return json({ me: await meA(u, env), hasData: !!meta.value, updated: meta.metadata?.updated || 0 }, 200, { 'set-cookie': cookie(tok, YEAR / 1000) });
   }
   if (p === '/api/forgot' && method === 'POST') {
     const email = cleanEmail(body.email);
@@ -133,8 +152,8 @@ async function api(req, env, url, ctx) {
       env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(r.user_id)]);
     const u = await env.DB.prepare('SELECT * FROM users WHERE id=?').bind(r.user_id).first();
     const s2 = await newSession(env, u.id);
-    const meta = await env.DATA.getWithMetadata('s:' + u.id, { type: 'text' });
-    return json({ me: me(u, env), hasData: !!meta.value, updated: meta.metadata?.updated || 0 }, 200, { 'set-cookie': cookie(s2, YEAR / 1000) });
+    const meta = await env.DATA.getWithMetadata(skey(u), { type: 'text' });
+    return json({ me: await meA(u, env), hasData: !!meta.value, updated: meta.metadata?.updated || 0 }, 200, { 'set-cookie': cookie(s2, YEAR / 1000) });
   }
   if (p === '/api/newsletter' && method === 'POST') {
     const email = cleanEmail(body.email);
@@ -153,18 +172,23 @@ async function api(req, env, url, ctx) {
   }
 
   const u = await currentUser(req, env);
-  if (p === '/api/me' && method === 'GET') return u ? json({ me: me(u, env) }) : json({ me: null, payOn: env.PAY_ON === 'true' });
+  if (p === '/api/me' && method === 'GET') return u ? json({ me: await meA(u, env) }) : json({ me: null, payOn: env.PAY_ON === 'true' });
   if (!u) return err('Connecte-toi d’abord', 401);
 
   if (p === '/api/state' && method === 'GET') {
-    const r = await env.DATA.getWithMetadata('s:' + u.id, { type: 'text' });
-    return json({ data: r.value ? JSON.parse(r.value) : null, updated: r.metadata?.updated || 0 });
+    const r = await env.DATA.getWithMetadata(skey(u), { type: 'text' });
+    return json({ data: r.value ? JSON.parse(r.value) : null, updated: r.metadata?.updated || 0, home: u.home || null });
   }
   if (p === '/api/state' && method === 'PUT') {
     const raw = JSON.stringify(body.data ?? null);
     if (raw.length > MAX_STATE) return err('Données trop lourdes (photos ?)', 413);
+    if (body.base != null && !body.force) {
+      const cur = await env.DATA.getWithMetadata(skey(u), { type: 'text' });
+      const cu = cur.metadata?.updated || 0;
+      if (cur.value && cu !== body.base) return json({ conflict: true, data: JSON.parse(cur.value), updated: cu }, 409);
+    }
     const updated = Date.now();
-    await env.DATA.put('s:' + u.id, raw, { metadata: { updated } });
+    await env.DATA.put(skey(u), raw, { metadata: { updated } });
     return json({ ok: true, updated });
   }
   if (p === '/api/news' && method === 'POST') {
@@ -182,9 +206,50 @@ async function api(req, env, url, ctx) {
     await env.DB.prepare('DELETE FROM sessions WHERE user_id=? AND token_hash<>?').bind(u.id, u.th).run();
     return json({ ok: true });
   }
+  if (p === '/api/home' && method === 'GET') {
+    if (!u.home) return json({ home: null });
+    const rows = (await env.DB.prepare('SELECT id,email FROM users WHERE home=?').bind(u.home).all()).results || [];
+    return json({ home: u.home, members: rows.map(r => ({ me: r.id === u.id, email: r.email })) });
+  }
+  if (p === '/api/home/invite' && method === 'POST') {
+    let home = u.home;
+    if (!home) {   // création du foyer : on y copie les données du compte
+      home = crypto.randomUUID();
+      const cur = await env.DATA.getWithMetadata('s:' + u.id, { type: 'text' });
+      if (cur.value) await env.DATA.put('h:' + home, cur.value, { metadata: { updated: cur.metadata?.updated || Date.now() } });
+      await env.DB.prepare('UPDATE users SET home=? WHERE id=?').bind(home, u.id).run();
+    }
+    const n = (await env.DB.prepare('SELECT COUNT(*) n FROM users WHERE home=?').bind(home).first()).n;
+    if (n >= 6) return err('Ton foyer compte déjà 6 personnes', 400);
+    const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; const r = rand(6); let code = ''; for (const b of r) code += A[b % A.length];
+    await env.DATA.put('inv:' + code, home, { expirationTtl: 172800 });
+    return json({ code, home, expires: Date.now() + 172800000 });
+  }
+  if (p === '/api/home/join' && method === 'POST') {
+    const code = String(body.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (await limited(env, 'join:' + u.id, 10)) return err('Trop d’essais. Réessaie plus tard.', 429);
+    const home = code.length === 6 ? await env.DATA.get('inv:' + code) : null;
+    if (!home) return err('Ce code n’existe pas ou a expiré. Demande un nouveau code.', 400);
+    if (u.home === home) return err('Tu fais déjà partie de ce foyer', 400);
+    const n = (await env.DB.prepare('SELECT COUNT(*) n FROM users WHERE home=?').bind(home).first()).n;
+    if (n >= 6) return err('Ce foyer compte déjà 6 personnes', 400);
+    if (u.home) await leaveHome(env, u);
+    await env.DB.prepare('UPDATE users SET home=? WHERE id=?').bind(home, u.id).run();
+    const r = await env.DATA.getWithMetadata('h:' + home, { type: 'text' });
+    u.home = home;
+    return json({ me: await meA(u, env), data: r.value ? JSON.parse(r.value) : null, updated: r.metadata?.updated || 0 });
+  }
+  if (p === '/api/home/leave' && method === 'POST') {
+    if (!u.home) return json({ ok: true });
+    await leaveHome(env, u);
+    u.home = null;
+    const r = await env.DATA.getWithMetadata('s:' + u.id, { type: 'text' });
+    return json({ me: await meA(u, env), data: r.value ? JSON.parse(r.value) : null, updated: r.metadata?.updated || 0 });
+  }
   if (p === '/api/account' && method === 'POST' && body.action === 'delete') {
     if (!same(await hashPass(String(body.password || ''), u.salt), u.pass)) return err('Mot de passe incorrect', 401);
     await env.DATA.delete('s:' + u.id);
+    if (u.home) await leaveHome(env, u, true);
     ctx.waitUntil(brevo(env, 'DELETE', '/contacts/' + encodeURIComponent(u.email)));
     await env.DB.batch([env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(u.id), env.DB.prepare('DELETE FROM users WHERE id=?').bind(u.id)]);
     return json({ ok: true }, 200, { 'set-cookie': cookie('', 0) });

@@ -8,3 +8,6 @@ CREATE TABLE IF NOT EXISTS resets (token_hash TEXT PRIMARY KEY, user_id TEXT NOT
 
 -- achat unique du budget planner
 ALTER TABLE users ADD COLUMN planner INTEGER DEFAULT 0;
+
+-- foyer partagé (couples, familles)
+ALTER TABLE users ADD COLUMN home TEXT;

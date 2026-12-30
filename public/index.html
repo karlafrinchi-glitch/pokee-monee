@@ -1246,7 +1246,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#goAdd'))return;cons
 const ACC={api:false,me:null,payOn:false,timer:0,busy:false,synced:+(localStorage.getItem('cm-synced')||0)};
 const PAY={month:'',year:''}; /* liens de paiement Stripe, à brancher */
 async function apiF(path,opt={}){const o={credentials:'same-origin',headers:{}, ...opt};if(o.body&&typeof o.body!=='string'){o.body=JSON.stringify(o.body);o.headers['content-type']='application/json'}
- const r=await fetch(path,o);let d={};try{d=await r.json()}catch(_){}if(!r.ok)throw Object.assign(new Error(d.error||'Connexion impossible. Vérifie ton réseau.'),{status:r.status});return d}
+ const r=await fetch(path,o);let d={};try{d=await r.json()}catch(_){}if(!r.ok)throw Object.assign(new Error(d.error||'Connexion impossible. Vérifie ton réseau.'),{status:r.status,data:d});return d}
 function isPrem(){if(!ACC.api||!ACC.payOn)return true;return !!(ACC.me&&ACC.me.premium)}
 function hasPlanner(){return isPrem()||!!(ACC.me&&ACC.me.planner)}
 function premGate(t){if(t==='budget'?hasPlanner():isPrem())return false;paywallSheet(t);return true}
@@ -1254,24 +1254,65 @@ const fmtD=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long'
 function statusTxt(){const m=ACC.me;if(!ACC.payOn)return 'Bêta : tout est offert';if(!m)return 'Gratuit';if(m.paid)return 'Premium';if(m.trial)return `Essai Premium jusqu’au ${fmtD(m.trialEnd)}`;return 'Gratuit'}
 function hasLocalData(){try{return (S.nuts||0)>0||(S.paws||[]).length>0||(S.lists||[]).some(l=>(l.list||[]).length)||(S.cooked||[]).length>0||Object.keys(S.prices||{}).length>0}catch(_){return false}}
 function snap(){if(S.lists)syncCur();return JSON.parse(JSON.stringify(S))}
+function setBase(o){try{localStorage.setItem('cm-base',JSON.stringify(o))}catch(_){try{localStorage.removeItem('cm-base')}catch(__){}}}
+function getBase(){try{return JSON.parse(localStorage.getItem('cm-base')||'null')}catch(_){return null}}
+/* fusion à trois : ce qui a changé ici + ce qui a changé chez l'autre depuis la dernière synchro */
+const mKey=x=>x&&typeof x==='object'?(x.id!=null?'i'+x.id:x.t!=null?'t'+x.t:typeof x.n==='string'?'n'+x.n:typeof x.l==='string'?'l'+x.l:null):null;
+function merge3(b,l,r){const J=JSON.stringify;if(J(l)===J(r))return l;if(b===undefined)return l===undefined?r:l;if(J(l)===J(b))return r;if(J(r)===J(b))return l;
+ if(Array.isArray(l)&&Array.isArray(r)){const keyed=a=>a.length&&a.every(x=>mKey(x)!=null);
+  if(keyed(l)||keyed(r)){const bm=new Map((Array.isArray(b)?b:[]).filter(x=>mKey(x)).map(x=>[mKey(x),x])),lm=new Map(l.map(x=>[mKey(x),x])),rm=new Map(r.map(x=>[mKey(x),x]));const out=[],seen=new Set();
+   for(const x of [...l,...r]){const k=mKey(x);if(k==null||seen.has(k))continue;seen.add(k);const inB=bm.has(k),inL=lm.has(k),inR=rm.has(k);
+    if(inL&&inR)out.push(merge3(bm.get(k),lm.get(k),rm.get(k)));else if(inL&&!inB)out.push(lm.get(k));else if(inR&&!inB)out.push(rm.get(k));else if(inL&&!inR){if(J(lm.get(k))!==J(bm.get(k)))out.push(lm.get(k))}else if(inR&&!inL){if(J(rm.get(k))!==J(bm.get(k)))out.push(rm.get(k))}}
+   return out}
+  if(l.every(x=>typeof x!=='object')&&r.every(x=>typeof x!=='object')){const bs=new Set(Array.isArray(b)?b:[]);const out=[...new Set([...l,...r])].filter(x=>!(bs.has(x)&&(!l.includes(x)||!r.includes(x))));return out}
+  return l}
+ if(l&&r&&typeof l==='object'&&typeof r==='object'&&!Array.isArray(l)){const o={},bb=b&&typeof b==='object'?b:{};for(const k of new Set([...Object.keys(l),...Object.keys(r)])){if(!(k in l)&&k in bb&&J(r[k])===J(bb[k]))continue;if(!(k in r)&&k in bb&&J(l[k])===J(bb[k]))continue;o[k]=merge3(bb[k],l[k],r[k])}return o}
+ return l}
 async function pushNow(){if(!ACC.me||ACC.busy)return;ACC.busy=true;clearTimeout(ACC.timer);
- try{const d=await apiF('/api/state',{method:'PUT',body:{data:snap()}});ACC.synced=d.updated;localStorage.setItem('cm-synced',d.updated);localStorage.removeItem('cm-dirty')}
+ try{let data=snap();for(let i=0;i<3;i++){try{const d=await apiF('/api/state',{method:'PUT',body:{data,base:ACC.synced||0}});ACC.synced=d.updated;localStorage.setItem('cm-synced',d.updated);localStorage.removeItem('cm-dirty');setBase(data);break}
+   catch(e){if(e.status!==409)throw e;const rem=e.data||{};const merged=merge3(getBase()||{},data,rem.data||{});ACC.synced=rem.updated;data=merged;ACC.applying=true;S={...def(),...merged};loadCur();try{localStorage.setItem(K,JSON.stringify(S))}catch(_){}all();renderTop();ACC.applying=false}}}
  catch(e){if(e.status===401){ACC.me=null;renderAcc()}else if(e.status===413)toast('Sauvegarde trop lourde : retire quelques photos du carnet')}
  finally{ACC.busy=false}}
 function schedPush(){if(!ACC.me)return;localStorage.setItem('cm-dirty','1');clearTimeout(ACC.timer);ACC.timer=setTimeout(pushNow,2500)}
-function applyServer(data,updated){if(!data)return;ACC.applying=true;S={...def(),...data};if(!Array.isArray(S.lists)||!S.lists.length){S.lists=[{id:'l1',name:'Courses',budget:S.budget,list:S.list||[],last:-1,shopping:false}];S.cur='l1'}loadCur();ACC.synced=updated;localStorage.setItem('cm-synced',updated);localStorage.removeItem('cm-dirty');try{localStorage.setItem(K,JSON.stringify(S))}catch(_){}all();renderTop();ACC.applying=false}
+function applyServer(data,updated){if(!data)return;setBase(data);ACC.applying=true;S={...def(),...data};if(!Array.isArray(S.lists)||!S.lists.length){S.lists=[{id:'l1',name:'Courses',budget:S.budget,list:S.list||[],last:-1,shopping:false}];S.cur='l1'}loadCur();ACC.synced=updated;localStorage.setItem('cm-synced',updated);localStorage.removeItem('cm-dirty');try{localStorage.setItem(K,JSON.stringify(S))}catch(_){}all();renderTop();ACC.applying=false}
 async function pullOrPush(){const d=await apiF('/api/state');
  if(d.data&&d.updated>ACC.synced&&!localStorage.getItem('cm-dirty'))applyServer(d.data,d.updated);
+ else if(d.data&&d.updated>ACC.synced&&localStorage.getItem('cm-dirty')&&(ACC.me&&ACC.me.home||getBase()))await pushNow();
  else if(d.data&&d.updated>ACC.synced&&localStorage.getItem('cm-dirty'))conflictSheet(d);
  else if(!d.data||localStorage.getItem('cm-dirty'))await pushNow()}
 {const _sv=save;save=function(){_sv();if(ACC.me&&!ACC.applying)schedPush()}}
+setInterval(()=>{if(ACC.me&&ACC.me.home&&document.visibilityState==='visible'&&!ACC.busy)pullOrPush().catch(()=>{})},15000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&localStorage.getItem('cm-dirty'))pushNow();else if(document.visibilityState==='visible'&&ACC.me)pullOrPush().catch(()=>{})});
 function conflictSheet(d){openSheet(`<h2 style="font-weight:600;font-size:26px">Quelles données garder ?</h2><p style="font-size:15px">Ton compte contient une sauvegarde du ${fmtD(d.updated)}, et ce téléphone a aussi des données.</p>
  <button class="btn" type="button" id="cfSrv">Reprendre ma sauvegarde</button><button class="btn alt" type="button" id="cfLoc">Garder celles de ce téléphone</button><p class="muted" style="font-size:13px;font-weight:700">L’autre version sera remplacée.</p>`);
  $('cfSrv').onclick=()=>{applyServer(d.data,d.updated);closeSheet();toast('Sauvegarde reprise')};$('cfLoc').onclick=async()=>{closeSheet();await pushNow();toast('Ce téléphone est sauvegardé')}}
+function homeSheet(){const m=ACC.me;if(!m)return accSheet('new','Crée ton compte pour partager ton budget');
+ const mem=(m.members||[]).filter(x=>x!=='toi');
+ openSheet(`<div style="display:flex;align-items:center;gap:12px"><img src="${IMGS.duo||IMGS.face}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;background:#FBEFD9"><div><p class="muted" style="font-size:13px;font-weight:800">${m.home?'Ton foyer':'Couple, famille, colocation'}</p><h2 style="font-weight:600;font-size:26px;line-height:1.1">Foyer partagé</h2></div></div>
+ ${m.home?`<div class="card" style="padding:14px"><p style="font-weight:800">Dans ton foyer</p><p class="muted" style="font-size:14px;margin-top:4px">Toi${mem.length?' et '+mem.map(esc).join(', '):''}</p></div>`:`<p style="font-size:15px">Vos listes de courses, vos menus et votre budget, au même endroit. Ce que l’un coche au magasin apparaît chez l’autre en quelques secondes.</p><ul class="feat"><li>Une seule liste de courses, à deux</li><li>Le même budget, les mêmes enveloppes</li><li>Chacun garde son compte et son mot de passe</li><li>Le Premium d’un membre profite à tout le foyer</li></ul>`}
+ <button class="btn" type="button" id="hInv">${m.home?'Inviter quelqu’un':'Inviter mon ou ma partenaire'}</button>
+ <form id="hJoinF" style="display:grid;gap:8px;margin-top:4px"><label class="fldw">Tu as reçu un code ?<input class="fld" id="hCode" placeholder="Ex. K7M2QX" autocapitalize="characters" autocomplete="off" maxlength="8" style="text-transform:uppercase;letter-spacing:.15em;font-weight:800"></label><p class="aerr" id="hErr" role="alert"></p><button class="btn alt" type="submit">Rejoindre ce foyer</button></form>
+ ${m.home?'<button class="link" type="button" id="hLeave" style="color:var(--rose);margin-top:6px">Quitter le foyer</button>':''}`);
+ $('hInv').onclick=async()=>{const bt=$('hInv');bt.disabled=true;bt.textContent='Un instant…';try{const d=await apiF('/api/home/invite',{method:'POST',body:{}});if(!m.home){ACC.me.home=d.home;await pushNow()}inviteSheet(d.code)}catch(x){toast(x.message);bt.disabled=false;bt.textContent='Inviter'}};
+ $('hJoinF').onsubmit=e=>{e.preventDefault();joinHome($('hCode').value)};
+ if($('hLeave'))$('hLeave').onclick=()=>{openSheet(`<h2 style="font-weight:600;font-size:26px">Quitter le foyer ?</h2><p style="font-size:15px">Tu gardes une copie de tout ce qu’il y a dans le foyer aujourd’hui, sur ton compte à toi. Les autres membres continuent sans toi.</p><button class="btn" type="button" id="hLv2" style="background:var(--rose)">Quitter le foyer</button><button class="btn alt" type="button" onclick="homeSheet()">Annuler</button>`);
+  $('hLv2').onclick=async()=>{try{const d=await apiF('/api/home/leave',{method:'POST',body:{}});ACC.me=d.me;if(d.data)applyServer(d.data,d.updated);closeSheet();toast('Tu as quitté le foyer');renderAcc()}catch(x){toast(x.message)}}}}
+function inviteSheet(code){const link='https://app.cozeemonee.com/?join='+code;const txt=`Rejoins notre foyer sur Cozee & Monee pour partager nos courses et notre budget : ${link} (code ${code}, valable 48 h)`;
+ openSheet(`<h2 style="font-weight:600;font-size:26px">Ton code d’invitation</h2><p style="font-size:15px">Envoie-le à la personne à inviter. Elle crée son compte (ou se connecte), puis entre ce code.</p>
+ <p class="d" style="font-size:44px;font-weight:700;letter-spacing:.18em;text-align:center;margin:8px 0">${code}</p><p class="muted" style="text-align:center;font-size:13px;font-weight:700">Valable 48 heures</p>
+ <button class="btn" type="button" id="hShare">Envoyer l’invitation</button><button class="btn alt" type="button" id="hCopy">Copier le lien</button>`);
+ $('hShare').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Cozee & Monee',text:txt});return}catch(_){return}}location.href='sms:?&body='+encodeURIComponent(txt)};
+ $('hCopy').onclick=()=>{navigator.clipboard?.writeText(link).then(()=>toast('Lien copié')).catch(()=>toast(link))}}
+async function joinHome(code){code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==6){if($('hErr'))$('hErr').textContent='Le code fait 6 caractères';return}
+ if(!ACC.me){try{sessionStorage.setItem('cm-join',code)}catch(_){}return accSheet('new','Crée ton compte pour rejoindre le foyer')}
+ openSheet(`<h2 style="font-weight:600;font-size:26px">Rejoindre ce foyer ?</h2><p style="font-size:15px">Tu verras les listes, les menus et le budget du foyer. Tes données actuelles restent gardées sur ton compte, et tu les retrouves si tu quittes le foyer.</p><p class="aerr" id="hErr2" role="alert"></p><button class="btn" type="button" id="hJ2">Rejoindre</button><button class="btn alt" type="button" onclick="closeSheet()">Annuler</button>`);
+ $('hJ2').onclick=async()=>{try{if(localStorage.getItem('cm-dirty'))await pushNow();const d=await apiF('/api/home/join',{method:'POST',body:{code}});ACC.me=d.me;if(d.data)applyServer(d.data,d.updated);else await pushNow();closeSheet();toast('Bienvenue dans le foyer !');renderAcc()}catch(x){$('hErr2').textContent=x.message}}}
+function checkJoinLink(){let c='';try{c=new URLSearchParams(location.search).get('join')||''}catch(_){}if(!c)return;history.replaceState(null,'',location.pathname+location.hash);try{sessionStorage.setItem('cm-join',c)}catch(_){}}
+function pendingJoin(){let c='';try{c=sessionStorage.getItem('cm-join')||''}catch(_){}if(c&&ACC.me){sessionStorage.removeItem('cm-join');setTimeout(()=>joinHome(c),500)}}
 function accRow(){if(!ACC.api)return '';const m=ACC.me;
  return m?`<div class="accBox"><div class="row"><div><b style="font-size:15px">Mon compte</b><br><small>${esc(m.email)}</small></div><span class="badgeP">${esc(statusTxt())}</span></div>
  <div class="setrow" style="padding:6px 0"><div><b>Newsletter</b><small>Astuces budget et nouveautés par email</small></div><button class="tg" type="button" role="switch" aria-checked="${!!m.news}" id="aNewsT" aria-label="Newsletter"></button></div>
+ <div class="setrow" style="padding:6px 0"><div><b>Foyer partagé</b><small>${m.home?`Partagé avec ${esc((m.members||[]).filter(x=>x!=='toi').join(', ')||'personne pour l’instant')}`:'Un seul budget pour le couple ou la famille'}</small></div><button class="link" type="button" id="aHome">${m.home?'Gérer':'Partager'}</button></div>
  <div style="display:flex;flex-wrap:wrap;gap:4px 16px"><button class="link" type="button" id="aSync">Sauvegarder maintenant</button>${ACC.payOn&&!m.paid?'<button class="link" type="button" id="aPrem">Passer Premium</button>':''}<button class="link" type="button" id="aPw">Changer le mot de passe</button><button class="link" type="button" id="aOut">Me déconnecter</button><button class="link" type="button" id="aDel" style="color:var(--rose)">Supprimer mon compte</button></div></div>`
  :`<div class="accBox"><div class="row"><div><b style="font-size:15px">Mon compte</b><br><small>Sauvegarde tes listes et noisettes, retrouve-les sur un autre téléphone.</small></div></div><div style="display:flex;gap:16px"><button class="link" type="button" id="aNew">Créer mon compte</button><button class="link" type="button" id="aIn">Me connecter</button></div></div>`}
 function accSheet(mode='new',why=''){const nw=mode==='new';
@@ -1332,11 +1373,13 @@ function renderAcc(){const box=$('accBox');if(!box)return;let hide=false;try{hid
  box.innerHTML=`<div class="card accCard"><img src="${IMGS.pface||IMGS.face}" alt=""><b>Ne perds pas tes noisettes</b><p class="muted" style="font-size:13px;font-weight:700;line-height:1.35">Crée ton compte gratuit : tout est sauvegardé, même si tu changes de téléphone.</p><div class="acts"><button class="btn" type="button" id="accGo">Créer mon compte</button><button class="btn alt" type="button" id="accLater" style="max-width:130px">Plus tard</button></div></div>`;
  $('accGo').onclick=()=>accSheet('new');$('accLater').onclick=()=>{try{localStorage.setItem('cm-acc-hide','1')}catch(_){}renderAcc();toast('Tu le retrouves dans les Réglages')}}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const go=f=>{closeSheet();setTimeout(f,60)};
- if(b.id==='aNew')go(()=>accSheet('new'));else if(b.id==='aIn')go(()=>accSheet('in'));else if(b.id==='aPw')go(pwSheet);else if(b.id==='aDel')go(delSheet);else if(b.id==='aPrem')go(()=>paywallSheet());
+ if(b.id==='aNew')go(()=>accSheet('new'));else if(b.id==='aIn')go(()=>accSheet('in'));else if(b.id==='aPw')go(pwSheet);else if(b.id==='aDel')go(delSheet);else if(b.id==='aPrem')go(()=>paywallSheet());else if(b.id==='aHome')go(homeSheet);
  else if(b.id==='aNewsT'){const on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',on);apiF('/api/news',{method:'POST',body:{on}}).then(d=>{ACC.me.news=d.news;toast(on?'Inscrite à la newsletter':'Désinscrite de la newsletter')}).catch(x=>{b.setAttribute('aria-checked',!on);toast(x.message)})}
  else if(b.id==='aSync'){pushNow().then(()=>toast('Sauvegardé !'))}
  else if(b.id==='aOut'){apiF('/api/logout',{method:'POST',body:{}}).catch(()=>{}).finally(()=>{ACC.me=null;localStorage.removeItem('cm-synced');ACC.synced=0;closeSheet();renderAcc();toast('Déconnectée. Tes données restent sur ce téléphone')})}});
-(async()=>{try{const d=await apiF('/api/me');ACC.api=true;ACC.me=d.me;ACC.payOn=d.me?d.me.payOn:!!d.payOn;renderAcc();if(ACC.me)await pullOrPush()}catch(_){ACC.api=false}})();
+checkJoinLink();
+(async()=>{try{const d=await apiF('/api/me');ACC.api=true;ACC.me=d.me;ACC.payOn=d.me?d.me.payOn:!!d.payOn;renderAcc();if(ACC.me)await pullOrPush();pendingJoin()}catch(_){ACC.api=false}})();
+setInterval(()=>{if(ACC.me)pendingJoin()},2000);
 /* ===== Mon budget : le planner interactif de Cozee & Monee (v2) ===== */
 const BM=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const BJ=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
@@ -1427,7 +1470,7 @@ function vHome(m,s){const B=bud(),now=new Date(),[y,mo]=BCUR.split('-').map(Numb
  const prog=cur?now.getDate()/nd:(BCUR<mkey(now)?1:0);const al=bAlerts(m,s);
  const next=bEvents(m).filter(e=>e.a<0&&!e.paid&&(!cur||e.day>=now.getDate())).sort((a,b)=>a.day-b.day).slice(0,4);
  const chs=Object.entries(B.ch).filter(([id])=>CH[id]);
- return `<div class="card bHello"><div><p class="d bHi">Bonjour${B.name?' '+besc(B.name):''}</p><p class="muted" style="font-weight:700">${BJ[now.getDay()].replace(/^./,c=>c.toUpperCase())} ${now.getDate()} ${BM[now.getMonth()]} · ${cur?`jour ${now.getDate()} sur ${nd}`:bLabel(BCUR)}</p>${B.name?'':`<button class="bLink" type="button" onclick="bName()">Ajouter ton prénom</button>`}</div>
+ return `<div class="card bHello"><div><p class="d bHi">Bonjour${bMyName()?' '+besc(bMyName()):''}</p><p class="muted" style="font-weight:700">${BJ[now.getDay()].replace(/^./,c=>c.toUpperCase())} ${now.getDate()} ${BM[now.getMonth()]} · ${cur?`jour ${now.getDate()} sur ${nd}`:bLabel(BCUR)}</p>${bMyName()?'':`<button class="bLink" type="button" onclick="bName()">Ajouter ton prénom</button>`}</div>
   <div class="bProg"><span class="bBar"><i style="width:${prog*100}%;background:var(--sage)"></i></span><span class="muted" style="font-size:12px;font-weight:800">${Math.round(prog*100)} % du mois</span></div>
   <p class="bTip"><b>Le conseil du jour</b> ${TIPS[doy%TIPS.length]}</p></div>
  ${empty?`<div class="card bEmpty"><p class="d" style="font-size:22px;font-weight:600">On prépare ton mois ?</p><p class="muted" style="margin:6px 0 14px">Tes revenus, tes factures et tes enveloppes : 3 minutes, et ton reste à vivre se calcule tout seul.</p><button class="btn" type="button" onclick="bSetup()">Préparer mon budget</button></div>`:''}
@@ -1521,8 +1564,10 @@ function bStart(){const m=bmonth();bForm('Sur mon compte le 1er',[{k:'s',l:'Sold
 function bChStart(id){bud().ch[id]={start:Date.now(),done:[]};bSave()}
 function bChTick(id,i){const c=bud().ch[id];const k=c.done.indexOf(i);if(k>=0)c.done.splice(k,1);else c.done.push(i);bSave()}
 function bWord(){const B=bud();bForm('Mon mot pour l’année',[{k:'w',l:'Un seul mot, qui te guide quand tu hésites devant un achat',v:B.word,ph:'Sérénité, liberté, audace…'}],o=>{B.word=o.w.slice(0,24)})}
-function bName(){const B=bud();bForm('Ton prénom',[{k:'n',l:'Pour te dire bonjour',v:B.name,ph:'Karla'}],o=>{B.name=o.n.slice(0,24)})}
-async function bShare(){const m=bmonth(),s=bstats(m),B=bud();const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const x=cv.getContext('2d');
+function bMyName(){try{return localStorage.getItem('cm-name')||''}catch(_){return ''}}
+function bName(){bForm('Ton prénom',[{k:'n',l:'Pour te dire bonjour',v:bMyName(),ph:'Karla'}],o=>{try{localStorage.setItem('cm-name',o.n.slice(0,24))}catch(_){}})}
+function bShare(){bShareA().catch(()=>toast('Impossible de créer l’image'))}
+async function bShareA(){const m=bmonth(),s=bstats(m),B=bud();const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const x=cv.getContext('2d');
  x.fillStyle='#FAF3E4';x.fillRect(0,0,1080,1350);x.fillStyle='#FFFDF8';x.beginPath();x.roundRect(60,60,960,1230,48);x.fill();
  try{const im=new Image();im.src='/icon-512.png?v=5';await im.decode();x.save();x.beginPath();x.roundRect(390,120,300,300,70);x.clip();x.drawImage(im,390,120,300,300);x.restore()}catch(_){}
  await document.fonts.ready;x.textAlign='center';x.fillStyle='#B9771A';x.font='italic 600 52px "Cormorant Garamond", Georgia, serif';x.fillText('Mon mois de '+BM[+BCUR.split('-')[1]-1],540,500);
