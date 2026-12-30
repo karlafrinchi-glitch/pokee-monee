@@ -114,7 +114,7 @@ label.q{display:block;font-weight:800;font-size:15px;margin-bottom:8px}
     <button class="btn alt" type="button" id="pr">Imprimer</button>
     <button class="btn alt" type="button" id="again">Changer de budget</button>
     <div class="preview" id="pv"></div>
-    <div class="app"><img src="/icon-192.png?v=5" alt=""><p>Envie d'aller plus vite ? Dans l'appli, les cases se colorient toutes seules et ta liste se prépare pour toi. <a href="https://app.cozeemonee.com/?src=grille">Essayer gratuitement</a></p></div>
+    <div class="app"><img src="/icon-192.png?v=5" alt=""><p>Envie d'aller plus vite ? Dans l'appli, les cases se colorient toutes seules et ta liste se prépare pour toi. <a href="https://app.cozeemonee.com/?src=grille" onclick="hit('grille_vers_appli')">Essayer gratuitement</a></p></div>
   </div>
   <p class="note">Gratuit, sans engagement. Ton email ne sera jamais revendu.</p>
 </div>
@@ -122,6 +122,9 @@ label.q{display:block;font-weight:800;font-size:15px;margin-bottom:8px}
 
 <script src="/site/html2pdf.bundle.min.js" defer></script>
 <script>
+function hit(e){try{fetch('/api/hit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({e}),keepalive:true})}catch(_){}}
+hit('grille_vue');
+
 const $=id=>document.getElementById(id);
 const MM=96/25.4;
 function sheetHTML(n){
@@ -179,7 +182,7 @@ $('dl').onclick=async()=>{const b=$('dl');b.disabled=true;b.textContent='Prépar
     const sh=el.firstElementChild;scrollTo(0,0);
     await document.fonts.ready;await Promise.all([...sh.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
     const W=sh.offsetWidth,H=sh.offsetHeight;
-    await html2pdf().set({margin:0,filename:`grille-cozee-monee-${N}-cases.pdf`,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',scrollX:0,scrollY:0,x:0,y:0,width:W,height:H,windowWidth:W,windowHeight:H},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:'avoid-all'}}).from(sh).save();
+    hit('grille_pdf');await html2pdf().set({margin:0,filename:`grille-cozee-monee-${N}-cases.pdf`,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',scrollX:0,scrollY:0,x:0,y:0,width:W,height:H,windowWidth:W,windowHeight:H},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:'avoid-all'}}).from(sh).save();
     el.remove();scrollTo(0,y0)}
   catch(_){window.print()}
   b.disabled=false;b.textContent='Télécharger mon PDF'};

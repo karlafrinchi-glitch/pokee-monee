@@ -61,7 +61,8 @@ function brevoUpsert(env, email, news, source) {
 }
 function brevoNews(env, email, on, source) {
   if (!env.BREVO_KEY || !env.BREVO_LIST_NEWS) return Promise.resolve();
-  if (on) return brevo(env, 'POST', '/contacts', { email, updateEnabled: true, listIds: [+env.BREVO_LIST_NEWS] });
+  const lid = source === 'grille' ? +(env.BREVO_LIST_GRILLE || 7) : +env.BREVO_LIST_NEWS;
+  if (on) return brevo(env, 'POST', '/contacts', { email, updateEnabled: true, listIds: [lid] });
   return brevo(env, 'POST', `/contacts/lists/${+env.BREVO_LIST_NEWS}/contacts/remove`, { emails: [email] });
 }
 
@@ -163,6 +164,16 @@ async function api(req, env, url, ctx) {
     if (!env.BREVO_KEY || !env.BREVO_LIST_NEWS) return err('Inscription bientôt ouverte, reviens très vite !', 503);
     const r = await brevoNews(env, email, true, String(body.source || 'site').slice(0, 30));
     if (!r || !r.ok) return err('Inscription impossible pour le moment, réessaie plus tard', 502);
+    return json({ ok: true });
+  }
+  if (p === '/api/hit' && method === 'POST') {
+    // Compteur anonyme : un total par jour et par événement, sans email, sans cookie, sans IP stockée.
+    const EV = ['grille_vue', 'grille_pdf', 'grille_vers_appli', 'appli_depuis_grille', 'compte_depuis_grille'];
+    const e = String(body.e || '');
+    if (!EV.includes(e)) return err('?', 400);
+    if (await limited(env, 'hit:' + e + ':' + (await sha(ip)).slice(0, 16), 20, 3600000)) return json({ ok: true });
+    const day = new Date().toISOString().slice(0, 10);
+    await env.DB.prepare('INSERT INTO stats (day, ev, n) VALUES (?, ?, 1) ON CONFLICT(day, ev) DO UPDATE SET n = n + 1').bind(day, e).run();
     return json({ ok: true });
   }
   if (p === '/api/logout' && method === 'POST') {

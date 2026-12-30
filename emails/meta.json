@@ -1,0 +1,42 @@
+{
+ "grille": {
+  "name": "Bienvenue grille des cases",
+  "subject": "Ta grille des cases : le mode d’emploi",
+  "preview": "Comment l’utiliser au magasin, et la version qui se remplit toute seule.",
+  "file": "/home/claude/repo-pm/emails/grille.html",
+  "sha256": "7a6e1901702e0a1e8a5b6c4d9d3bdf0aee57504accc121a058c56c28b405f61c",
+  "len": 5923
+ },
+ "nl01": {
+  "name": "Newsletter 01 · Janvier sans se ruiner",
+  "subject": "Janvier sans se ruiner : 5 dîners pour 40 €",
+  "preview": "Le menu de la semaine, la liste qui va avec, et un défi pour bien démarrer l’année.",
+  "file": "/home/claude/repo-pm/emails/nl01.html",
+  "sha256": "6d6cd151ea5d40eb45586dac5e6a98c7c048658521dbd1fc2d2f33fe3fc12be7",
+  "len": 8643
+ },
+ "nl02": {
+  "name": "Newsletter 02 · Soupes de saison",
+  "subject": "Soupes de saison : 5 repas, une seule liste",
+  "preview": "Des légumes d’hiver, une grande casserole, et des soirées sans prise de tête.",
+  "file": "/home/claude/repo-pm/emails/nl02.html",
+  "sha256": "b7bc5079c188ced0df50f693b1ac90f59218b95a5026b540b9a2900e06dbe910",
+  "len": 8627
+ },
+ "nl03": {
+  "name": "Newsletter 03 · Le défi placard",
+  "subject": "Le défi placard : une semaine en ne rachetant que le frais",
+  "preview": "Ton placard cache plus de repas que tu ne le crois. On les sort cette semaine.",
+  "file": "/home/claude/repo-pm/emails/nl03.html",
+  "sha256": "295604ca865cb7cfb7eae1da6cbbfeeafbd0ccfec057c5822b694942656a1497",
+  "len": 8672
+ },
+ "nl04": {
+  "name": "Newsletter 04 · Le bilan de janvier",
+  "subject": "Ton bilan de janvier : combien de cases économisées ?",
+  "preview": "Cinq minutes pour faire le point, préparer février et fêter les petites victoires.",
+  "file": "/home/claude/repo-pm/emails/nl04.html",
+  "sha256": "acf056a758ce2751cd8a94822170bb0b3f5732933edc6818a550d8e79069defc",
+  "len": 8593
+ }
+}

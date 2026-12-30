@@ -11,3 +11,5 @@ ALTER TABLE users ADD COLUMN planner INTEGER DEFAULT 0;
 
 -- foyer partagé (couples, familles)
 ALTER TABLE users ADD COLUMN home TEXT;
+
+CREATE TABLE IF NOT EXISTS stats (day TEXT NOT NULL, ev TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, ev));

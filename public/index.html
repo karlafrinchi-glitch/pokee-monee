@@ -1103,7 +1103,7 @@ $('extra').onclick=()=>priceSheet(null);
 $('finish').onclick=finish;
 $('gen').onclick=()=>{const m=listFrom();const keep=S.list.filter(x=>x.done||x.extra||x.manual),names=new Set(keep.map(x=>x.n));S.list=[...keep,...[...m].filter(([n])=>!names.has(n)).map(([n,v])=>({n,e:LP(n),q:partsTxt(v),done:false,c:0}))];S.last=-1;all();location.hash='courses';toast(`Liste « ${curL().name} » prête : ${S.list.length} articles`+(pantrySaved()?` · ${cs(pantrySaved())} libérées grâce au placard`:''))};
 
-function start(d){const rsl=(typeof checkResetLink==='function'&&checkResetLink())||(typeof checkJoinLink==='function'&&checkJoinLink());let sv=null;try{sv=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}S={...def(),...(d&&d.budget?d:sv||{})};if(!Array.isArray(S.sel))S.sel=active().map(c=>recipe(c.id).id);if(!Array.isArray(S.lists)||!S.lists.length){S.lists=[{id:'l1',name:'Courses',budget:S.budget,list:S.list||[],last:S.last??-1,shopping:!!S.shopping}];S.cur='l1'}loadCur();if((d&&d.budget)||rsl)$('splash').hidden=true;all();show(location.hash.slice(1))}
+function start(d){try{checkSrc()}catch(_){}const rsl=(typeof checkResetLink==='function'&&checkResetLink())||(typeof checkJoinLink==='function'&&checkJoinLink());let sv=null;try{sv=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}S={...def(),...(d&&d.budget?d:sv||{})};if(!Array.isArray(S.sel))S.sel=active().map(c=>recipe(c.id).id);if(!Array.isArray(S.lists)||!S.lists.length){S.lists=[{id:'l1',name:'Courses',budget:S.budget,list:S.list||[],last:S.last??-1,shopping:!!S.shopping}];S.cur='l1'}loadCur();if((d&&d.budget)||rsl)$('splash').hidden=true;all();show(location.hash.slice(1))}
 
 (()=>{const c=document.getElementById('btips'),dd=document.getElementById('bdots');if(!c||!dd)return;const d=[...dd.children];if(!c)return;const n=d.length;
  const upd=()=>{const k=Math.round(c.scrollLeft/c.clientWidth);d.forEach((x,i)=>x.classList.toggle('on',i===k));};
@@ -1311,6 +1311,9 @@ async function joinHome(code){code=String(code||'').toUpperCase().replace(/[^A-Z
  if(!ACC.me){try{sessionStorage.setItem('cm-join',code)}catch(_){}return accSheet('new','Crée ton compte pour rejoindre le foyer')}
  openSheet(`<h2 style="font-weight:600;font-size:26px">Rejoindre ce foyer ?</h2><p style="font-size:15px">Tu verras les listes, les menus et le budget du foyer. Tes données actuelles restent gardées sur ton compte, et tu les retrouves si tu quittes le foyer.</p><p class="aerr" id="hErr2" role="alert"></p><button class="btn" type="button" id="hJ2">Rejoindre</button><button class="btn alt" type="button" onclick="closeSheet()">Annuler</button>`);
  $('hJ2').onclick=async()=>{try{if(localStorage.getItem('cm-dirty'))await pushNow();const d=await apiF('/api/home/join',{method:'POST',body:{code}});ACC.me=d.me;if(d.data)applyServer(d.data,d.updated);else await pushNow();closeSheet();toast('Bienvenue dans le foyer !');renderAcc()}catch(x){$('hErr2').textContent=x.message}}}
+function hitA(e){try{fetch('/api/hit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({e}),keepalive:true})}catch(_){}}
+function checkSrc(){let s='';try{s=new URLSearchParams(location.search).get('src')||''}catch(_){}if(!s)return;try{const q=new URLSearchParams(location.search);q.delete('src');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}catch(_){}
+ if(s==='grille'){try{if(!localStorage.getItem('cm-src')){localStorage.setItem('cm-src','grille');hitA('appli_depuis_grille')}}catch(_){}}}
 function checkJoinLink(){let c='';try{c=new URLSearchParams(location.search).get('join')||''}catch(_){}if(!c)return false;history.replaceState(null,'',location.pathname+location.hash);try{sessionStorage.setItem('cm-join',c)}catch(_){}return true}
 function pendingJoin(){let c='';try{c=sessionStorage.getItem('cm-join')||''}catch(_){}if(!c)return;
  if(ACC.me){sessionStorage.removeItem('cm-join');ACC.joinAsked=false;const sp=$('splash');if(sp)sp.hidden=true;setTimeout(()=>joinHome(c),400);return}
@@ -1339,7 +1342,7 @@ function accSheet(mode='new',why=''){const nw=mode==='new';
   if(nw&&!$('aOk').checked){$('aErr').textContent='Coche la case pour continuer';return}
   $('aGo').disabled=true;$('aGo').textContent='Un instant…';
   try{const d=await apiF(nw?'/api/signup':'/api/login',{method:'POST',body:nw?{email:em,password:pw,news:!!($('aNews')&&$('aNews').checked)}:{email:em,password:pw}});ACC.me=d.me;ACC.payOn=d.me.payOn;
-   if(nw){await pushNow();closeSheet();toast('Compte créé ! Tes données sont sauvegardées')}
+   if(nw){await pushNow();closeSheet();toast('Compte créé ! Tes données sont sauvegardées');try{if(localStorage.getItem('cm-src')==='grille'){localStorage.setItem('cm-src','grille-ok');hitA('compte_depuis_grille')}}catch(_){}}
    else if(d.hasData&&hasLocalData()&&d.updated!==ACC.synced){const st=await apiF('/api/state');closeSheet();setTimeout(()=>conflictSheet(st),80)}
    else if(d.hasData){const st=await apiF('/api/state');applyServer(st.data,st.updated);closeSheet();toast('Tes données sont de retour !')}
    else{await pushNow();closeSheet();toast('Connectée ! Tes données sont sauvegardées')}

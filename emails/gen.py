@@ -119,7 +119,7 @@ for d in NL:
         section(kicker(f'Le panier de la semaine · n°{d["n"]}') + h1(d['title']) + p(d['intro'])),
         section(kicker('Le menu de la semaine') + h2('5 dîners, une seule liste') + menu_rows(d['menu']) +
                 p(f'<b>Total : {d["total"]}</b>, selon ton magasin.', size=14, mb=0, color='#6B5E52') +
-                cta('Retrouver les recettes dans l’appli', APP), bg='#F6EBD3'),
+                cta('Faire ma liste dans l’appli', APP), bg='#F6EBD3'),
         section(kicker('L’astuce') + h2(d['tip_t']) + p(d['tip'], mb=0)),
         section(kicker('De saison') + h2(d['season']) + p(d['season_t'], mb=0), bg='#EEF3E8'),
         section(kicker('Le défi #SousLesCases') + p(d['defi'], mb=0)),
