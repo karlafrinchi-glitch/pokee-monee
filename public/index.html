@@ -794,15 +794,16 @@ function parsePantry(txt){let t=' '+norm(txt)+' ';const found=[];
  return found}
 function addPantry(list){let n=0;for(const x of list)if(!inPantry(x)){S.pantry.push(x);n++}return n}
 
-const NG={G:['pate','spaghetti','penne','tagliatelle','macaroni','lasagne','gnocchi','nouille','riz','pomme de terre','patate','pain','baguette','semoule','quinoa','boulgour','farine','tortilla','wrap','crepe','ble','lentille','pois chiche','mai'],
- P:['poulet','boeuf','porc','veau','dinde','steak','hache','jambon','lardon','bacon','saucisse','chorizo','merguez','poisson','saumon','thon','cabillaud','colin','crevette','oeuf','tofu','lentille','pois chiche','haricot rouge','fromage','feta','parmesan','mozzarella','emmental','gruyere','comte','chevre','raclette','ricotta','yaourt','skyr'],
+const NG={G:['crouton','coquillette','vermicelle','avoine','flocon','muesli','granola','pate','spaghetti','penne','tagliatelle','macaroni','lasagne','gnocchi','nouille','riz','pomme de terre','patate','pain','baguette','semoule','quinoa','boulgour','farine','tortilla','wrap','crepe','ble','lentille','poi chiche','mai'],
+ P:['poulet','boeuf','porc','veau','dinde','steak','hache','jambon','lardon','bacon','saucisse','chorizo','merguez','poisson','saumon','thon','cabillaud','colin','crevette','oeuf','tofu','lentille','poi chiche','haricot rouge','fromage','feta','parmesan','mozzarella','emmental','gruyere','comte','chevre','raclette','ricotta','yaourt','skyr'],
  L:['huile','beurre','creme','fromage','feta','parmesan','mozzarella','emmental','gruyere','comte','chevre','raclette','lait de coco','avocat','noix','amande','noisette','mayonnaise','lardon','chorizo','saumon','olive'],
  V:['carotte','courgette','tomate','epinard','poivron','aubergine','champignon','brocoli','chou','salade','laitue','mache','roquette','concombre','haricot vert','petit poi','poireau','potiron','butternut','courge','navet','celeri','radi','betterave','fenouil','legume','ratatouille','asperge','artichaut','endive','patate douce','potimarron']};
 const GL={G:'Féculent',P:'Protéine',L:'Bon gras',V:'Légumes'};
 const groupsOf=n=>{const t=' '+norm(n)+' ';return Object.keys(NG).filter(g=>NG[g].some(k=>t.includes(' '+k)))};
-const SIDES=[{n:'Salade verte',g:'V',c:1},{n:'Carottes râpées',g:'V',c:1,k:'carotte'},{n:'Tomates',g:'V',c:1,k:'tomate'},{n:'Haricots verts',g:'V',c:2,k:'haricot vert'},{n:'Œufs',g:'P',c:1,k:'oeuf'},{n:'Jambon',g:'P',c:2,k:'jambon'},{n:'Pois chiches',g:'P',c:1,k:'pois chiche'},{n:'Fromage blanc',g:'P',c:1,k:'fromage blanc'},{n:'Riz',g:'G',c:1,k:'riz'},{n:'Pain',g:'G',c:1,k:'pain'},{n:'Pommes de terre',g:'G',c:1,k:'pomme de terre'},{n:'Huile d’olive',g:'L',c:1,k:'huile'},{n:'Fromage râpé',g:'L',c:2,k:'fromage'},{n:'Avocat',g:'L',c:1,k:'avocat'}];
+const SIDES=[{n:'Salade verte',g:'V',c:1},{n:'Carottes râpées',g:'V',c:1,k:'carotte'},{n:'Tomates',g:'V',c:1,k:'tomate'},{n:'Haricots verts',g:'V',c:2,k:'haricot vert'},{n:'Œufs',g:'P',c:1,k:'oeuf'},{n:'Jambon',g:'P',c:2,k:'jambon'},{n:'Pois chiches',g:'P',c:1,k:'poi chiche'},{n:'Fromage blanc',g:'P',c:1,k:'fromage blanc'},{n:'Riz',g:'G',c:1,k:'riz'},{n:'Pain',g:'G',c:1,k:'pain'},{n:'Pommes de terre',g:'G',c:1,k:'pomme de terre'},{n:'Huile d’olive',g:'L',c:1,k:'huile'},{n:'Fromage râpé',g:'L',c:2,k:'fromage'},{n:'Avocat',g:'L',c:1,k:'avocat'}];
 const inPantryK=k=>(S.pantry||[]).some(x=>(' '+norm(x)+' ').includes(' '+k));
-function completeMeal(r){const have=new Set(ING(r).flatMap(x=>groupsOf(x.n)));const need=['G','P','L','V'].filter(g=>!have.has(g));
+const isBreakfast=r=>/porridge|granola|muesli|pancake|smoothie/i.test(r.n);
+function completeMeal(r){if(isBreakfast(r))return {have:new Set(),need:[],add:[]};const have=new Set(ING(r).flatMap(x=>groupsOf(x.n)));const need=['G','P','L','V'].filter(g=>!have.has(g));
  const add=need.map(g=>{const o=SIDES.filter(x=>x.g===g),f=o.find(x=>inPantryK(x.k||norm(x.n)));return f?{...f,free:true}:{...o[0],free:false}});return {have,need,add}}
 const isMeal=r=>!['dessert','gouter','bebe','pitchoun'].includes(r.cat);
 function buyCost(r){return Math.round(ING(r).filter(x=>!inPantry(x.n)).reduce((a,x)=>a+x.c,0))}
