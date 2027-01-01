@@ -785,15 +785,30 @@ function renderMenus(){
  $('sugg').innerHTML=sg.length?`<div class="card" style="padding:14px 16px;display:grid;gap:12px;background:#FFFCF6"><div><h2 style="font-weight:600;font-size:18px">Avec ce que tu as déjà…</h2><p class="muted" style="font-size:13px;font-weight:700">Des repas complets (féculent, protéine, bon gras, légumes) qui réutilisent ton placard. S’il manque quelque chose, Monee te dit quoi ajouter.</p></div>${sg.map((x,k)=>`<div style="display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:12px"><div style="flex:1"><p class="d" style="font-weight:600;font-size:16px">${esc(x.r.n)}</p><p style="font-size:13px;color:#4C6B3D">Déjà prévu ou au placard : ${x.got.map(g=>esc(g[0].toLowerCase())).join(', ')}</p><p style="display:flex;gap:4px;flex-wrap:wrap;margin:4px 0">${['G','P','L','V'].map(g=>{const ok=x.cm.have.has(g),ad=x.cm.add.find(a=>a.g===g);return ok?`<span class="bal ok">✓ ${GL[g]}</span>`:`<span class="bal ${ad&&ad.free?'pl':'buy'}">+ ${GL[g]} : ${esc(ad.n.toLowerCase())}${ad.free?' (placard)':''}</span>`}).join('')}</p><p style="font-size:13px;font-weight:800;color:#B07514">${(x.miss.length||x.cm.add.some(a=>!a.free))?`À acheter : ${[...x.miss.map(m=>esc(m[0].toLowerCase())),...x.cm.add.filter(a=>!a.free).map(a=>esc(a.n.toLowerCase()))].join(', ')}${x.extra?' · +'+cs(x.extra):''}`:'Rien à acheter : tout est déjà là !'}</p></div><button class="sw" data-sugg="${k}" aria-label="Ajouter ${esc(x.r.n)} à la semaine" style="width:auto;padding:0 12px;font-weight:800;font-size:13px">Ajouter</button></div>`).join('')}</div>`:'';
  window._sugg=sg;
 }
-const inPantry=n=>(S.pantry||[]).some(x=>norm(x)===norm(n));
+const inPantry=n=>{const k=norm(n);return (S.pantry||[]).some(x=>{const p=norm(x);return p===k||(p.startsWith(k+' ')&&!/^(de |d )?(coco|amande|avoine|soja|riz)\b/.test(p.slice(k.length+1)))})};
 function listFrom(){const m=new Map();for(const r of SEL())for(const x of ING(r))if(!inPantry(x.n)){const v=m.get(x.n)||{c:0,p:{}};v.c+=x.c;if(x.q!==''){const k=fam(x.u);v.p[k]=(v.p[k]||0)+(k==='g'||k==='cl'?toBase(x.q,x.u):x.q)}m.set(x.n,v)}return m}
 const partsTxt=v=>Object.entries(v.p).map(([u,q])=>fmtQ(q,u)).filter(Boolean).join(' + ');
 function pantrySaved(){let t=0;for(const r of SEL())for(const x of ING(r))if(inPantry(x.n))t+=x.c;return Math.round(t)}
 function vocab(){const v=new Set(STAPLES);for(const r of ALLR())for(const [n] of r.i)v.add(n);return [...v].sort((a,b)=>norm(b).length-norm(a).length)}
-function parsePantry(txt){let t=' '+norm(txt)+' ';const found=[];
- for(const w of vocab()){const k=' '+norm(w)+' ';if(norm(w)&&t.includes(k)){found.push(w);t=t.split(k).join(' , ')}}
- for(const part of t.split(/,|;|\bet\b|\n/)){const words=part.trim().split(' ').filter(x=>x&&!STOP.has(x)&&!/\d/.test(x));if(words.length&&words.join('').length>2&&words.length<=3){const nm=words.join(' ');found.push(nm.charAt(0).toUpperCase()+nm.slice(1))}}
- return found}
+function parsePantry(txt){
+ const BRK=new Set(['du','des','un','une','le','la','les','et','aussi','puis','avec','encore','quelques','plein','beaucoup','je','j','ai','il','y','a','me','reste','dans','mon','ma','mes','placard','frigo','congelateur','congel','oui','alors','voila','bon','euh','ben','sinon','plus','deja']);
+ const UNIT=/^(g|gr|kg|l|cl|ml|paquets?|boites?|boîtes?|sachets?|bouteilles?|pots?|briques?|tranches?|pieces?|pièces?|bocaux|bocal|filets?|barquettes?|bottes?|tetes?|têtes?|gousses?|cuill[eè]res?|verres?|tasses?)$/i;
+ const out=[],seen=new Set();
+ const push=w=>{while(w.length&&/^(de|d|du|des)$/i.test(w[0]))w.shift();if(w.length>2&&UNIT.test(w[0])&&/^(de|d')$/i.test(w[1]))w=w.slice(2);while(w.length&&/^(de|d|à|a|au|aux|en)$/i.test(w[w.length-1]))w.pop();if(!w.length)return;
+  let t=w.join(' ').replace(/\bd' /g,"d'").trim();if(norm(t).replace(/ /g,'').length<2)return;
+  // suite de mots sans liaison (dictée « riz pâtes lait ») : on la découpe si chaque morceau est un ingrédient connu
+  if(w.length>=2&&!w.some(x=>/^(de|d'|à|au|aux|en)$/i.test(x)||/^d'/i.test(x))){const V=new Set(vocab().map(norm));if(w.every(x=>V.has(norm(x)))){for(const x of w)push([x]);return}}
+  if(w.length>5)w=w.slice(0,5),t=w.join(' ');
+  const k=norm(t);if(seen.has(k))return;seen.add(k);out.push(t.charAt(0).toUpperCase()+t.slice(1).toLowerCase())};
+ for(const seg of String(txt).replace(/[’]/g,"'").split(/[,;\n.!?]+/)){
+  const toks=seg.replace(/\b(l|d|j)'\s*/gi,(m,p)=>p.toLowerCase()==='d'?"d' ":p.toLowerCase()+' ').split(/\s+/).filter(Boolean);let cur=[];
+  for(let i=0;i<toks.length;i++){const w=toks[i],n=norm(w);
+   if(/\d/.test(w)){if(cur.length)push(cur);cur=[];if(toks[i+1]&&UNIT.test(toks[i+1]))i++;if(toks[i+1]&&/^(de|d')$/i.test(toks[i+1]))i++;continue}
+   if(w==='l'||(BRK.has(n)&&!(n==='la'&&cur.length===0&&toks[i-1]&&/^de$/i.test(toks[i-1])))){if(cur.length)push(cur);cur=[];continue}
+   if(/^de$/i.test(w)&&toks[i+1]&&/^(la|l)$/i.test(toks[i+1])){if(cur.length)push(cur);cur=[];i++;continue}
+   cur.push(w)}
+  if(cur.length)push(cur)}
+ return out}
 function addPantry(list){let n=0;for(const x of list)if(!inPantry(x)){S.pantry.push(x);n++}return n}
 
 const NG={G:['crouton','coquillette','vermicelle','avoine','flocon','muesli','granola','pate','spaghetti','penne','tagliatelle','macaroni','lasagne','gnocchi','nouille','riz','pomme de terre','patate','pain','baguette','semoule','quinoa','boulgour','farine','tortilla','wrap','crepe','ble','lentille','poi chiche','mai'],
