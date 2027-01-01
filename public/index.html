@@ -984,8 +984,8 @@ function pantrySheet(){
  openSheet(`<h2 style="font-weight:600;font-size:24px">Mon placard</h2>
  <p class="muted" style="font-size:14px">Ouvre ton placard et ton frigo, et dis ce que tu vois : « sel, poivre, cumin, farine, carottes… ». Ces ingrédients sortent de ta liste de courses.</p>
  <div style="display:flex;gap:8px;align-items:stretch"><textarea id="pIn" class="fld" rows="3" style="height:auto;padding:12px 14px;resize:vertical;flex:1" placeholder="Ex. sel, poivre, cumin, farine, 2 courgettes, riz"></textarea>
- ${SR?'<button class="st" id="pMic" aria-label="Dicter" style="width:56px;height:auto;align-self:stretch;font-size:15px;font-weight:800">Micro</button>':''}</div>
- ${SR?'':'<p class="muted" style="font-size:13px;margin-top:-6px">Astuce : touche le micro de ton clavier pour dicter.</p>'}
+ <button class="st" id="pMic" aria-label="Dicter" style="width:56px;height:auto;align-self:stretch;font-size:15px;font-weight:800">Micro</button></div>
+ <p class="muted" style="font-size:13px;margin-top:-6px">Astuce : tu peux aussi dicter avec le micro 🎤 de ton clavier.</p>
  <button class="btn" id="pAdd">Ajouter au placard</button>
  <div style="display:flex;justify-content:space-between;align-items:baseline"><p style="font-weight:800">Dans ton placard (${S.pantry.length})</p>${S.pantry.length?'<button class="link" id="pClear" style="color:var(--rose);padding:0">Tout vider</button>':''}</div>
  <div style="display:flex;flex-wrap:wrap;gap:8px">${S.pantry.length?S.pantry.map((x,k)=>`<button data-prm="${k}" aria-label="Retirer ${esc(x)}" style="display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:12px;background:var(--spale);color:#4C6B3D;font-weight:800;font-size:14px">${esc(x)} <span aria-hidden="true">×</span></button>`).join(''):'<p class="muted" style="font-size:14px">Rien pour l’instant.</p>'}</div>
@@ -993,11 +993,17 @@ function pantrySheet(){
  $('pAdd').onclick=()=>{const v=$('pIn').value;if(!v.trim()){$('pIn').focus();return}const n=addPantry(parsePantry(v));all();pantrySheet();toast(n?`${n} ingrédient${n>1?'s':''} ajouté${n>1?'s':''} au placard`:'Déjà dans ton placard')};
  $('pDone').onclick=closeSheet;
  if($('pClear'))$('pClear').onclick=()=>{if($('pClear').dataset.sure){S.pantry=[];all();pantrySheet()}else{$('pClear').dataset.sure=1;$('pClear').textContent='Toucher encore pour confirmer'}};
- if($('pMic'))$('pMic').onclick=()=>{try{if(rec){rec.stop();return}rec=new SR();rec.lang='fr-FR';rec.interimResults=false;rec.continuous=true;
-  rec.onresult=e=>{let t='';for(let i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript+', ';$('pIn').value=($('pIn').value?$('pIn').value+', ':'')+t.replace(/,\s*$/,'')};
+ if($('pMic'))$('pMic').onclick=()=>{
+  const kb=msg=>{rec=null;const f=$('pIn');if(f){f.focus();const L=f.value.length;try{f.setSelectionRange(L,L)}catch(_){}}toast(msg||'Touche le micro 🎤 en bas de ton clavier pour dicter')};
+  const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const pwa=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+  if(!SR||(iOS&&pwa))return kb();
+  try{if(rec){rec.stop();return}
+  const base=$('pIn').value.trim();rec=new SR();rec.lang='fr-FR';rec.interimResults=true;rec.continuous=!iOS;rec.maxAlternatives=1;
+  rec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';t=t.trim();$('pIn').value=(base?base+', ':'')+t};
   rec.onend=()=>{rec=null;if($('pMic')){$('pMic').textContent='Micro';$('pMic').style.background=''}};
-  rec.onerror=()=>{toast('Le micro n’est pas disponible ici. Utilise celui de ton clavier.')};
-  rec.start();$('pMic').textContent='Stop';$('pMic').style.background='var(--rpale)'}catch(err){rec=null;toast('Le micro n’est pas disponible ici. Utilise celui de ton clavier.')}};
+  rec.onerror=ev=>{const c=ev&&ev.error;if(c==='no-speech')toast('Je n’ai rien entendu, réessaie en parlant près du téléphone');else if(c==='not-allowed')kb('Le micro est bloqué : autorise-le dans les réglages, ou utilise le micro 🎤 de ton clavier');else if(c!=='aborted')kb()};
+  rec.start();$('pMic').textContent='Stop';$('pMic').style.background='var(--rpale)';toast('Je t’écoute… dis ce que tu vois, puis touche Stop')}catch(err){kb()}};
 }
 $('sheetIn').addEventListener('click',e=>{const b=e.target.closest('[data-prm]');if(!b)return;S.pantry.splice(+b.dataset.prm,1);all();pantrySheet()});
 $('pantryBtn').onclick=pantrySheet;
