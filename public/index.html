@@ -523,7 +523,7 @@ html.noAnim #splash .leafp,html.noAnim #splash .fall{display:none}
 <style>
 #grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin-top:16px}
 #grid i{aspect-ratio:1;border-radius:7px;background:#F1EBE1;transition:background .3s,transform .3s}
-#grid i.f{background:var(--honey)}#grid i.l{background:#B9771A;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #F2C877}#grid i.o{background:var(--rose)}
+#grid i.f{background:var(--honey)}#grid i.l{background:#B9771A;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #F2C877}#grid i.o{background:var(--rose)}#grid i.oa{background:#F2C877}
 #grid i.pop{animation:cell .45s ease-out}
 @keyframes cell{50%{transform:scale(1.25)}}
 .lg{display:flex;gap:16px;margin-top:12px;font-size:12px;font-weight:700;flex-wrap:wrap}.lg span{display:flex;align-items:center;gap:6px}.lg b{width:12px;height:12px;border-radius:4px}
@@ -749,13 +749,14 @@ function renderCabane(){
 let popFrom=-1;
 function renderCourses(){
  const u=used(),b=S.budget,left=b-u,r=b?u/b:0;
- $('left').textContent=Math.abs(left);$('leftLbl').textContent=left>=0?(Math.abs(left)>1?'cases restantes':'case restante'):'cases en trop';$('surTxt').innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16Z"/></svg> Modifier';$('budLine').textContent=`${curL().name} · budget ${cs(b)}`;
+ $('left').textContent=Math.abs(left);const ro=left<0&&realOk();$('leftLbl').textContent=left>=0?(Math.abs(left)>1?'cases restantes':'case restante'):ro?(Math.abs(left)>1?'cases d’arrondi en plus':'case d’arrondi en plus'):'cases en trop';$('surTxt').innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16Z"/></svg> Modifier';$('budLine').textContent=`${curL().name} · budget ${cs(b)}`;
  $('listTabs').innerHTML=S.lists.map(l=>{const on=l.id===S.cur,bb=on?S.budget:l.budget;return `<button data-list="${l.id}" aria-pressed="${on}" style="flex:none;height:42px;padding:0 14px;border-radius:14px;font-weight:800;font-size:14px;background:${on?'var(--ink)':'#fff'};color:${on?'#FFF8EE':'var(--ink)'};box-shadow:inset 0 0 0 1.5px ${on?'var(--ink)':'var(--line)'}">${esc(l.name)} <span style="opacity:.7;font-weight:700">· ${bb}</span></button>`}).join('')+`<button id="goAdd" type="button" style="order:-1;flex:none;height:42px;padding:0 14px;border-radius:14px;font-weight:800;font-size:14px;background:var(--honey);color:#fff">+ Ajouter des articles</button>`+`<button id="newList" style="flex:none;height:42px;padding:0 14px;border-radius:14px;font-weight:800;font-size:14px;background:var(--hpale);color:#8A5A14">+ Nouvelle liste</button>`;
  const lastItem=S.list[S.last],lc=lastItem&&lastItem.done?lastItem.c:0,tot=Math.max(b,u);let g='';
- for(let k=0;k<tot;k++){const cl=k>=b&&k<u?'o':k>=u-lc&&k<u?'l':k<u?'f':'';g+=`<i class="${cl}${popFrom>=0&&k>=popFrom&&k<u?' pop':''}"></i>`}
+ for(let k=0;k<tot;k++){const cl=k>=b&&k<u?(ro?'oa':'o'):k>=u-lc&&k<u?'l':k<u?'f':'';g+=`<i class="${cl}${popFrom>=0&&k>=popFrom&&k<u?' pop':''}"></i>`}
  $('grid').innerHTML=g;popFrom=-1;
  const lim=Math.floor(b*.85);
  if(left>=0){$('rw1').textContent=left>0?`${left} noisette${left>1?'s':''} à gagner pour ton arbre`:'Budget pile atteint';$('rw2').textContent=(left>0?'Chaque case que tu ne dépenses pas devient une noisette quand tu termines tes courses.':'Tu termines pile dans ton budget, bravo.')+(u<=lim?` Bonus : +10 si tu restes sous ${lim} cases.`:'');$('reward').style.background='var(--spale)'}
+ else if(ro){$('rw1').textContent=`En vrai : ${eurs(realSum())} sur ${b} €, tu restes dans ton budget`;$('rw2').textContent=`Les arrondis ont compté ${cs(-left)} de plus que le prix réel. C’est ta marge de sécurité : elle a servi, mais ton budget est tenu.`;$('reward').style.background='var(--hpale)'}
  else{$('rw1').textContent=`Le pot déborde de ${cs(-left)}`;$('rw2').textContent='Touche un article pour le reposer';$('reward').style.background='var(--rpale)'}
  $('bearTip').textContent=pick(r>1?BEAR.over:r>.85?BEAR.high:r>.55?BEAR.mid:BEAR.calm);
  const dn=S.list.filter(x=>x.done).length;$('listCount').textContent=S.list.length?`${dn} / ${S.list.length}`:'';$('clearList').hidden=!S.list.length;
@@ -854,19 +855,22 @@ function priceSheet(k){
  $('sheetIn').querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{pmode=b.dataset.pm;try{localStorage.setItem('cm-pmode',pmode)}catch(_){}if(pmode==='case')val=val.split(',')[0];upd()});
  if($('same'))$('same').onclick=()=>{pmode='case';val=String(lastP);commit()};
  $('qm').onclick=()=>{qty=Math.max(1,qty-1);upd()};$('qp').onclick=()=>{qty++;upd()};
- $('ok').onclick=commit;$('sheetIn').querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const x=S.list.splice(cur,1)[0];syncCur();const t=S.lists.find(l=>l.id===b.dataset.mv);t.list=t.list||[];t.list.push({...x,done:false,c:0});S.last=-1;closeSheet();all();toast(`${x.n} déplacé vers ${t.name}`)});if($('have'))$('have').onclick=()=>{const x=S.list[cur];addPantry([x.n]);S.list.splice(cur,1);S.last=-1;closeSheet();all();toast(`${x.n} : déjà au placard, ${x.e>0?cs(x.e)+' libérée'+(x.e>1?'s':''):'rien à payer'}`)};if($('undo'))$('undo').onclick=()=>{const x=S.list[cur];x.done=false;x.c=0;if(x.extra)S.list.splice(cur,1);S.last=-1;closeSheet();all()};
+ $('ok').onclick=commit;$('sheetIn').querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const x=S.list.splice(cur,1)[0];syncCur();const t=S.lists.find(l=>l.id===b.dataset.mv);t.list=t.list||[];t.list.push({...x,done:false,c:0});S.last=-1;closeSheet();all();toast(`${x.n} déplacé vers ${t.name}`)});if($('have'))$('have').onclick=()=>{const x=S.list[cur];addPantry([x.n]);S.list.splice(cur,1);S.last=-1;closeSheet();all();toast(`${x.n} : déjà au placard, ${x.e>0?cs(x.e)+' libérée'+(x.e>1?'s':''):'rien à payer'}`)};if($('undo'))$('undo').onclick=()=>{const x=S.list[cur];x.done=false;x.c=0;delete x.eur;if(x.extra)S.list.splice(cur,1);S.last=-1;closeSheet();all()};
 }
 let pmode='eur';
+const realSum=()=>Math.round(S.list.filter(x=>x.done).reduce((a,x)=>a+(x.eur!=null?x.eur:x.c),0)*100)/100;
+const realOk=()=>S.budget-used()<0&&realSum()<=S.budget+1e-9;
+const eurs=v=>v.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
 function cases(){const n=parseFloat((val||'0').replace(',','.'))||0;return Math.ceil(n-1e-9)*qty}
 function upd(){const c=cases(),ce=pmode==='case';$('sheetIn').querySelectorAll('[data-pm]').forEach(b=>{const on=b.dataset.pm===pmode;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});if($('plbl'))$('plbl').textContent=ce?'Nombre de cases (pour 1 article)':'Prix sur l’étiquette';const kc=$('sheetIn').querySelector('[data-k=","]');if(kc){kc.style.visibility=ce?'hidden':'visible'}$('pv').textContent=(val||'0')+(ce?'':' €');$('pc').textContent=cs(c);$('qv').textContent=qty;$('ok').textContent=val?`Cocher ${cs(c)}`:(ce?'Tape le nombre de cases':'Tape le prix');$('ok').disabled=!val;$('ok').style.opacity=val?1:.5}
 $('sheetIn').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
  if(k==='⌫')val=val.slice(0,-1);else if(k===','){if(pmode==='case')return;if(!val.includes(','))val=(val||'0')+','}else{if(val.includes(',')&&val.split(',')[1].length>=2)return;if(val.replace(',','').length>=(pmode==='case'?3:6))return;val=(val==='0'?'':val)+k}upd()});
 addEventListener('keydown',e=>{if($('sheet').hidden||!$('pv')||e.target.tagName==='INPUT')return;if(/^[0-9]$/.test(e.key)||e.key===','||e.key==='.'||e.key==='Backspace'){const k=e.key==='Backspace'?'⌫':e.key==='.'?',':e.key;$('sheetIn').querySelector(`[data-k="${k}"]`)?.click()}else if(e.key==='Enter'&&val)commit()});
-function commit(){if(!val)return;const c=cases(),before=used(),up=Math.ceil((parseFloat((val||'0').replace(',','.'))||0)-1e-9);S.prices=S.prices||{};
- if(cur===null){const n=($('exName').value||'').trim()||'Article';S.list.push({n,e:c,done:true,c,extra:true});S.last=S.list.length-1;if(up>0)S.prices[norm(n)]=up}
- else{Object.assign(S.list[cur],{done:true,c});S.last=cur;if(up>0)S.prices[norm(S.list[cur].n)]=up}
+function commit(){if(!val)return;const c=cases(),before=used(),up=Math.ceil((parseFloat((val||'0').replace(',','.'))||0)-1e-9);S.prices=S.prices||{};const eu=pmode==='eur'?Math.round((parseFloat((val||'0').replace(',','.'))||0)*qty*100)/100:null;
+ if(cur===null){const n=($('exName').value||'').trim()||'Article';S.list.push(eu!=null?{n,e:c,done:true,c,eur:eu,extra:true}:{n,e:c,done:true,c,extra:true});S.last=S.list.length-1;if(up>0)S.prices[norm(n)]=up}
+ else{Object.assign(S.list[cur],{done:true,c});if(eu!=null)S.list[cur].eur=eu;else delete S.list[cur].eur;S.last=cur;if(up>0)S.prices[norm(S.list[cur].n)]=up}
  S.shopping=true;popFrom=before;closeSheet();all();
- const left=S.budget-used();if(left<0)toast(`Oups, le pot déborde de ${cs(-left)}`);else if(!S.list.some(x=>!x.done))toast('Liste complète ! Tu peux terminer tes courses.')}
+ const left=S.budget-used();if(left<0&&realOk())toast(`Les arrondis ont pris ${cs(-left)} de plus, mais en vrai tu restes sous ton budget (${eurs(realSum())} sur ${S.budget} €)`);else if(left<0)toast(`Oups, le pot déborde de ${cs(-left)}`);else if(!S.list.some(x=>!x.done))toast('Liste complète ! Tu peux terminer tes courses.')}
 function budgetSheet(){openSheet(`<h2 style="font-weight:600;font-size:24px">Ton pot de la semaine</h2><p class="muted" style="font-size:14px">Chaque case vaut un euro de ton budget. À chaque article, le prix est arrondi au-dessus pour te garder une marge.</p><label style="display:grid;gap:6px;font-size:14px;font-weight:800">Nombre de cases<input class="fld" id="bIn" inputmode="numeric" value="${S.budget}"></label><button class="btn" id="bOk">Valider</button>`);
  $('bOk').onclick=()=>{const v=parseInt($('bIn').value,10);if(v>=10&&v<=400){S.budget=v;closeSheet();all()}else{$('bIn').focus();toast('Choisis entre 10 et 400 cases')}};setTimeout(()=>$('bIn').focus(),100)}
 
@@ -1062,19 +1066,19 @@ function planSheet(){openSheet(`<h2 style="font-weight:600;font-size:24px">Ajout
 /* finish */
 let pending=null;
 function finish(){const u=used();if(!u){toast("Coche au moins un article d'abord");return}
- const b=S.budget,left=b-u,lim=Math.floor(b*.85),d1=u<=lim,d3=(b3=>b3.length>0&&b3.every(x=>x.done))(S.list.filter(x=>!x.extra)),bonus=(d1?10:0)+(d3?5:0),gain=Math.max(0,left)+(left>=0?bonus:0);
- pending={left,gain,over:left<0,u};const st=streak()+(left>=0?1:0);
+ const b=S.budget,left0=b-u,ro=left0<0&&realOk(),rs=realSum(),left=ro?0:left0,lim=Math.floor(b*.85),d1=u<=lim,d3=(b3=>b3.length>0&&b3.every(x=>x.done))(S.list.filter(x=>!x.extra)),bonus=(d1?10:0)+(d3?5:0),gain=Math.max(0,left)+(left>=0?bonus:0);
+ pending={left,gain,over:left<0,u,real:S.list.some(x=>x.done&&x.eur!=null)?rs:u};const st=streak()+(left>=0?1:0);
  const paws=Array.from({length:7},(_,k)=>PAW(24,k<Math.min(st,7)?'#C8573E':'#EAD9CB')).join('');
  $('bravoIn').innerHTML=`<img class="p1 art" src="${IMGS.sq}" alt="Monee est ravie" style="margin-top:8px;width:min(62vw,240px);height:auto;mix-blend-mode:multiply">
  <h1 class="d" style="margin-top:20px;font-weight:700;font-size:32px;text-align:center">${left>=0?'Bravo, courses finies !':'Courses finies !'}</h1>
- <p class="muted" style="margin-top:6px;font-size:16px;text-align:center">${left>=0?`Tu as fini avec ${cs(left)} d'avance.`:`Le pot a débordé de ${cs(-left)}. On fait mieux la semaine prochaine !`}</p>
+ <p class="muted" style="margin-top:6px;font-size:16px;text-align:center">${ro?`En vrai, tu as payé ${eurs(rs)} sur ${b} € : budget tenu ! Les arrondis ont juste compté ${cs(-left0)} de plus.`:left>=0?`Tu as fini avec ${cs(left)} d'avance.`:`Le pot a débordé de ${cs(-left)}. On fait mieux la semaine prochaine !`}</p>
  <div class="card p2" style="margin-top:20px;width:100%;padding:18px;display:flex;align-items:center;justify-content:center;gap:12px">${ACORN(48)}<p class="d" style="font-weight:700;font-size:44px;color:#B07514">+${gain}</p><p class="muted" style="font-size:16px;font-weight:800">noisettes<br>pour l'arbre</p></div>
  <div class="st3 r1"><div class="card"><p class="d" style="font-weight:600;font-size:22px">${u}</p><p class="muted" style="font-size:12px;font-weight:700">cases utilisées</p></div><div class="card"><p class="d" style="font-weight:600;font-size:22px;color:${d1?'#5F8A4E':'#C8573E'}">${d1?'Réussi':'Raté'}</p><p class="muted" style="font-size:12px;font-weight:700">défi sous ${lim} ${d1?'· +10':''}</p></div><div class="card"><p class="d" style="font-weight:600;font-size:22px;color:${d3?'#5F8A4E':'#C8573E'}">${d3?'Réussi':'Raté'}</p><p class="muted" style="font-size:12px;font-weight:700">rien oublié ${d3?'· +5':''}</p></div></div>
  <div class="r2" style="display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:18px"><div style="display:flex;gap:6px">${paws}</div><p style="font-weight:800;font-size:14px;color:var(--rose)">${left>=0?`${st} semaine${st>1?'s':''} d'affilée sous le budget`:'La série repart à zéro'}</p></div>
  <button class="btn" id="store" style="margin-top:28px">${left>=0?'Ranger dans l\'arbre':'Retour à la cabane'}</button>
  <button class="link" id="back" style="margin-top:24px">Revenir aux courses</button>`;
  $('bravo').hidden=false;
- $('store').onclick=()=>{const lb=level();S.nuts+=pending.gain;if(typeof bFromShop==='function')bFromShop(pending.u);S.paws.push({d:new Date().toLocaleDateString('fr-FR'),over:pending.over});S.list=[];S.last=-1;S.shopping=false;$('bravo').hidden=true;location.hash='cabane';all();show('cabane');const la=level();if(la>lb)setTimeout(()=>toast(`Niveau ${la+1} ! Tu débloques ${LR[la]}.`),400)};
+ $('store').onclick=()=>{const lb=level();S.nuts+=pending.gain;if(typeof bFromShop==='function')bFromShop(pending.real);S.paws.push({d:new Date().toLocaleDateString('fr-FR'),over:pending.over});S.list=[];S.last=-1;S.shopping=false;$('bravo').hidden=true;location.hash='cabane';all();show('cabane');const la=level();if(la>lb)setTimeout(()=>toast(`Niveau ${la+1} ! Tu débloques ${LR[la]}.`),400)};
  $('back').onclick=()=>{$('bravo').hidden=true}}
 
 /* events */
@@ -1751,7 +1755,7 @@ async function bShareA(){const m=bmonth(),s=bstats(m),B=bud();const cv=document.
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.append(a);a.click();a.remove();toast('Image enregistrée')}
 /* les courses finies alimentent l'enveloppe Courses */
 function bFromShop(u){if(!u)return;const d=new Date(),k=mkey(d);if(k<BFIRST)return;const m=bmonth(k);if(!m.env.find(e=>e.id==='courses'))return;
- m.dep.push({a:u,l:'Courses (cases)',env:'courses',d:d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'}),t:Date.now()})}
+ m.dep.push({a:u,l:'Courses',env:'courses',d:d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'}),t:Date.now()})}
 
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
