@@ -757,6 +757,7 @@ function renderCourses(){
  const lim=Math.floor(b*.85);
  if(left>=0){$('rw1').textContent=left>0?`${left} noisette${left>1?'s':''} à gagner pour ton arbre`:'Budget pile atteint';$('rw2').textContent=(left>0?'Chaque case que tu ne dépenses pas devient une noisette quand tu termines tes courses.':'Tu termines pile dans ton budget, bravo.')+(u<=lim?` Bonus : +10 si tu restes sous ${lim} cases.`:'');$('reward').style.background='var(--spale)'}
  else if(ro){$('rw1').textContent=`En vrai : ${eurs(realSum())} sur ${b} €, tu restes dans ton budget`;$('rw2').textContent=`Les arrondis ont compté ${cs(-left)} de plus que le prix réel. C’est ta marge de sécurité : elle a servi, mais ton budget est tenu.`;$('reward').style.background='var(--hpale)'}
+ else if(caseOnly()&&-left<=Math.round(caseOnly()*0.5)){const nc=caseOnly();$('rw1').textContent=`${cs(-left)} de plus… sûrement juste les arrondis`;$('rw2').textContent=`Chaque article est arrondi à la case du dessus : sur ${nc} article${nc>1?'s':''} comptés en cases, ça fait environ ${Math.round(nc*0.5)} € de marge. À la caisse, regarde ton ticket : s’il est sous ${b} €, ton budget est tenu.`;$('reward').style.background='var(--hpale)'}
  else{$('rw1').textContent=`Le pot déborde de ${cs(-left)}`;$('rw2').textContent='Touche un article pour le reposer';$('reward').style.background='var(--rpale)'}
  $('bearTip').textContent=pick(r>1?BEAR.over:r>.85?BEAR.high:r>.55?BEAR.mid:BEAR.calm);
  const dn=S.list.filter(x=>x.done).length;$('listCount').textContent=S.list.length?`${dn} / ${S.list.length}`:'';$('clearList').hidden=!S.list.length;
@@ -858,7 +859,9 @@ function priceSheet(k){
  $('ok').onclick=commit;$('sheetIn').querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const x=S.list.splice(cur,1)[0];syncCur();const t=S.lists.find(l=>l.id===b.dataset.mv);t.list=t.list||[];t.list.push({...x,done:false,c:0});S.last=-1;closeSheet();all();toast(`${x.n} déplacé vers ${t.name}`)});if($('have'))$('have').onclick=()=>{const x=S.list[cur];addPantry([x.n]);S.list.splice(cur,1);S.last=-1;closeSheet();all();toast(`${x.n} : déjà au placard, ${x.e>0?cs(x.e)+' libérée'+(x.e>1?'s':''):'rien à payer'}`)};if($('undo'))$('undo').onclick=()=>{const x=S.list[cur];x.done=false;x.c=0;delete x.eur;if(x.extra)S.list.splice(cur,1);S.last=-1;closeSheet();all()};
 }
 let pmode='eur';
-const realSum=()=>Math.round(S.list.filter(x=>x.done).reduce((a,x)=>a+(x.eur!=null?x.eur:x.c),0)*100)/100;
+let ticket=null;
+const realSum=()=>ticket!=null?ticket:Math.round(S.list.filter(x=>x.done).reduce((a,x)=>a+(x.eur!=null?x.eur:x.c),0)*100)/100;
+const caseOnly=()=>S.list.filter(x=>x.done&&x.eur==null).length;
 const realOk=()=>S.budget-used()<0&&realSum()<=S.budget+1e-9;
 const eurs=v=>v.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
 function cases(){const n=parseFloat((val||'0').replace(',','.'))||0;return Math.ceil(n-1e-9)*qty}
@@ -1067,19 +1070,21 @@ function planSheet(){openSheet(`<h2 style="font-weight:600;font-size:24px">Ajout
 let pending=null;
 function finish(){const u=used();if(!u){toast("Coche au moins un article d'abord");return}
  const b=S.budget,left0=b-u,ro=left0<0&&realOk(),rs=realSum(),left=ro?0:left0,lim=Math.floor(b*.85),d1=u<=lim,d3=(b3=>b3.length>0&&b3.every(x=>x.done))(S.list.filter(x=>!x.extra)),bonus=(d1?10:0)+(d3?5:0),gain=Math.max(0,left)+(left>=0?bonus:0);
- pending={left,gain,over:left<0,u,real:S.list.some(x=>x.done&&x.eur!=null)?rs:u};const st=streak()+(left>=0?1:0);
+ pending={left,gain,over:left<0,u,real:ticket!=null||S.list.some(x=>x.done&&x.eur!=null)?rs:u};const st=streak()+(left>=0?1:0);
  const paws=Array.from({length:7},(_,k)=>PAW(24,k<Math.min(st,7)?'#C8573E':'#EAD9CB')).join('');
  $('bravoIn').innerHTML=`<img class="p1 art" src="${IMGS.sq}" alt="Monee est ravie" style="margin-top:8px;width:min(62vw,240px);height:auto;mix-blend-mode:multiply">
  <h1 class="d" style="margin-top:20px;font-weight:700;font-size:32px;text-align:center">${left>=0?'Bravo, courses finies !':'Courses finies !'}</h1>
- <p class="muted" style="margin-top:6px;font-size:16px;text-align:center">${ro?`En vrai, tu as payé ${eurs(rs)} sur ${b} € : budget tenu ! Les arrondis ont juste compté ${cs(-left0)} de plus.`:left>=0?`Tu as fini avec ${cs(left)} d'avance.`:`Le pot a débordé de ${cs(-left)}. On fait mieux la semaine prochaine !`}</p>
+ <p class="muted" style="margin-top:6px;font-size:16px;text-align:center">${ro?`En vrai, tu as payé ${eurs(rs)} sur ${b} € : budget tenu ! Les arrondis ont juste compté ${cs(-left0)} de plus.`:left>=0?`Tu as fini avec ${cs(left)} d'avance.`:ticket!=null?`Ton ticket fait ${eurs(ticket)} pour ${b} € de budget. On fait mieux la semaine prochaine !`:caseOnly()?`Les cases ont compté ${cs(-left)} de plus que ton budget. Avant de conclure, vérifie ton ticket :`:`Le pot a débordé de ${cs(-left)}. On fait mieux la semaine prochaine !`}</p>
+ ${left0<0&&!ro&&ticket==null&&caseOnly()?`<div class="card" style="margin-top:16px;width:100%;padding:16px;display:grid;gap:10px;background:var(--hpale)"><p style="font-weight:800;font-size:15px">Tu as compté en cases : les arrondis gonflent un peu le total.</p><p class="muted" style="font-size:13.5px;font-weight:700">Tape le total de ton ticket de caisse pour savoir si ton budget est vraiment tenu.</p><div style="display:flex;gap:8px"><input class="fld" id="tkIn" inputmode="decimal" placeholder="Total du ticket, ex. 14,20" style="flex:1"><button class="btn" id="tkOk" style="width:auto;padding:0 18px">Vérifier</button></div></div>`:''}
  <div class="card p2" style="margin-top:20px;width:100%;padding:18px;display:flex;align-items:center;justify-content:center;gap:12px">${ACORN(48)}<p class="d" style="font-weight:700;font-size:44px;color:#B07514">+${gain}</p><p class="muted" style="font-size:16px;font-weight:800">noisettes<br>pour l'arbre</p></div>
  <div class="st3 r1"><div class="card"><p class="d" style="font-weight:600;font-size:22px">${u}</p><p class="muted" style="font-size:12px;font-weight:700">cases utilisées</p></div><div class="card"><p class="d" style="font-weight:600;font-size:22px;color:${d1?'#5F8A4E':'#C8573E'}">${d1?'Réussi':'Raté'}</p><p class="muted" style="font-size:12px;font-weight:700">défi sous ${lim} ${d1?'· +10':''}</p></div><div class="card"><p class="d" style="font-weight:600;font-size:22px;color:${d3?'#5F8A4E':'#C8573E'}">${d3?'Réussi':'Raté'}</p><p class="muted" style="font-size:12px;font-weight:700">rien oublié ${d3?'· +5':''}</p></div></div>
  <div class="r2" style="display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:18px"><div style="display:flex;gap:6px">${paws}</div><p style="font-weight:800;font-size:14px;color:var(--rose)">${left>=0?`${st} semaine${st>1?'s':''} d'affilée sous le budget`:'La série repart à zéro'}</p></div>
  <button class="btn" id="store" style="margin-top:28px">${left>=0?'Ranger dans l\'arbre':'Retour à la cabane'}</button>
  <button class="link" id="back" style="margin-top:24px">Revenir aux courses</button>`;
  $('bravo').hidden=false;
- $('store').onclick=()=>{const lb=level();S.nuts+=pending.gain;if(typeof bFromShop==='function')bFromShop(pending.real);S.paws.push({d:new Date().toLocaleDateString('fr-FR'),over:pending.over});S.list=[];S.last=-1;S.shopping=false;$('bravo').hidden=true;location.hash='cabane';all();show('cabane');const la=level();if(la>lb)setTimeout(()=>toast(`Niveau ${la+1} ! Tu débloques ${LR[la]}.`),400)};
- $('back').onclick=()=>{$('bravo').hidden=true}}
+ if($('tkOk'))$('tkOk').onclick=()=>{const v=parseFloat(($('tkIn').value||'').replace(',','.'));if(!(v>0)){$('tkIn').focus();return}ticket=Math.round(v*100)/100;finish()};
+ $('store').onclick=()=>{ticket=null;const lb=level();S.nuts+=pending.gain;if(typeof bFromShop==='function')bFromShop(pending.real);S.paws.push({d:new Date().toLocaleDateString('fr-FR'),over:pending.over});S.list=[];S.last=-1;S.shopping=false;$('bravo').hidden=true;location.hash='cabane';all();show('cabane');const la=level();if(la>lb)setTimeout(()=>toast(`Niveau ${la+1} ! Tu débloques ${LR[la]}.`),400)};
+ $('back').onclick=()=>{ticket=null;$('bravo').hidden=true}}
 
 /* events */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
